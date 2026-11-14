@@ -1,6 +1,7 @@
 import { applications, demoSeeker, employers, notificationPreferences, notifications, reviews, skills, vacancies } from "@/mocks/seeker";
-import type { Application, ApplicationStatus, NotificationPreference, SeekerProfile, Vacancy, VacancyFilters } from "@/types";
+import type { Application, ApplicationStatus, NotificationPreference, Review, SeekerProfile, Vacancy, VacancyFilters } from "@/types";
 const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 180));
+export type ReviewablePlacement = { id: string; employerId: string; employerName: string; vacancyTitle: string; confirmedAt?: string };
 const saved = new Set<string>(["vac-1", "vac-5"]);
 let profile = { ...demoSeeker };
 let localApplications = [...applications];
@@ -24,6 +25,20 @@ export async function acceptOffer(id: string) { const item = localApplications.f
 export async function declineOffer(id: string) { const item = localApplications.find((application) => application.id === id); if (!item?.offer) throw new Error("Offer not found."); item.status = "OFFER_DECLINED"; item.updatedAt = new Date().toISOString(); return wait(item); }
 export async function confirmPlacement(id: string) { const item = localApplications.find((application) => application.id === id); if (!item?.placement) throw new Error("Placement not found."); item.placement.confirmed = true; item.placement.confirmedAt = new Date().toISOString(); return wait(item); }
 export async function createReview(input: { placementId: string; employerId: string; rating: number; comment: string }) { if (reviews.some((review) => review.placementId === input.placementId && review.reviewerId === profile.userId)) throw new Error("You already reviewed this placement."); const application = localApplications.find((item) => item.placement?.id === input.placementId); if (!application?.placement?.confirmed) throw new Error("Reviews are available after placement is confirmed."); const review = { id: `review-${Date.now()}`, ...input, reviewerId: profile.userId, status: "VISIBLE" as const, createdAt: new Date().toISOString() }; reviews.push(review); return wait(review); }
+export async function listReviewablePlacements() {
+  const reviewed = new Set(reviews.filter((review) => review.reviewerId === profile.userId).map((review) => review.placementId));
+  const result: ReviewablePlacement[] = [];
+  for (const application of localApplications) {
+    const placement = application.placement;
+    if (application.seekerId !== profile.userId || !placement?.confirmed || reviewed.has(placement.id)) continue;
+    const vacancy = vacancies.find((item) => item.id === application.vacancyId);
+    const employer = employers.find((item) => item.id === vacancy?.employerId);
+    if (!vacancy || !employer) continue;
+    result.push({ id: placement.id, employerId: employer.id, employerName: employer.name, vacancyTitle: vacancy.title, confirmedAt: placement.confirmedAt });
+  }
+  return wait(result);
+}
+export async function listMyReviews(): Promise<Review[]> { return wait(reviews.filter((review) => review.reviewerId === profile.userId)); }
 export async function reportListing(id: string, reason: string) { localNotifications.unshift({ id: `note-${Date.now()}`, title: "Report received", message: `Your report for ${id} was received: ${reason}`, read: false, createdAt: new Date().toISOString(), href: "/seeker/notifications" }); return wait(true); }
 export async function listNotifications() { return wait(localNotifications); }
 export async function markRead(id: string) { const note = localNotifications.find((item) => item.id === id); if (note) note.read = true; return wait(note); }
