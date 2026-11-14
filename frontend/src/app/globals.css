@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F7F5EF;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #EFECE3;
+  --border: #E2DED2;
+  --text: #0B0B0D;
+  --text-secondary: #4A4A4E;
+  --text-muted: #6B6B70;
+  --accent: #D4AF37;
+  --accent-hover: #BF9E32;
+  --accent-contrast: #08080A;
+  --accent-text: #6F5500;
+  --accent-soft: #F5EBC4;
+  --accent-soft-text: #5E4800;
+  --success: #0A7F47;
+  --danger: #C62828;
+  --warning: #B45309;
+  --info: #1D5FBF;
+  --focus-ring: #6F5500;
+  --tone-neutral-soft: #EFECE3;
+  --tone-neutral-text: #4A4A4E;
+  --tone-info-soft: #E7F0FD;
+  --tone-info-text: #1D5FBF;
+  --tone-gold-soft: #F5EBC4;
+  --tone-gold-text: #5E4800;
+  --tone-success-soft: #E4F5EC;
+  --tone-success-text: #0A7F47;
+  --tone-warning-soft: #FEF0DC;
+  --tone-warning-text: #8A4A08;
+  --tone-danger-soft: #FBE7E7;
+  --tone-danger-text: #C62828;
+}
+
+.dark {
+  --background: #08080A;
+  --surface: #0E0E10;
+  --surface-raised: #161512;
+  --surface-sunken: #0E0E10;
+  --border: #212123;
+  --text: #FFFFFF;
+  --text-secondary: #A2A2A0;
+  --text-muted: #8A8A8C;
+  --accent: #D4AF37;
+  --accent-hover: #E2BE4D;
+  --accent-contrast: #08080A;
+  --accent-text: #D4AF37;
+  --accent-soft: #161512;
+  --accent-soft-text: #D4AF37;
+  --success: #06CA68;
+  --danger: #EF5350;
+  --warning: #F2994A;
+  --info: #4DA3FF;
+  --focus-ring: #D4AF37;
+  --tone-neutral-soft: #161512;
+  --tone-neutral-text: #A2A2A0;
+  --tone-info-soft: #10243D;
+  --tone-info-text: #4DA3FF;
+  --tone-gold-soft: #161512;
+  --tone-gold-text: #D4AF37;
+  --tone-success-soft: #0C3523;
+  --tone-success-text: #06CA68;
+  --tone-warning-soft: #3D2814;
+  --tone-warning-text: #F2994A;
+  --tone-danger-soft: #3D1717;
+  --tone-danger-text: #EF5350;
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-foreground: var(--text);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-text: var(--accent-soft-text);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-focus-ring: var(--focus-ring);
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-body: var(--font-body), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; }
+html { background: var(--background); }
 body {
+  margin: 0;
+  min-width: 320px;
   background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+}
+h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); }
+h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+h3 { font-size: clamp(1.375rem, 3vw, 1.75rem); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--accent-contrast); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

@@ -1,0 +1,2 @@
+import Link from "next/link"; import { Button } from "@/components/ui"; import { PublicShell } from "@/components/shells";
+export default function Employer() { return <PublicShell><div className="mx-auto max-w-3xl px-4 py-20 text-center"><h1 className="text-4xl">The employer experience is coming soon</h1><p className="mt-4 text-secondary">Employer account approval and vacancy tools will be added next.</p><Link href="/"><Button className="mt-8">Back home</Button></Link></div></PublicShell>; }

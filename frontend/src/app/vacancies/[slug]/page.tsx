@@ -1,0 +1,4 @@
+"use client";
+import { Suspense, useEffect, useState } from "react"; import { useParams } from "next/navigation"; import { PublicShell } from "@/components/shells"; import { getVacancy } from "@/services/seeker"; import { VacancyDetail } from "@/components/vacancies"; import { ErrorState, Skeleton } from "@/components/ui"; import type { Vacancy } from "@/types";
+function PublicVacancy() { const { slug } = useParams<{ slug: string }>(); const [vacancy, setVacancy] = useState<Vacancy | null>(); useEffect(() => { getVacancy(slug).then(setVacancy); }, [slug]); return <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">{vacancy === undefined ? <Skeleton className="h-96" /> : vacancy ? <VacancyDetail vacancy={vacancy} /> : <ErrorState />}</div>; }
+export default function PublicVacancyDetail() { return <PublicShell><Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12"><Skeleton className="h-96" /></div>}><PublicVacancy /></Suspense></PublicShell>; }
