@@ -11,7 +11,7 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<boolean>;
   signOut: () => void;
   setActiveRole: (role: ActiveRole) => void;
-  verifyEmail: () => void;
+  markEmailVerified: () => void;
   registerSeeker: (input: { fullName: string; email: string; phone: string; password: string }) => Promise<boolean>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setActiveRole(role) {
       if (user?.roles.includes(role)) persist({ ...user, activeRole: role });
     },
-    verifyEmail: () => {
+    markEmailVerified: () => {
       if (user) {
         persist({ ...user, emailVerified: true });
         setToastMessage("Email verified");
@@ -87,3 +87,9 @@ export function useAuth() {
   if (!context) throw new Error("useAuth must be used within AuthProvider");
   return context;
 }
+const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 400));
+export type TokenResult = { ok: true } | { ok: false; reason: "expired" };
+export async function requestPasswordReset(email: string): Promise<{ ok: true }> { void email; return wait({ ok: true } as const); }
+export async function resetPassword(token: string, newPassword: string): Promise<TokenResult> { void newPassword; if (!token || token === "expired") return wait({ ok: false, reason: "expired" } as const); return wait({ ok: true } as const); }
+export async function verifyEmail(token: string): Promise<TokenResult> { if (!token || token === "expired") return wait({ ok: false, reason: "expired" } as const); return wait({ ok: true } as const); }
+export async function resendVerification(): Promise<{ ok: true }> { return wait({ ok: true } as const); }

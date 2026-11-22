@@ -17,7 +17,7 @@ export type SeekerProfile = {
 };
 export type Accommodation = { provided: boolean; sharing: "shared" | "private"; cost: "free" | "deducted"; deductionAmount?: number; distance: DistanceKind; distanceKm?: number; meals: boolean; utilities: boolean; transport: boolean };
 export type Employer = { id: string; name: string; description: string; location: string; verificationStatus: "VERIFIED" | "PENDING" | "REJECTED"; averageRating: number; reviewCount: number };
-export type Vacancy = { id: string; slug: string; employerId: string; title: string; category: string; location: string; jobType: JobType; salaryTerms: string; skills: string[]; postedDate: string; closingDate: string; status: VacancyStatus; accommodation: Accommodation; description: string };
+export type Vacancy = { id: string; slug: string; employerId: string; title: string; category: string; location: string; jobType: JobType; salaryTerms: string; skills: string[]; postedDate: string; closingDate: string; status: VacancyStatus; accommodation: Accommodation; description: string; ownVacancy?: boolean };
 export type StatusHistory = { status: ApplicationStatus; date: string; note?: string };
 export type Interview = { date: string; time: string; mode: "VIDEO" | "PHONE" | "IN_PERSON"; notes: string };
 export type Offer = { id: string; role: string; salaryTerms: string; startDate: string; accommodationTerms: string };
@@ -26,4 +26,4 @@ export type Application = { id: string; vacancyId: string; seekerId: string; sta
 export type Review = { id: string; placementId: string; reviewerId: string; employerId: string; rating: number; comment: string; status: ReviewStatus; createdAt: string };
 export type Notification = { id: string; title: string; message: string; read: boolean; createdAt: string; href?: string };
 export type NotificationPreference = { event: string; label: string; enabled: boolean; locked?: boolean; explanation?: string };
-export type VacancyFilters = { search?: string; category?: string; location?: string; jobType?: JobType; skills?: string[]; accommodationProvided?: boolean; accommodationSharing?: "shared" | "private"; accommodationCost?: "free" | "deducted"; maxDistanceKm?: number };
+export type VacancyFilters = { search?: string; category?: string; location?: string; jobType?: JobType; skills?: string[]; accommodationProvided?: boolean; accommodationSharing?: "shared" | "private"; accommodationCost?: "free" | "deducted"; distance?: DistanceKind; maxDistanceKm?: number };

@@ -1,25 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { listSavedVacancies } from "@/services/seeker";
 import { VacancyList } from "@/components/vacancies";
-import { EmptyState, Skeleton } from "@/components/ui";
-import type { Vacancy } from "@/types";
+import { ErrorState, Skeleton } from "@/components/ui";
 
 export default function SavedVacancies() {
-  const [items, setItems] = useState<Vacancy[]>();
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    listSavedVacancies().then(setItems).catch(() => setError(true));
-  }, []);
-  if (error) return <p className="text-danger">Unable to load saved vacancies. Please refresh and try again.</p>;
-  if (!items) return <Skeleton className="h-96" />;
+  const query = useQuery({ queryKey: ["saved-vacancies"], queryFn: () => listSavedVacancies() });
+  if (query.isLoading) return <Skeleton className="h-96" />;
+  if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
+  const items = query.data ?? [];
   return (
     <div>
       <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Saved</p>
       <h1 className="mt-3 text-4xl">Saved vacancies</h1>
       <div className="mt-8">
-        {items.length ? <VacancyList vacancies={items} /> : <EmptyState title="No saved vacancies yet" />}
+        <VacancyList vacancies={items} emptyTitle="No saved vacancies yet" />
       </div>
     </div>
   );

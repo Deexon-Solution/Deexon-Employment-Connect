@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/services/auth";
-import { getProfile, searchSkills, updateProfile } from "@/services/seeker";
+import { getProfile, getProfileCompleteness, searchSkills, updateProfile } from "@/services/seeker";
 import type { Document, SeekerProfile } from "@/types";
 import {
+  Button,
   Card,
   Checkbox,
   Chip,
@@ -27,6 +28,7 @@ export default function Profile() {
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [retryFiles, setRetryFiles] = useState<Record<string, File>>({});
 
   useEffect(() => {
     getProfile().then(setProfile);
@@ -34,6 +36,7 @@ export default function Profile() {
 
   if (!profile) return <Skeleton className="h-[620px]" />;
   const currentProfile = profile;
+  const completeness = getProfileCompleteness(profile);
 
   async function saveDraft(input: Partial<SeekerProfile>) {
     const next = await updateProfile(input);
@@ -49,7 +52,7 @@ export default function Profile() {
     setSuggestions([]);
   }
 
-  function uploadDocument(file: File) {
+  function uploadDocument(file: File, retryOf?: string) {
     setUploadError("");
     if (file.size > 5 * 1024 * 1024 || !/\.(pdf|doc|docx)$/i.test(file.name)) {
       setUploadError("Upload a PDF, DOC, or DOCX file under 5 MB.");
@@ -58,13 +61,20 @@ export default function Profile() {
     setUploading(true);
     window.setTimeout(async () => {
       const document: Document = {
-        id: `doc-${Date.now()}`,
+        id: retryOf ?? `doc-${Date.now()}`,
         name: file.name,
         type: file.name.toLowerCase().includes("cv") ? "CV" : "CERTIFICATE",
         size: file.size,
-        status: "READY",
+        status: file.name.toLowerCase().includes("fail") ? "FAILED" : "READY",
       };
-      await saveDraft({ documents: [...currentProfile.documents, document] });
+      const documents = retryOf ? currentProfile.documents.filter((item) => item.id !== retryOf).concat(document) : [...currentProfile.documents, document];
+      await saveDraft({ documents });
+      if (retryOf) setRetryFiles((current) => { const next = { ...current }; delete next[retryOf]; return next; });
+      if (document.status === "FAILED") {
+        setRetryFiles((current) => ({ ...current, [document.id]: file }));
+        setMessage("");
+        setUploadError("Upload failed. Retry the file.");
+      }
       setUploading(false);
     }, 850);
   }
@@ -82,7 +92,7 @@ export default function Profile() {
           </div>
         </div>
         <div className="rounded-full border-4 border-accent p-4 text-center">
-          <strong>75%</strong>
+          <strong>{completeness.percent}%</strong>
           <span className="block text-xs text-muted">complete</span>
         </div>
       </div>
@@ -156,7 +166,7 @@ export default function Profile() {
             <p className="mt-3 text-secondary">Upload a CV or certificate as PDF, DOC, or DOCX under 5 MB.</p>
             <label className="mt-4 inline-flex cursor-pointer rounded-lg border border-border px-4 py-3 text-sm font-semibold"><span>{uploading ? "Uploading..." : "Upload document"}</span><input className="sr-only" type="file" accept=".pdf,.doc,.docx" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) uploadDocument(file); }} /></label>
             {uploadError && <p className="mt-3 text-sm text-danger" role="alert">{uploadError}</p>}
-            <div className="mt-4 grid gap-3">{profile.documents.length ? profile.documents.map((document) => <div key={document.id} className="flex flex-wrap justify-between gap-3 rounded-lg border border-border p-3"><span>{document.name} <span className="text-sm text-muted">({Math.ceil(document.size / 1024)} KB)</span></span><span className="font-mono text-xs uppercase tracking-[.18em] text-success">{document.status}</span></div>) : <EmptyState title="No documents uploaded" />}</div>
+            <div className="mt-4 grid gap-3">{profile.documents.length ? profile.documents.map((document) => <div key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"><span>{document.name} <span className="text-sm text-muted">({Math.ceil(document.size / 1024)} KB)</span></span><div className="flex items-center gap-3"><span className={`font-mono text-xs uppercase tracking-[.18em] ${document.status === "FAILED" ? "text-danger" : "text-success"}`}>{document.status}</span>{document.status === "FAILED" && <Button variant="outline" disabled={uploading} onClick={() => { const file = retryFiles[document.id]; if (file) void uploadDocument(file, document.id); else setUploadError("Choose the file again to retry."); }}>Retry</Button>}</div></div>) : <EmptyState title="No documents uploaded" />}</div>
           </details>
         </Card>
       </div>

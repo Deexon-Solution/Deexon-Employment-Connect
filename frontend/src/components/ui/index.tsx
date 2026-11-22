@@ -19,8 +19,21 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) { co
 export function Card({ className, children }: { className?: string; children: ReactNode }) { return <section className={cn("rounded-xl border border-border bg-surface p-5 shadow-sm", className)}>{children}</section>; }
 export function Badge({ children, className }: { children: ReactNode; className?: string }) { return <span className={cn("inline-flex rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em] text-accent-soft-text", className)}>{children}</span>; }
 const tones: Record<string, string> = { neutral: "bg-[var(--tone-neutral-soft)] text-[var(--tone-neutral-text)]", info: "bg-[var(--tone-info-soft)] text-[var(--tone-info-text)]", gold: "bg-[var(--tone-gold-soft)] text-[var(--tone-gold-text)]", success: "bg-[var(--tone-success-soft)] text-[var(--tone-success-text)]", warning: "bg-[var(--tone-warning-soft)] text-[var(--tone-warning-text)]", danger: "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-text)]" };
-const statusTones: Record<string, keyof typeof tones> = { pending: "warning", pending_review: "warning", approved: "success", verified: "success", needs_info: "info", rejected: "danger", declined: "danger", draft: "neutral", under_review: "info" };
-export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof tones }) { const resolvedTone = tone ?? statusTones[status.toLowerCase()] ?? "neutral"; return <span className={cn("inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em]", tones[resolvedTone])}>{status.replaceAll("_", " ")}</span>; }
+const statusTones: Record<string, keyof typeof tones> = {
+  submitted: "neutral", under_review: "info", shortlisted: "gold", interview_scheduled: "gold", interview_completed: "gold", offer: "gold", placement: "success", withdrawn: "neutral", rejected: "danger", offer_declined: "danger",
+  draft: "neutral", pending_moderation: "info", changes_requested: "warning", approved: "success", closed: "neutral", open: "success",
+  not_submitted: "neutral", pending: "warning", more_info_needed: "warning", suspended: "danger", verified: "success",
+  visible: "success", reported: "warning", hidden: "neutral", removed: "danger",
+  pending_review: "warning", needs_info: "info", declined: "danger",
+};
+const statusLabels: Record<string, string> = {
+  submitted: "Submitted", under_review: "Under review", shortlisted: "Shortlisted", interview_scheduled: "Interview scheduled", interview_completed: "Interview completed", offer: "Offer", placement: "Placement", withdrawn: "Withdrawn", rejected: "Rejected", offer_declined: "Offer declined",
+  draft: "Draft", pending_moderation: "Pending moderation", changes_requested: "Changes requested", approved: "Approved", closed: "Closed", open: "Open",
+  not_submitted: "Not submitted", pending: "Pending", more_info_needed: "More info needed", suspended: "Suspended", verified: "Verified",
+  visible: "Visible", reported: "Reported", hidden: "Hidden", removed: "Removed",
+  pending_review: "Pending review", needs_info: "Needs info", declined: "Declined",
+};
+export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof tones }) { const key = status.toLowerCase(); const resolvedTone = tone ?? statusTones[key] ?? "neutral"; const label = statusLabels[key] ?? status.replaceAll("_", " "); return <span className={cn("inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em]", tones[resolvedTone])}>{label}</span>; }
 export function Chip({ children }: { children: ReactNode }) { return <span className="inline-flex rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em] text-secondary">{children}</span>; }
 export function Skeleton({ className }: { className?: string }) { return <div className={cn("animate-pulse rounded-lg bg-surface-sunken", className)} aria-hidden="true" />; }
 export function EmptyState({ title, action }: { title: string; action?: ReactNode }) { return <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border p-8 text-center"><p className="font-display text-xl font-extrabold">{title}</p>{action}</div>; }

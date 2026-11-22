@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bookmark, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/services/auth";
 import {
   apply,
@@ -34,8 +35,10 @@ export function VacancyCard({
   reasons?: string[];
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const [now] = useState(Date.now);
+  const [isSaved, setIsSaved] = useState(() => getSavedIds().has(vacancy.id));
   const employer = getEmployer(vacancy.employerId);
   const closed =
     vacancy.status === "CLOSED" ||
@@ -43,6 +46,12 @@ export function VacancyCard({
   const days = Math.ceil(
     (new Date(vacancy.closingDate).getTime() - now) / 86400000,
   );
+  const closingSoon = !closed && days <= 7;
+  const closingDate = new Date(vacancy.closingDate).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
   async function save() {
     if (!user) {
@@ -51,17 +60,25 @@ export function VacancyCard({
       );
       return;
     }
-    await saveVacancy(vacancy.id);
-    router.refresh();
+    const next = await saveVacancy(vacancy.id);
+    setIsSaved(next);
+    queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+    queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
   }
 
   return (
     <Card className="relative flex h-full flex-col">
-      <div className="absolute right-4 top-4">
-        <StatusBadge
-          status={closed ? "CLOSED" : "OPEN"}
-          tone={closed ? "danger" : "success"}
-        />
+      <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
+        {vacancy.ownVacancy ? (
+          <span className="inline-flex rounded-full bg-surface-sunken px-2.5 py-1 font-mono text-[11px] tracking-[.18em] text-secondary">
+            Your vacancy
+          </span>
+        ) : (
+          <StatusBadge
+            status={closed ? "CLOSED" : "OPEN"}
+            tone={closed ? "danger" : "success"}
+          />
+        )}
       </div>
       <p className="pr-20 font-mono text-[11px] uppercase tracking-[.18em] text-muted">
         {vacancy.category} · {new Date(vacancy.postedDate).toLocaleDateString()}
@@ -96,13 +113,14 @@ export function VacancyCard({
           Fits your accommodation needs
         </p>
       )}
-      <p className="mt-2 text-sm text-muted">
-        {closed ? "Closed" : days <= 3 ? "Closing soon" : `Closes in ${days} days`}
+      <p className={`mt-2 text-sm ${closingSoon ? "text-warning" : "text-muted"}`}>
+        {closed ? "Closed" : `Closes ${closingDate}`}
+        {closingSoon && <span className="ml-2 font-mono text-[11px] uppercase tracking-[.15em]">Closing soon</span>}
       </p>
       <div className="mt-auto flex gap-2 pt-5">
         <Button
           className="flex-1"
-          disabled={closed}
+          disabled={closed || vacancy.ownVacancy}
           onClick={() =>
             router.push(
               user
@@ -119,14 +137,24 @@ export function VacancyCard({
           onClick={save}
         >
           <Bookmark
-            className={`size-5 ${getSavedIds().has(vacancy.id) ? "fill-accent text-accent" : ""}`}
+            className={`size-5 ${isSaved ? "fill-accent text-accent" : ""}`}
           />
         </button>
       </div>
-      {reasons.length > 0 && (
-        <p className="mt-3 text-sm text-secondary">
-          Why this matches: {reasons.join(" · ")}
+      {vacancy.ownVacancy && (
+        <p className="mt-3 text-sm text-muted">
+          You cannot apply to your own employer&apos;s vacancy.
         </p>
+      )}
+      {reasons.length > 0 && (
+        <div className="mt-3">
+          <p className="font-mono text-[11px] uppercase tracking-[.15em] text-muted">Why this matches</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {reasons.map((reason) => (
+              <Chip key={reason}>{reason}</Chip>
+            ))}
+          </div>
+        </div>
       )}
     </Card>
   );
@@ -135,20 +163,21 @@ export function VacancyCard({
 export function VacancyList({
   vacancies,
   reasons,
+  onClear,
+  emptyTitle = "No vacancies match your filters",
+  emptyAction,
 }: {
   vacancies: Vacancy[];
   reasons?: Record<string, string[]>;
+  onClear?: () => void;
+  emptyTitle?: string;
+  emptyAction?: React.ReactNode;
 }) {
-  const router = useRouter();
   if (!vacancies.length) {
     return (
       <EmptyState
-        title="No vacancies match your filters"
-        action={
-          <Button variant="outline" onClick={() => router.push("/vacancies")}>
-            Clear filters
-          </Button>
-        }
+        title={emptyTitle}
+        action={emptyAction ?? (onClear ? <Button variant="outline" onClick={onClear}>Clear filters</Button> : undefined)}
       />
     );
   }
@@ -191,7 +220,7 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
 
   async function submitApplication() {
     try {
-      await apply(vacancy.id);
+      await apply(vacancy.id, user?.id);
       setShowApply(false);
       setToast("Application submitted.");
     } catch (error) {
@@ -256,7 +285,12 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
           <p className="mt-1"><strong>CV:</strong> {user?.seekerProfile?.documents.find((doc) => doc.type === "CV")?.name ?? "No CV uploaded"}</p>
         </div>
         <Button className="mt-5 w-full" onClick={submitApplication}>Send application</Button>
-        {message && <p className="mt-3 text-sm text-danger" role="alert">{message}</p>}
+        {message && (
+          <div className="mt-3 rounded-lg border border-danger p-3" role="alert">
+            <p className="text-sm text-danger">{message}</p>
+            <Link href="/seeker/profile" className="mt-2 inline-block text-sm font-semibold text-accent-text underline">Go to your profile</Link>
+          </div>
+        )}
       </Modal>
       <Modal open={showReport} title="Report this listing" onClose={() => setShowReport(false)}>
         <Field label="Reason">
