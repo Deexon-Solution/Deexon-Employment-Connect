@@ -8,7 +8,7 @@ import { listVacancies } from "@/services/seeker";
 import { useAuth } from "@/services/auth";
 import { ActiveFilterChips, JobFilters, JobSearchForm } from "@/components/job-filters";
 import { VacancyList } from "@/components/vacancies";
-import { Button, ErrorState, Skeleton } from "@/components/ui";
+import { ErrorState, LoadMore, Skeleton } from "@/components/ui";
 import {
   emptyJobFilters,
   jobFiltersFromParams,
@@ -82,11 +82,7 @@ function PublicVacancyList() {
             <>
               <p className="mb-4 text-sm text-muted">{items.length} result{items.length === 1 ? "" : "s"}</p>
               <VacancyList vacancies={visible} onClear={clearAll} />
-              {hasMore && (
-                <div className="mt-6 flex justify-center">
-                  <Button variant="outline" loading={loadingMore} onClick={loadMore}>Load more</Button>
-                </div>
-              )}
+              <LoadMore hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
             </>
           )}
         </div>

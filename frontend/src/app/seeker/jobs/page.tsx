@@ -7,7 +7,7 @@ import { getMatches, listSavedVacancies, listVacancies } from "@/services/seeker
 import { useAuth } from "@/services/auth";
 import { ActiveFilterChips, JobFilters, JobSearchForm } from "@/components/job-filters";
 import { VacancyList } from "@/components/vacancies";
-import { Button, Checkbox, ErrorState, Skeleton, Tabs } from "@/components/ui";
+import { Checkbox, ErrorState, LoadMore, Skeleton, Tabs } from "@/components/ui";
 import {
   activeFilterCount,
   emptyJobFilters,
@@ -130,11 +130,7 @@ function JobList() {
                       : "No vacancies match your filters"
                 }
               />
-              {hasMore && (
-                <div className="mt-6 flex justify-center">
-                  <Button variant="outline" loading={loadingMore} onClick={loadMore}>Load more</Button>
-                </div>
-              )}
+              <LoadMore hasMore={hasMore} loading={loadingMore} onClick={loadMore} />
             </>
           )}
         </div>
