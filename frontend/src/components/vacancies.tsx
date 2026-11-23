@@ -197,6 +197,7 @@ export function VacancyList({
 export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
   const { user } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathname = usePathname();
   const [showApply, setShowApply] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -268,7 +269,7 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
             <Button className="mt-5 w-full" disabled={closed} onClick={startApply}>
               {closed ? "Applications closed" : "Apply"}
             </Button>
-            <Button variant="outline" className="mt-3 w-full" onClick={async () => { if (!user) { router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`); return; } await saveVacancy(vacancy.id); setToast("Saved vacancies updated."); }}>
+            <Button variant="outline" className="mt-3 w-full" onClick={async () => { if (!user) { router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`); return; } await saveVacancy(vacancy.id); queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] }); queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] }); setToast("Saved vacancies updated."); }}>
               Save vacancy
             </Button>
             <button className="mt-4 w-full text-sm text-danger underline" onClick={() => setShowReport(true)}>

@@ -9,6 +9,7 @@ import { ActiveFilterChips, JobFilters, JobSearchForm } from "@/components/job-f
 import { VacancyList } from "@/components/vacancies";
 import { Button, Checkbox, ErrorState, Skeleton, Tabs } from "@/components/ui";
 import {
+  activeFilterCount,
   emptyJobFilters,
   jobFiltersFromParams,
   jobFiltersToParams,
@@ -65,13 +66,14 @@ function JobList() {
   function loadMore() {
     setLoadingMore(true);
     setTimeout(() => {
-      setPagination((current) => ({ ...current, count: current.count + PAGE_SIZE }));
+      setPagination((current) => (current.key === listKey ? { ...current, count: current.count + PAGE_SIZE } : current));
       setLoadingMore(false);
     }, 350);
   }
 
   const items = query.data?.items ?? [];
   const reasons = query.data?.reasons ?? {};
+  const activeFilters = activeFilterCount(values);
   const visibleCount = pagination.key === listKey ? pagination.count : PAGE_SIZE;
   const visible = items.slice(0, visibleCount);
   const hasMore = visibleCount < items.length;
@@ -117,8 +119,16 @@ function JobList() {
               <VacancyList
                 vacancies={visible}
                 reasons={reasons}
-                onClear={tab === "saved" ? undefined : clearAll}
-                emptyTitle={tab === "saved" ? "No saved vacancies yet" : tab === "matches" ? "No matches yet" : "No vacancies match your filters"}
+                onClear={tab === "saved" ? (activeFilters ? clearAll : undefined) : clearAll}
+                emptyTitle={
+                  tab === "saved"
+                    ? activeFilters
+                      ? "No saved vacancies match your filters"
+                      : "No saved vacancies yet"
+                    : tab === "matches"
+                      ? "No matches yet"
+                      : "No vacancies match your filters"
+                }
               />
               {hasMore && (
                 <div className="mt-6 flex justify-center">

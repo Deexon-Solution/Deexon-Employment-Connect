@@ -48,7 +48,7 @@ function PublicVacancyList() {
   function loadMore() {
     setLoadingMore(true);
     setTimeout(() => {
-      setPagination((current) => ({ ...current, count: current.count + PAGE_SIZE }));
+      setPagination((current) => (current.key === listKey ? { ...current, count: current.count + PAGE_SIZE } : current));
       setLoadingMore(false);
     }, 350);
   }
