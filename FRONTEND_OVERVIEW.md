@@ -1,3 +1,5 @@
+OUTDATED: see frontend/IMPLEMENTATION_LOG.md for the current state.
+
 # Deexon Employment Connect Frontend Overview
 
 ## 1. Current status
