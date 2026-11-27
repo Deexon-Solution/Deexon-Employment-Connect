@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
-import { ThemeToggle } from "@/components/ui";
 import { AccountMenu } from "./account-menu";
+
+// The saved preference is only available in the browser. Mount the select
+// there so its displayed option agrees with the theme on the first visit.
+const ThemeToggle = dynamic(() => import("@/components/ui/theme-toggle").then((module) => module.ThemeToggle), {
+  ssr: false,
+  loading: () => <span aria-hidden="true" className="inline-block h-11 w-36" />,
+});
 
 const links = [
   { href: "/vacancies", label: "Find Jobs" },
