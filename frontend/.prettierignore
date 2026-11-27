@@ -1,7 +1,8 @@
 .next
 node_modules
+package-lock.json
+src/app/admin
+coverage
 out
 build
-coverage
-package-lock.json
 next-env.d.ts

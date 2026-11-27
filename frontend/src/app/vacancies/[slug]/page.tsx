@@ -1,4 +1,29 @@
-"use client";
-import { Suspense, useEffect, useState } from "react"; import { useParams } from "next/navigation"; import { PublicShell } from "@/components/shells"; import { getVacancy } from "@/services/seeker"; import { VacancyDetail } from "@/components/vacancies"; import { ErrorState, Skeleton } from "@/components/ui"; import type { Vacancy } from "@/types";
-function PublicVacancy() { const { slug } = useParams<{ slug: string }>(); const [vacancy, setVacancy] = useState<Vacancy | null>(); useEffect(() => { getVacancy(slug).then(setVacancy); }, [slug]); return <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">{vacancy === undefined ? <Skeleton className="h-96" /> : vacancy ? <VacancyDetail vacancy={vacancy} /> : <ErrorState />}</div>; }
-export default function PublicVacancyDetail() { return <PublicShell><Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12"><Skeleton className="h-96" /></div>}><PublicVacancy /></Suspense></PublicShell>; }
+import type { Metadata } from "next";
+import { isNotFoundError } from "@/lib/errors";
+import { pageMetadata } from "@/lib/metadata";
+import { getVacancy } from "@/services/seeker";
+import PageClient from "./page-client";
+
+type Props = { params: Promise<{ slug: string }> };
+
+async function vacancyMetadata(slug: string): Promise<Metadata> {
+  "use cache";
+  try {
+    const vacancy = await getVacancy(slug);
+    return pageMetadata(vacancy.title, vacancy.description.slice(0, 160));
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return pageMetadata("Vacancy not found", "This vacancy does not exist or has been removed.", true);
+    }
+    throw error;
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  return vacancyMetadata(slug);
+}
+
+export default function PublicVacancyDetail() {
+  return <PageClient />;
+}

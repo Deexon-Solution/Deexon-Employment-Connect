@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useDialog } from "@/hooks/use-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { listSkills } from "@/services/seeker";
 import { Button, Card, Checkbox, ErrorState, Field, Input, Select, Skeleton } from "@/components/ui";
@@ -146,13 +147,15 @@ export function ActiveFilterChips({ values, onChange, onClearAll }: { values: Jo
 
 export function JobFilters({ values, onChange, onClearAll }: { values: JobFilterValues; onChange: (values: JobFilterValues) => void; onClearAll: () => void }) {
   const [open, setOpen] = useState(false);
+  const filtersTitleId = useId();
+  const panelRef = useDialog({ open, onClose: () => setOpen(false) });
   const count = activeFilterCount(values);
 
   return (
     <>
       <div className="lg:hidden">
         <Button variant="outline" className="w-full" onClick={() => setOpen(true)}>
-          <SlidersHorizontal className="size-4" />
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
           Filters{count ? ` (${count})` : ""}
         </Button>
       </div>
@@ -169,11 +172,11 @@ export function JobFilters({ values, onChange, onClearAll }: { values: JobFilter
       </aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-black/50" aria-label="Close filters" onClick={() => setOpen(false)} />
-          <div role="dialog" aria-modal="true" aria-label="Filters" className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-border bg-surface shadow-xl">
+          <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
+          <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={filtersTitleId} className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col border-l border-border bg-surface shadow-xl">
             <div className="flex items-center justify-between border-b border-border p-4">
-              <h2 className="text-xl">Filters</h2>
-              <button type="button" aria-label="Close filters" onClick={() => setOpen(false)}><X /></button>
+              <h2 id={filtersTitleId} className="text-xl">Filters</h2>
+              <button type="button" aria-label="Close filters" className="rounded p-2" onClick={() => setOpen(false)}><X aria-hidden="true" /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4">
               <JobFiltersForm values={values} onChange={onChange} />

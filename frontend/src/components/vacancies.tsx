@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { Bookmark, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNow } from "@/hooks/use-now";
+import { DAY_MS } from "@/lib/constants";
+import { formatDate, formatRelativeDays } from "@/lib/format";
 import { useAuth } from "@/services/auth";
 import {
   apply,
@@ -37,21 +40,19 @@ export function VacancyCard({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const [now] = useState(Date.now);
+  const now = useNow();
   const [isSaved, setIsSaved] = useState(() => getSavedIds().has(vacancy.id));
+  const [saveError, setSaveError] = useState("");
   const employer = getEmployer(vacancy.employerId);
+  const closingTime = new Date(vacancy.closingDate).getTime();
   const closed =
     vacancy.status === "CLOSED" ||
-    new Date(vacancy.closingDate).getTime() < now;
-  const days = Math.ceil(
-    (new Date(vacancy.closingDate).getTime() - now) / 86400000,
-  );
-  const closingSoon = !closed && days <= 7;
-  const closingDate = new Date(vacancy.closingDate).toLocaleDateString("en-NG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+    (now !== null && closingTime < now.getTime());
+  const days =
+    now === null
+      ? null
+      : Math.ceil((closingTime - now.getTime()) / DAY_MS);
+  const closingSoon = now !== null && !closed && days !== null && days <= 7;
 
   async function save() {
     if (!user) {
@@ -60,17 +61,22 @@ export function VacancyCard({
       );
       return;
     }
-    const next = await saveVacancy(vacancy.id);
-    setIsSaved(next);
-    queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
-    queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
+    try {
+      const next = await saveVacancy(vacancy.id);
+      setIsSaved(next);
+      setSaveError("");
+      queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Unable to update saved vacancies.");
+    }
   }
 
   return (
     <Card className="relative flex h-full flex-col">
       <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
         {vacancy.ownVacancy ? (
-          <span className="inline-flex rounded-full bg-surface-sunken px-2.5 py-1 font-mono text-[11px] tracking-[.18em] text-secondary">
+          <span className="inline-flex rounded-full bg-surface-sunken px-2.5 py-1 text-xs tracking-[.08em] text-secondary">
             Your vacancy
           </span>
         ) : (
@@ -80,8 +86,11 @@ export function VacancyCard({
           />
         )}
       </div>
-      <p className="pr-20 font-mono text-[11px] uppercase tracking-[.18em] text-muted">
-        {vacancy.category} · {new Date(vacancy.postedDate).toLocaleDateString()}
+      <p className="pr-20 text-xs text-muted">
+        {vacancy.category} ·{" "}
+        <time dateTime={vacancy.postedDate}>
+          {formatDate(vacancy.postedDate)}
+        </time>
       </p>
       <Link href={`/vacancies/${vacancy.slug}`} className="mt-3 block">
         <h2 className="text-xl">{vacancy.title}</h2>
@@ -93,7 +102,7 @@ export function VacancyCard({
         )}
       </p>
       <p className="mt-2 flex items-center gap-2 text-sm text-secondary">
-        <MapPin className="size-4" />
+        <MapPin className="size-4" aria-hidden="true" />
         {vacancy.location} · {vacancy.jobType}
       </p>
       <p className="mt-3 text-sm text-secondary">{vacancy.salaryTerms}</p>
@@ -102,20 +111,31 @@ export function VacancyCard({
           <Chip key={skill}>{skill}</Chip>
         ))}
       </div>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-[.15em] text-accent-text">
+      <p className="mt-4 text-sm text-secondary">
         {vacancy.accommodation.provided
           ? `${vacancy.accommodation.sharing} · ${vacancy.accommodation.cost} · ${vacancy.accommodation.distance}`
           : "Accommodation not provided"}
       </p>
       {user?.seekerProfile?.needsAccommodation && vacancy.accommodation.provided && (
         <p className="mt-2 flex items-center gap-2 text-sm text-success">
-          <CheckCircle2 className="size-4" />
+          <CheckCircle2 className="size-4" aria-hidden="true" />
           Fits your accommodation needs
         </p>
       )}
       <p className={`mt-2 text-sm ${closingSoon ? "text-warning" : "text-muted"}`}>
-        {closed ? "Closed" : `Closes ${closingDate}`}
-        {closingSoon && <span className="ml-2 font-mono text-[11px] uppercase tracking-[.15em]">Closing soon</span>}
+        {closed ? (
+          "Closed"
+        ) : days !== null ? (
+          `Closes ${formatRelativeDays(days)}`
+        ) : (
+          <>
+            Closes{" "}
+            <time dateTime={vacancy.closingDate}>
+              {formatDate(vacancy.closingDate)}
+            </time>
+          </>
+        )}
+        {closingSoon && <span className="ml-2 text-xs font-semibold">Closing soon</span>}
       </p>
       <div className="mt-auto flex gap-2 pt-5">
         <Button
@@ -137,10 +157,16 @@ export function VacancyCard({
           onClick={save}
         >
           <Bookmark
+            aria-hidden="true"
             className={`size-5 ${isSaved ? "fill-accent text-accent" : ""}`}
           />
         </button>
       </div>
+      {saveError && (
+        <p className="mt-3 text-sm text-danger" role="alert">
+          {saveError}
+        </p>
+      )}
       {vacancy.ownVacancy && (
         <p className="mt-3 text-sm text-muted">
           You cannot apply to your own employer&apos;s vacancy.
@@ -204,10 +230,21 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
   const [reportReason, setReportReason] = useState("");
   const [message, setMessage] = useState("");
   const [toast, setToast] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportError, setReportError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const now = useNow();
   const employer = getEmployer(vacancy.employerId);
   const closed =
-    vacancy.status === "CLOSED" || new Date(vacancy.closingDate) < new Date();
+    vacancy.status === "CLOSED" ||
+    (now !== null && new Date(vacancy.closingDate) < now);
   const isSeekerRoute = pathname.startsWith("/seeker/");
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 4000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   function startApply() {
     if (!user) {
@@ -221,7 +258,7 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
 
   async function submitApplication() {
     try {
-      await apply(vacancy.id, user?.id);
+      await apply(vacancy.id);
       setShowApply(false);
       setToast("Application submitted.");
     } catch (error) {
@@ -231,10 +268,32 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
 
   async function submitReport() {
     if (!reportReason) return;
-    await reportListing(vacancy.id, reportReason);
-    setShowReport(false);
-    setReportReason("");
-    setToast("Report received. Thank you for helping keep Deexon safe.");
+    try {
+      await reportListing(vacancy.id, reportReason, reportDetails);
+      setShowReport(false);
+      setReportReason("");
+      setReportDetails("");
+      setReportError("");
+      setToast("Report received. Thank you for helping keep Deexon safe.");
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "Unable to submit this report.");
+    }
+  }
+
+  async function saveFromDetail() {
+    if (!user) {
+      router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`);
+      return;
+    }
+    try {
+      await saveVacancy(vacancy.id);
+      queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
+      setSaveError("");
+      setToast("Saved vacancies updated.");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Unable to update saved vacancies.");
+    }
   }
 
   return (
@@ -269,9 +328,10 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
             <Button className="mt-5 w-full" disabled={closed} onClick={startApply}>
               {closed ? "Applications closed" : "Apply"}
             </Button>
-            <Button variant="outline" className="mt-3 w-full" onClick={async () => { if (!user) { router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`); return; } await saveVacancy(vacancy.id); queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] }); queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] }); setToast("Saved vacancies updated."); }}>
+            <Button variant="outline" className="mt-3 w-full" onClick={() => void saveFromDetail()}>
               Save vacancy
             </Button>
+            {saveError && <p className="mt-3 text-sm text-danger" role="alert">{saveError}</p>}
             <button className="mt-4 w-full text-sm text-danger underline" onClick={() => setShowReport(true)}>
               Report this listing
             </button>
@@ -303,10 +363,17 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
             <option value="Other">Other</option>
           </Select>
         </Field>
-        <Textarea className="mt-3" placeholder="Optional details" />
+        <Textarea
+          className="mt-3"
+          aria-label="Optional report details"
+          placeholder="Optional details"
+          value={reportDetails}
+          onChange={(event) => setReportDetails(event.target.value)}
+        />
         <Button className="mt-5 w-full" onClick={submitReport} disabled={!reportReason}>Submit report</Button>
+        {reportError && <p className="mt-3 text-sm text-danger" role="alert">{reportError}</p>}
       </Modal>
-      <Toast message={toast} />
+      <Toast message={toast} onDismiss={() => setToast("")} className="bottom-20" />
       {isSeekerRoute && <p className="mt-5 text-sm text-muted">Your application will be reviewed by the employer before any next step.</p>}
     </>
   );
