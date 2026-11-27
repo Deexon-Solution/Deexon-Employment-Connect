@@ -86,3 +86,8 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `npm.cmd run lint` passes.
 - `npm.cmd run build` passes with 29 generated routes.
 
+## 2026-11-27 — F5.1 landing placeholder and public shell
+
+- Kept the single landing message, corrected the project name and type scale, and made the public theme control and navigation accessible at phone and desktop widths.
+- Lint and production build passed (29/29 pages). Chromium checks covered both themes, keyboard navigation, remembered preferences, public destinations and widths from 320px to 1440px.
+- [Review findings, before/after screenshots and reproduction steps](../docs/reviews/F5.1/README.md).
