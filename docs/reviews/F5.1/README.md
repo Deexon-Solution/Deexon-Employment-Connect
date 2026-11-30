@@ -4,6 +4,21 @@
 
 ## Screenshots
 
+The revised brief replaces the placeholder with a public job-search landing page. Visitors can search by keyword, select a city on the Nigeria map, browse by field, or find roles that provide accommodation. Each path opens the existing vacancy browser. Account creation and safety guidance use the existing public routes.
+
+| View | Previous placeholder | New landing page |
+| --- | --- | --- |
+| Desktop, light | [Before](after/desktop-light.png) | [After](landing/desktop-light.png) |
+| Desktop, dark | [Before](after/desktop-dark.png) | [After](landing/desktop-dark.png) |
+| Phone, light | [Before](after/phone-light.png) | [After](landing/phone-light.png) |
+| Phone, dark | [Before](after/phone-dark.png) | [After](landing/phone-dark.png) |
+
+**How to verify:** From `frontend`, run `npm run lint`, `npm run build`, `npm run typecheck`, then `npm start`. Open `/` and search for `support`; the results include Customer Support Associate. Open a city, a field or Jobs with accommodation and check the active filter. Open Create an account and Read safety tips. Use Tab and Enter to follow a map pin, and try the phone menu with Escape. Production Chromium checks cover light and dark mode at widths from 320px to 1440px.
+
+The sections below record the earlier placeholder-only review.
+
+## Historical placeholder screenshots
+
 Captured from production builds of `/` in Chromium with fonts loaded. **Before** shows the original baseline (`1d782eb`); **After** shows F5.1 with `fd67b16` integrated, including its single theme icon. Clean browser contexts used the System preference with the indicated OS color scheme.
 
 | View | Before | After |
