@@ -1,5 +1,3 @@
-"use client";
-
 export * from "./badge";
 export * from "./button";
 export * from "./card";
@@ -11,6 +9,7 @@ export * from "./field";
 export * from "./input";
 export * from "./load-more";
 export * from "./modal";
+export * from "./not-found-state";
 export * from "./password-input";
 export * from "./radio-group";
 export * from "./select";

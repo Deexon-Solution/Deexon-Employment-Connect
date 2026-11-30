@@ -1,3 +1,12 @@
-"use client";
-import Link from "next/link"; import { useEffect, useState } from "react"; import { Card, EmptyState, Skeleton, StatusBadge, Tabs } from "@/components/ui"; import { getVacancy, listApplications } from "@/services/seeker"; import type { Application, Vacancy } from "@/types";
-export default function Applications() { const [apps, setApps] = useState<Application[]>(); const [vacancies, setVacancies] = useState<Record<string, Vacancy>>({}); const [tab, setTab] = useState("all"); useEffect(() => { listApplications().then(async (items) => { setApps(items); const found = await Promise.all(items.map((item) => getVacancy(item.vacancyId))); setVacancies(Object.fromEntries(found.filter(Boolean).map((item) => [item!.id, item!]))); }); }, []); if (!apps) return <Skeleton className="h-96" />; const filtered = apps.filter((item) => tab === "all" || tab === "active" && !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status) || tab === "offers" && item.status === "OFFER" || tab === "closed" && ["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)); return <div><p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Your applications</p><h1 className="mt-3 text-4xl">Application pipeline</h1><div className="mt-6"><Tabs tabs={[["all", "All"], ["active", "Active"], ["offers", "Offers"], ["closed", "Closed"]].map(([id, label]) => ({ id, label }))} active={tab} onChange={setTab} /></div><div className="mt-6 grid gap-4">{filtered.length ? filtered.map((app) => <Link key={app.id} href={`/seeker/applications/${app.id}`}><Card className="relative"><div className="absolute right-4 top-4"><StatusBadge status={app.status} /></div><p className="font-mono text-xs uppercase tracking-[.18em] text-muted">Applied on {new Date(app.appliedAt).toLocaleDateString()}</p><h2 className="mt-3 pr-32 text-xl">{vacancies[app.vacancyId]?.title ?? "Vacancy"}</h2><p className="mt-2 text-sm text-secondary">{vacancies[app.vacancyId]?.location} · Last updated {new Date(app.updatedAt).toLocaleDateString()}</p></Card></Link>) : <EmptyState title="No applications in this view" />}</div></div>; }
+import { pageMetadata } from "@/lib/metadata";
+import PageClient from "./page-client";
+
+export const metadata = pageMetadata(
+  "Applications",
+  "Track your Deexon job applications and their current status.",
+  true,
+);
+
+export default function Applications() {
+  return <PageClient />;
+}

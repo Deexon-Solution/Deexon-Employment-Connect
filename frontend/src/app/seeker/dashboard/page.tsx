@@ -1,8 +1,12 @@
-"use client";
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Card, EmptyState, ErrorState, Skeleton, StatusBadge, Button } from "@/components/ui";
-import { getProfileCompleteness, listApplications, listSavedVacancies } from "@/services/seeker";
-import { useAuth } from "@/services/auth";
-import type { Application, Vacancy } from "@/types";
-export default function Dashboard() { const { user } = useAuth(); const [apps, setApps] = useState<Application[]>(); const [saved, setSaved] = useState<Vacancy[]>(); const [error, setError] = useState(false); useEffect(() => { Promise.all([listApplications(), listSavedVacancies()]).then(([a, s]) => { setApps(a); setSaved(s); }).catch(() => setError(true)); }, []); if (error) return <ErrorState onRetry={() => location.reload()} />; if (!apps || !saved) return <div className="grid gap-5"><Skeleton className="h-36" /><Skeleton className="h-60" /></div>; const offers = apps.filter((item) => item.status === "OFFER"); const firstName = user?.seekerProfile?.fullName.split(" ")[0] ?? "there"; const completeness = getProfileCompleteness(); const nextStep = completeness.missing[0]; return <div className="grid gap-6 lg:grid-cols-[1fr_320px]"><div><div className="rounded-xl border border-accent bg-accent-soft p-5 text-accent-soft-text"><div className="flex flex-wrap items-center justify-between gap-3"><p className="font-mono text-xs uppercase tracking-[.18em]">Active dashboard</p><StatusBadge status={user?.activeRole === "seeker" ? "JOB SEEKER" : user?.activeRole ?? "SEEKER"} tone="gold" /></div><h1 className="mt-3 text-3xl">Welcome, {firstName}</h1><p className="mt-2 text-base">{nextStep ? `Next step: ${nextStep.label}` : "Your profile is complete."}</p><Link href={nextStep?.href ?? "/seeker/profile"}><Button className="mt-4">{nextStep ? "Complete profile" : "View profile"}</Button></Link></div><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[["Active", apps.filter((a) => !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(a.status)).length], ["Offers", offers.length], ["Saved", saved.length], ["Placed", apps.filter((a) => a.status === "PLACEMENT").length]].map(([label, count]) => <Card key={label as string}><p className="text-sm text-muted">{label}</p><p className="mt-2 font-display text-3xl">{count}</p></Card>)}</div><Card className="mt-6"><div className="flex items-center justify-between"><h2 className="text-xl">Recent applications</h2><Link href="/seeker/applications" className="text-sm text-accent-text underline">View all</Link></div><div className="mt-4 grid gap-3">{apps.slice(0, 3).map((app) => <Link key={app.id} href={`/seeker/applications/${app.id}`} className="flex items-center justify-between rounded-lg border border-border p-3"><span>Application {app.id}</span><StatusBadge status={app.status} /></Link>)}</div></Card><Card className="mt-6"><h2 className="text-xl">Saved vacancies</h2>{saved.length ? <div className="mt-4 grid gap-3">{saved.slice(0, 3).map((vacancy) => <Link href={`/seeker/jobs/${vacancy.slug}`} key={vacancy.id} className="rounded-lg border border-border p-3"><strong>{vacancy.title}</strong><p className="text-sm text-secondary">{vacancy.location} · {vacancy.salaryTerms}</p></Link>)}</div> : <EmptyState title="No saved vacancies yet" action={<Link href="/seeker/jobs"><Button>Find jobs</Button></Link>} />}</Card></div><Card className="h-fit"><h2 className="text-xl">Stay safe</h2><p className="mt-3 text-secondary">No upfront fees are ever required. Confirm accommodation terms before moving and report suspicious listings.</p><div className="mt-5 grid gap-3 text-sm"><Link href="/safety" className="underline">Safety tips</Link><Link href="/terms" className="underline">Terms</Link><Link href="/privacy" className="underline">Privacy</Link></div></Card></div>; }
+import { pageMetadata } from "@/lib/metadata";
+import PageClient from "./page-client";
+
+export const metadata = pageMetadata(
+  "Dashboard",
+  "Review your Deexon applications, saved vacancies, offers, and profile completion steps.",
+  true,
+);
+
+export default function Dashboard() {
+  return <PageClient />;
+}

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
-export function Badge({ children, className }: { children: ReactNode; className?: string }) { return <span className={cn("inline-flex rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em] text-accent-soft-text", className)}>{children}</span>; }
+export function Badge({ children, className }: { children: ReactNode; className?: string }) { return <span className={cn("inline-flex rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[11px] tracking-[.08em] text-accent-soft-text", className)}>{children}</span>; }
 const tones: Record<string, string> = { neutral: "bg-[var(--tone-neutral-soft)] text-[var(--tone-neutral-text)]", info: "bg-[var(--tone-info-soft)] text-[var(--tone-info-text)]", gold: "bg-[var(--tone-gold-soft)] text-[var(--tone-gold-text)]", success: "bg-[var(--tone-success-soft)] text-[var(--tone-success-text)]", warning: "bg-[var(--tone-warning-soft)] text-[var(--tone-warning-text)]", danger: "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-text)]" };
 const statusTones: Record<string, keyof typeof tones> = {
   submitted: "neutral", under_review: "info", shortlisted: "gold", interview_scheduled: "gold", interview_completed: "gold", offer: "gold", placement: "success", withdrawn: "neutral", rejected: "danger", offer_declined: "danger",
@@ -19,4 +19,5 @@ const statusLabels: Record<string, string> = {
   visible: "Visible", reported: "Reported", hidden: "Hidden", removed: "Removed",
   pending_review: "Pending review", needs_info: "Needs info", declined: "Declined",
 };
-export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof tones }) { const key = status.toLowerCase(); const resolvedTone = tone ?? statusTones[key] ?? "neutral"; const label = statusLabels[key] ?? status.replaceAll("_", " "); return <span className={cn("inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em]", tones[resolvedTone])}>{label}</span>; }
+export function getStatusLabel(status: string) { const key = status.toLowerCase(); return statusLabels[key] ?? status.replaceAll("_", " "); }
+export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof tones }) { const key = status.toLowerCase(); const resolvedTone = tone ?? statusTones[key] ?? "neutral"; return <span className={cn("inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] tracking-[.08em]", tones[resolvedTone])}>{getStatusLabel(status)}</span>; }

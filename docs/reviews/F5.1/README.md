@@ -1,10 +1,10 @@
 # F5.1 — Landing page and public navigation
 
-**Base:** `feature/web-app` (`1d782eb`), by Team Lead direction. `dev` (`75aac10`) contains only the README. The pull request targets `feature/web-app` while L0.1 is open.
+**Base:** `feature/web-app`, by Team Lead direction. The original review used `1d782eb`; the PR was then updated to include `fd67b16`. `dev` (`75aac10`) contains only the README.
 
 ## Screenshots
 
-Captured from production builds of `/` in Chromium with fonts loaded. The before set was captured before editing. Clean browser contexts used the System preference with the indicated OS color scheme.
+Captured from production builds of `/` in Chromium with fonts loaded. **Before** shows the original baseline (`1d782eb`); **After** shows F5.1 with `fd67b16` integrated, including its single theme icon. Clean browser contexts used the System preference with the indicated OS color scheme.
 
 | View | Before | After |
 | --- | --- | --- |
@@ -24,7 +24,14 @@ Captured from production builds of `/` in Chromium with fonts loaded. The before
 | Account controls | Sign in and Sign up each nested a button inside a link, duplicating tab stops. The account's global Escape handler could move focus even when closed; arrow handling was attached to the trigger rather than the focused links. | Each auth action is one link. The signed-in account disclosure scopes Escape to the open panel, supports Tab and arrow navigation, and closes on focus leaving or outside click. |
 | Footer | Links had 20px-high targets and no labeled navigation landmark. The safety sentence rendered at 14px on phones. | Grouped links in a labeled navigation with 44px targets and a phone grid. The existing safety sentence is 16px Inter and wraps beside a decorative shield. |
 
-## Verification
+## Verification after integrating `fd67b16`
+
+- `npm run lint`, `npm run typecheck`, and `npm run build` passed; the build generated 31/31 pages.
+- Chromium verified the updated browser title and description alongside the original placeholder and footer notice. The heading measured 40px at 1440px and 28px at 360px. No horizontal overflow at the eight widths listed below, including with the phone menu open.
+- Verified one Tab stop per auth link, all three theme choices after reload, and the phone menu's keyboard controls. After navigating to Help, the menu button still controlled a unique panel on the active page.
+- Signed in with the dual-role mock account and verified dashboard/profile links, arrow keys, nested Escape and focus return, dismissal on outside click or Tab out, switching to the employer dashboard, and signing out.
+
+## Original F5.1 verification (`1d782eb` baseline)
 
 | Evidence | Result |
 | --- | --- |

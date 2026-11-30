@@ -2,7 +2,15 @@ import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/public-footer";
 import { Header } from "@/components/layout/public-header";
 
-export function PublicShell({ children, mainClassName = "" }: { children: ReactNode; mainClassName?: string }) {
+export { Footer };
+
+export function PublicShell({
+  children,
+  mainClassName = "",
+}: {
+  children: ReactNode;
+  mainClassName?: string;
+}) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />

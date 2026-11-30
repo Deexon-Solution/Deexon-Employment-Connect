@@ -1,8 +1,10 @@
 import { applications, demoSeeker, notificationPreferences, notifications } from "@/mocks/seeker";
 import { mockUsers } from "@/mocks/users";
+import { MOCK_DELAY_MS } from "@/lib/constants";
+import { getMockSession } from "@/services/mock-session";
 import type { Application, Notification, NotificationPreference, SeekerProfile, Vacancy, VacancyFilters } from "@/types";
 
-export const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 180));
+export const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS));
 
 export const saved = new Set<string>(["vac-1", "vac-5"]);
 
@@ -18,13 +20,28 @@ export const store: {
   preferences: notificationPreferences.map((item) => ({ ...item })),
 };
 
+export function currentUserId() {
+  return getMockSession()?.userId ?? store.profile.userId;
+}
+
 export function isClosed(vacancy: Vacancy) { return vacancy.status === "CLOSED" || new Date(vacancy.closingDate).getTime() < Date.now(); }
 
-export function ownedEmployerId(seekerId?: string) { if (!seekerId) return undefined; return mockUsers.find((user) => user.id === seekerId)?.employerProfileId; }
+export function ownedEmployerId() {
+  return mockUsers.find((user) => user.id === currentUserId())?.employerProfileId;
+}
 
-export function profileFor(seekerId?: string): SeekerProfile | undefined { if (!seekerId || seekerId === store.profile.userId) return store.profile; return mockUsers.find((user) => user.id === seekerId)?.seekerProfile ?? store.profile; }
+export function profileFor(): SeekerProfile {
+  const userId = currentUserId();
+  if (userId === store.profile.userId) {
+    return store.profile;
+  }
+  return mockUsers.find((user) => user.id === userId)?.seekerProfile ?? store.profile;
+}
 
-export function isOwnVacancy(vacancy: Vacancy, seekerId?: string) { const owned = ownedEmployerId(seekerId); return !!owned && vacancy.employerId === owned; }
+export function isOwnVacancy(vacancy: Vacancy) {
+  const owned = ownedEmployerId();
+  return !!owned && vacancy.employerId === owned;
+}
 
 export function matchesFilters(vacancy: Vacancy, filters: VacancyFilters) {
   if (filters.search && !`${vacancy.title} ${vacancy.description}`.toLowerCase().includes(filters.search.toLowerCase())) return false;

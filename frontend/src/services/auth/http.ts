@@ -1,0 +1,136 @@
+"use client";
+
+import { createElement, useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, apiRequest } from "@/lib/api";
+import { okResponseSchema, sessionResponseSchema, signInResponseSchema, tokenResponseSchema } from "@/schemas/contracts";
+import { AuthContext } from "./context";
+import type { ActiveRole, User } from "@/types";
+import type { AuthContextValue, AuthOperations, AuthProviderComponent } from "./types";
+
+async function getSession() {
+  const data = await apiRequest("/v1/auth/session", undefined, sessionResponseSchema);
+  return data.user;
+}
+
+export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setLoading] = useState(true);
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getSession()
+      .then((sessionUser) => {
+        if (active) setUser(sessionUser);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  const setSessionUser = useCallback((next: User | null) => {
+    setUser(next);
+    queryClient.clear();
+  }, [queryClient]);
+
+  const value = useMemo<AuthContextValue>(() => ({
+    user,
+    isLoading,
+    toastMessage,
+    async signIn(email, password) {
+      const data = await apiRequest("/v1/auth/sign-in", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      }, signInResponseSchema);
+      setSessionUser(data.user);
+      setToastMessage(`Signed in as ${data.user.email}`);
+      return true;
+    },
+    signOut: () => {
+      setSessionUser(null);
+      setToastMessage("Signed out");
+      void apiRequest("/v1/auth/sign-out", { method: "POST" }).catch(() => undefined);
+    },
+    setActiveRole(role: ActiveRole) {
+      void apiRequest("/v1/me/active-role", {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      }, signInResponseSchema).then((data) => {
+        setSessionUser(data.user);
+      }).catch(() => undefined);
+    },
+    markEmailVerified: () => {
+      void getSession().then((sessionUser) => {
+        if (sessionUser) setSessionUser(sessionUser);
+        setToastMessage("Email verified");
+      }).catch(() => undefined);
+    },
+    async registerSeeker(input) {
+      const data = await apiRequest("/v1/auth/register/seeker", {
+        method: "POST",
+        body: JSON.stringify({ ...input, acceptTerms: true }),
+      }, signInResponseSchema);
+      setSessionUser(data.user);
+      setToastMessage(`Signed in as ${data.user.email}`);
+      return true;
+    },
+  }), [isLoading, setSessionUser, toastMessage, user]);
+
+  return createElement(AuthContext.Provider, { value }, children);
+};
+
+export const requestPasswordReset: AuthOperations["requestPasswordReset"] = async (email) => {
+  await apiRequest("/v1/auth/password-reset/request", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  }, okResponseSchema);
+  return { ok: true };
+};
+
+export const resetPassword: AuthOperations["resetPassword"] = async (token, newPassword) => {
+  try {
+    await apiRequest("/v1/auth/password-reset/confirm", {
+      method: "POST",
+      body: JSON.stringify({ token, newPassword }),
+    }, okResponseSchema);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 410) return { ok: false, reason: "expired" };
+    throw error;
+  }
+};
+
+export const verifyEmail: AuthOperations["verifyEmail"] = async (token) => {
+  try {
+    const data = await apiRequest("/v1/auth/email-verification/confirm", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }, tokenResponseSchema);
+    return { ok: true, user: data.user };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 410) return { ok: false, reason: "expired" };
+    throw error;
+  }
+};
+
+export const resendVerification: AuthOperations["resendVerification"] = async () => {
+  await apiRequest("/v1/auth/email-verification/resend", {
+    method: "POST",
+    body: JSON.stringify({}),
+  }, okResponseSchema);
+  return { ok: true };
+};
