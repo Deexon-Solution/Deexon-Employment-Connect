@@ -65,7 +65,7 @@ function PublicVacancyList() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Find jobs</p>
+      <p className="label-caps text-accent-text">Find jobs</p>
       <h1 className="mt-3 text-4xl">Vacancies across Nigeria</h1>
       <div className="mt-6">
         <JobSearchForm

@@ -27,9 +27,7 @@ function ResetForm() {
   if (token) {
     return (
       <Card>
-        <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-          Account recovery
-        </p>
+        <p className="label-caps text-accent-text">Account recovery</p>
         <h1 className="my-4 text-3xl">Choose a new password</h1>
         {resetMutation.data?.ok ? (
           <div>
@@ -84,9 +82,7 @@ function ResetForm() {
 
   return (
     <Card>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-        Account recovery
-      </p>
+      <p className="label-caps text-accent-text">Account recovery</p>
       <h1 className="my-4 text-3xl">Reset your password</h1>
       {requestMutation.isSuccess ? (
         <div>

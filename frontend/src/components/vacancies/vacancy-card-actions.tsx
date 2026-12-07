@@ -49,9 +49,7 @@ export function VacancyCardActions({
       )}
       {reasons.length > 0 && (
         <div className="mt-3">
-          <p className="font-mono text-[11px] uppercase tracking-[.15em] text-muted">
-            Why this matches
-          </p>
+          <p className="label-caps text-muted">Why this matches</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {reasons.map((reason) => (
               <Chip key={reason}>{reason}</Chip>

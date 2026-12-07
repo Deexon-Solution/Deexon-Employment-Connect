@@ -50,9 +50,7 @@ function ApplicationView() {
   }
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-        Application detail
-      </p>
+      <p className="label-caps text-accent-text">Application detail</p>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-4xl">{vacancy?.title ?? "Application"}</h1>

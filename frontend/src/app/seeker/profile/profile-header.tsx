@@ -19,7 +19,7 @@ export function ProfileHeader({
 }) {
   return (
     <>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">My profile</p>
+      <p className="label-caps text-accent-text">My profile</p>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <div

@@ -45,7 +45,7 @@ export default function Notifications() {
 
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Notifications</p>
+      <p className="label-caps text-accent-text">Notifications</p>
       <h1 className="mt-3 text-4xl">Updates</h1>
       <div className="mt-8 grid gap-3">
         {items.length ? (

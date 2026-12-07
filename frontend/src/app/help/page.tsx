@@ -12,7 +12,7 @@ export default function Help() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Help</p>
+        <p className="label-caps text-accent-text">Help</p>
         <h1 className="mt-3 text-4xl">Frequently asked questions</h1>
         <div className="mt-8 grid gap-4">
           <Card>

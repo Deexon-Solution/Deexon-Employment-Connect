@@ -52,9 +52,7 @@ export default function Offers() {
   }
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-        Offers and placements
-      </p>
+      <p className="label-caps text-accent-text">Offers and placements</p>
       <h1 className="mt-3 text-4xl">Agreed terms</h1>
       <p className="mt-3 text-secondary">
         This records agreed terms only. No payment is made or handled on this platform.

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/layout/account-menu";
-import { ThemeToggle } from "@/components/ui";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -49,7 +48,6 @@ export function Header() {
           <Link href="/help" onClick={() => setOpen(false)}>
             Help
           </Link>
-          <ThemeToggle />
         </nav>
       )}
     </header>

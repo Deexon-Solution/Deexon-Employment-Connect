@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { PublicShell } from "@/components/shells";
 
 export const metadata: Metadata = {
-  title: { absolute: "Find trusted jobs across Nigeria | Deexon Employment Connects" },
+  title: { absolute: "Find trusted jobs across Nigeria | DX Connect" },
   description:
-    "Connect with verified employers, compare accommodation terms, and " +
-    "apply for jobs across Nigeria.",
+    "Jobs from verified employers across Nigeria, with the accommodation shown before you apply.",
 };
 
 export default function Home() {

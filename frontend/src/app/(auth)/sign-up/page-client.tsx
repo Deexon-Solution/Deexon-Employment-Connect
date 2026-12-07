@@ -36,9 +36,7 @@ export default function SignUp() {
     <PublicShell>
       <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10 sm:px-6">
         <Card>
-          <p className="mb-2 font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-            Create account
-          </p>
+          <p className="mb-2 label-caps text-accent-text">Create account</p>
           <h1 className="mb-6 text-3xl">Join Deexon</h1>
           {role === "choice" ? (
             <SignUpRoleChoice onChooseSeeker={() => setRole("seeker")} />

@@ -49,7 +49,7 @@ export default function NotificationSettings() {
 
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Settings</p>
+      <p className="label-caps text-accent-text">Settings</p>
       <h1 className="mt-3 text-4xl">Notification preferences</h1>
       <Card className="mt-8 max-w-2xl">
         <div className="grid gap-5">

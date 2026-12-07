@@ -119,3 +119,27 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `npm.cmd run build` passed with 31 generated routes.
 - The required dev routes returned HTTP 200; Next.js logged instant-navigation validation errors for three seeker routes.
 - The long-line grep reported eight protected lines: seven in `src/app/admin/approvals/page.tsx` and one in `src/mocks/seeker.ts`.
+
+## 2026-12-07 — Foundations (P1)
+
+### Changed
+
+- Removed `next-themes`, its provider and toggle, and non-admin dark-mode references.
+- Added Anton, Inter, and Mrs Saint Delafield with the paper-and-ink palette, square radii,
+  base styles, and label, script, container, and on-dark utilities.
+- Replaced `font-mono` classes with `label-caps` and refreshed the `/dev/theme` palette and
+  typography samples.
+- Updated DX Connect metadata and opted `/seeker/dashboard` out of instant-navigation
+  validation to keep its development route clean.
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes.
+- `npm.cmd run typecheck` passes.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes.
+- `npm.cmd run dev`: `/dev/theme`, `/vacancies`, and `/seeker/dashboard` returned HTTP 200
+  without route diagnostics.
+- No `next-themes`, `ThemeToggle`, `useTheme`, or `dark:` references remain in non-admin
+  TypeScript source.

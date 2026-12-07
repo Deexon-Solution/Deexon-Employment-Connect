@@ -12,9 +12,7 @@ export default function Terms() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="font-mono text-xs uppercase tracking-[.18em] text-warning">
-          Draft pending legal review
-        </p>
+        <p className="label-caps text-warning">Draft pending legal review</p>
         <h1 className="mt-3 text-4xl">Terms of use</h1>
         <p className="mt-5 text-secondary">
           Deexon connects job seekers and employers. It does not process payments, wages, payouts,

@@ -12,7 +12,7 @@ export default function ErrorPage({
   return (
     <main className="grid min-h-[70vh] place-items-center px-4 py-16">
       <div className="max-w-lg text-center">
-        <p className="font-mono text-xs uppercase tracking-[.18em] text-danger">Error</p>
+        <p className="label-caps text-danger">Error</p>
         <h1 className="mt-3 text-3xl">Something went wrong</h1>
         <p className="mt-3 text-secondary">
           We could not load this page. Try again, or return to the previous page if the problem

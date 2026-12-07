@@ -27,7 +27,7 @@ export function ActiveFilterChips({
           onClick={() => onChange({ ...values, ...chip.clear })}
           className={cn(
             "inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1",
-            "font-mono text-[11px] uppercase tracking-[.18em] text-secondary",
+            "label-caps text-secondary",
           )}
         >
           {chip.label}

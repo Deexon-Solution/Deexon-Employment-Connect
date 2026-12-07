@@ -7,8 +7,8 @@ export function Badge({ children, className }: { children: ReactNode; className?
   return (
     <span
       className={cn(
-        "inline-flex rounded-full bg-accent-soft px-2.5 py-1 font-mono text-[11px]",
-        "tracking-[.08em] text-accent-soft-text",
+        "inline-flex rounded-full bg-accent-soft px-2.5 py-1 label-caps",
+        "text-accent-soft-text",
         className,
       )}
     >
@@ -92,12 +92,7 @@ export function StatusBadge({ status, tone }: { status: string; tone?: keyof typ
   const key = status.toLowerCase();
   const resolvedTone = tone ?? statusTones[key] ?? "neutral";
   return (
-    <span
-      className={cn(
-        "inline-flex rounded-full px-2.5 py-1 font-mono text-[11px] tracking-[.08em]",
-        tones[resolvedTone],
-      )}
-    >
+    <span className={cn("inline-flex rounded-full px-2.5 py-1 label-caps", tones[resolvedTone])}>
       {getStatusLabel(status)}
     </span>
   );

@@ -17,7 +17,7 @@ export default function GlobalError({
       <body className="bg-background text-foreground">
         <main className="grid min-h-screen place-items-center px-4 py-16">
           <div className="max-w-lg text-center">
-            <p className="font-mono text-xs uppercase tracking-[.18em] text-danger">Error</p>
+            <p className="label-caps text-danger">Error</p>
             <h1 className="mt-3 text-3xl">The application could not load</h1>
             <p className="mt-3 text-secondary">
               Something interrupted the page. Try again to reload the application.

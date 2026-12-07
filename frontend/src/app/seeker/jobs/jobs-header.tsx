@@ -29,7 +29,7 @@ export function JobsHeader({
 }) {
   return (
     <>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Find jobs</p>
+      <p className="label-caps text-accent-text">Find jobs</p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl">Opportunities that fit</h1>
         <Tabs id={tabsId} tabs={TABS} active={tab} onChange={onTabChange} />

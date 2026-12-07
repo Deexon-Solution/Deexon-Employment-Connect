@@ -1,77 +1,48 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 :root {
-  --background: #f7f5ef;
-  --surface: #ffffff;
+  --background: #eceae4;
+  --surface: #f7f6f2;
   --surface-raised: #ffffff;
-  --surface-sunken: #efece3;
-  --border: #e2ded2;
+  --surface-sunken: #e2ded2;
+  --border: #c9c6bc;
   --text: #0b0b0d;
-  --text-secondary: #4a4a4e;
-  --text-muted: #6b6b70;
+  --text-secondary: #3a3a3e;
+  --text-muted: #5e5e63;
   --accent: #d4af37;
-  --accent-hover: #bf9e32;
-  --accent-contrast: #08080a;
-  --accent-text: #6f5500;
-  --accent-soft: #f5ebc4;
-  --accent-soft-text: #5e4800;
+  --accent-hover: #c29e2c;
+  --accent-contrast: #0b0b0d;
+  --accent-text: #0b0b0d;
+  --accent-soft: #0b0b0d;
+  --accent-soft-text: #ffffff;
   --success: #0a7f47;
   --danger: #c62828;
-  --warning: #b45309;
-  --info: #1d5fbf;
-  --focus-ring: #6f5500;
-  --scrim: rgb(0 0 0 / 0.5);
+  --warning: #8a4a08;
+  --info: #0b0b0d;
+  --focus-ring: #0b0b0d;
+  --scrim: rgb(11 11 13 / 0.55);
   --on-danger: #ffffff;
-  --tone-neutral-soft: #efece3;
-  --tone-neutral-text: #4a4a4e;
-  --tone-info-soft: #e7f0fd;
-  --tone-info-text: #1d5fbf;
-  --tone-gold-soft: #f5ebc4;
-  --tone-gold-text: #5e4800;
-  --tone-success-soft: #e4f5ec;
-  --tone-success-text: #0a7f47;
-  --tone-warning-soft: #fef0dc;
+  --tone-neutral-soft: #e2ded2;
+  --tone-neutral-text: #3a3a3e;
+  --tone-info-soft: transparent;
+  --tone-info-text: #0b0b0d;
+  --tone-gold-soft: #d4af37;
+  --tone-gold-text: #0b0b0d;
+  --tone-success-soft: #0a7f47;
+  --tone-success-text: #ffffff;
+  --tone-warning-soft: #e2ded2;
   --tone-warning-text: #8a4a08;
-  --tone-danger-soft: #fbe7e7;
+  --tone-danger-soft: #e2ded2;
   --tone-danger-text: #c62828;
-}
-
-.dark {
-  --background: #08080a;
-  --surface: #0e0e10;
-  --surface-raised: #161512;
-  --surface-sunken: #0e0e10;
-  --border: #212123;
-  --text: #ffffff;
-  --text-secondary: #a2a2a0;
-  --text-muted: #8a8a8c;
-  --accent: #d4af37;
-  --accent-hover: #e2be4d;
-  --accent-contrast: #08080a;
-  --accent-text: #d4af37;
-  --accent-soft: #161512;
-  --accent-soft-text: #d4af37;
-  --success: #06ca68;
-  --danger: #ef5350;
-  --warning: #f2994a;
-  --info: #4da3ff;
-  --focus-ring: #d4af37;
-  --scrim: rgb(0 0 0 / 0.5);
-  --on-danger: #ffffff;
-  --tone-neutral-soft: #161512;
-  --tone-neutral-text: #a2a2a0;
-  --tone-info-soft: #10243d;
-  --tone-info-text: #4da3ff;
-  --tone-gold-soft: #161512;
-  --tone-gold-text: #d4af37;
-  --tone-success-soft: #0c3523;
-  --tone-success-text: #06ca68;
-  --tone-warning-soft: #3d2814;
-  --tone-warning-text: #f2994a;
-  --tone-danger-soft: #3d1717;
-  --tone-danger-text: #ef5350;
+  --ink: #0b0b0d;
+  --card: #141416;
+  --card-raised: #1a1a1c;
+  --on-dark: #f2f0ea;
+  --on-dark-muted: #a2a2a0;
+  --footer-muted: #8e8e93;
+  --line-dark: #2e2e31;
+  --script: #b8921f;
+  --white: #ffffff;
 }
 
 @theme inline {
@@ -96,9 +67,26 @@
   --color-focus-ring: var(--focus-ring);
   --color-scrim: var(--scrim);
   --color-on-danger: var(--on-danger);
+  --color-ink: var(--ink);
+  --color-card: var(--card);
+  --color-card-raised: var(--card-raised);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-footer-muted: var(--footer-muted);
+  --color-line-dark: var(--line-dark);
+  --color-script: var(--script);
+  --color-white: var(--white);
   --font-display: var(--font-display), system-ui, sans-serif;
   --font-body: var(--font-body), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-script: var(--font-script), cursive;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-panel: 24px;
 }
 
 * {
@@ -111,46 +99,90 @@ body {
   margin: 0;
   min-width: 320px;
   background: var(--background);
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 16px;
+  line-height: 1.6;
 }
+
 @layer base {
   h1,
   h2,
   h3 {
     font-family: var(--font-display), system-ui, sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    line-height: 0.95;
   }
+
   h1 {
-    font-size: clamp(2.25rem, 6vw, 4.5rem);
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
   }
+
   h2 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-size: clamp(2rem, 4vw, 3rem);
   }
+
   h3 {
-    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
   }
 }
+
+@utility label-caps {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+@utility script-accent {
+  font-family: var(--font-script), cursive;
+  color: var(--script);
+  line-height: 1;
+  font-weight: 400;
+  text-transform: none;
+}
+
+@utility container-page {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+@media (width < 640px) {
+  .container-page {
+    padding-inline: 1rem;
+  }
+}
+
+@utility on-dark {
+  --focus-ring: #d4af37;
+  color: var(--on-dark);
+}
+
 button,
 input,
 textarea,
 select {
   font: inherit;
 }
+
 button {
   cursor: pointer;
 }
+
 :focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
+
 ::selection {
   background: var(--accent);
-  color: var(--accent-contrast);
+  color: var(--ink);
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

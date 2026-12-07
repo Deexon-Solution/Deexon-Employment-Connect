@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ChevronDown } from "lucide-react";
-import { useTheme } from "next-themes";
 
 import { ButtonLink } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
@@ -24,7 +23,6 @@ function initials(name: string) {
 export function AccountMenu() {
   const { user, isLoading, setActiveRole, signOut } = useAuth();
   const router = useRouter();
-  const { theme } = useTheme();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -127,7 +125,6 @@ export function AccountMenu() {
           onSignOut={signOutAndRedirect}
         />
       )}
-      <span className="sr-only">Current theme: {theme}</span>
     </div>
   );
 }

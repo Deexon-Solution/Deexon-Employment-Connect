@@ -26,9 +26,7 @@ export default function Applications() {
   );
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-        Your applications
-      </p>
+      <p className="label-caps text-accent-text">Your applications</p>
       <h1 className="mt-3 text-4xl">Application pipeline</h1>
       <div className="mt-6">
         <Tabs

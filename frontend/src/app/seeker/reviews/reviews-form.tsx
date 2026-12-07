@@ -25,7 +25,7 @@ export default function Reviews() {
 
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Reviews</p>
+      <p className="label-caps text-accent-text">Reviews</p>
       <h1 className="mt-3 text-4xl">Share your experience</h1>
       {placementsQuery.isLoading || reviewsQuery.isLoading ? (
         <div className="mt-8 grid gap-4">

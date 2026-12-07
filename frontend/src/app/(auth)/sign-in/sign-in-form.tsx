@@ -58,9 +58,7 @@ export function SignInForm() {
 
   return (
     <Card>
-      <p className="mb-2 font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-        Welcome back
-      </p>
+      <p className="mb-2 label-caps text-accent-text">Welcome back</p>
       <h1 className="mb-6 text-3xl">Sign in</h1>
       <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
         <Field label="Email" error={errors.email?.message}>

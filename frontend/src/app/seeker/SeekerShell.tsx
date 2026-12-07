@@ -8,7 +8,6 @@ import { Bell, Menu } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { AccountMenu } from "@/components/layout/account-menu";
-import { ThemeToggle } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { useDialog } from "@/hooks/use-dialog";
 import { useAuth } from "@/services/auth";
@@ -108,7 +107,6 @@ export function SeekerShell({ children }: { children: React.ReactNode }) {
                 </span>
               )}
             </Link>
-            <ThemeToggle />
             <AccountMenu />
           </div>
         </header>

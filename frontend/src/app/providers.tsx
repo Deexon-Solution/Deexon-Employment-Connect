@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
 
 import { Toast } from "@/components/ui";
 import { retryUnlessNotFound } from "@/lib/query";
@@ -14,14 +13,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     () => new QueryClient({ defaultOptions: { queries: { retry: retryUnlessNotFound } } }),
   );
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <AuthToast />
-          {children}
-        </AuthProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AuthToast />
+        {children}
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 function AuthToast() {

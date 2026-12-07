@@ -4,7 +4,7 @@ import type { Vacancy } from "@/types";
 export function VacancyOverview({ vacancy }: { vacancy: Vacancy }) {
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
+      <p className="label-caps text-accent-text">
         {vacancy.category} · {vacancy.location}
       </p>
       <h1 className="mt-3 text-4xl">{vacancy.title}</h1>

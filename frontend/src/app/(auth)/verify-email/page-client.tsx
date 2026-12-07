@@ -25,9 +25,7 @@ function VerifyEmailView() {
     <PublicShell>
       <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10">
         <Card>
-          <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
-            Email verification
-          </p>
+          <p className="label-caps text-accent-text">Email verification</p>
           {token ? (
             <>
               <h1 className="my-4 text-3xl">

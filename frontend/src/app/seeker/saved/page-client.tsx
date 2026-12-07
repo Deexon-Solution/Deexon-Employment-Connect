@@ -16,7 +16,7 @@ export default function SavedVacancies() {
   const items = query.data ?? [];
   return (
     <div>
-      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Saved</p>
+      <p className="label-caps text-accent-text">Saved</p>
       <h1 className="mt-3 text-4xl">Saved vacancies</h1>
       <div className="mt-8">
         <VacancyList vacancies={items} emptyTitle="No saved vacancies yet" />

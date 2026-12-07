@@ -36,7 +36,7 @@ export default function Dashboard() {
       <div>
         <div className="rounded-xl border border-accent bg-accent-soft p-5 text-accent-soft-text">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-xs uppercase tracking-[.18em]">Active dashboard</p>
+            <p className="label-caps">Active dashboard</p>
             <StatusBadge
               status={user?.activeRole === "seeker" ? "Job seeker" : (user?.activeRole ?? "Seeker")}
               tone="gold"

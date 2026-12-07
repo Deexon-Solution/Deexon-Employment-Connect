@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { LogOut, UserRound } from "lucide-react";
 
-import { Badge, ThemeToggle } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import type { User } from "@/types";
 
@@ -46,10 +46,7 @@ export function AccountMenuDialog({
           <Badge>{roleLabel(user.activeRole)}</Badge>
           {!user.emailVerified && (
             <span
-              className={cn(
-                "rounded-full bg-surface-sunken px-2.5 py-1 font-mono text-[11px]",
-                "uppercase tracking-[.18em] text-muted",
-              )}
+              className={cn("rounded-full bg-surface-sunken px-2.5 py-1 label-caps text-muted")}
             >
               Email not verified
             </span>
@@ -78,12 +75,6 @@ export function AccountMenuDialog({
               Switch profile
             </button>
           )}
-          <div className="rounded-lg px-3 py-2">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[.08em] text-muted">
-              Theme
-            </p>
-            <ThemeToggle />
-          </div>
           <button
             className={cn(
               "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm",
