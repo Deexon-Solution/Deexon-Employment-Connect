@@ -3,12 +3,12 @@
 import type { ReactNode } from "react";
 import { cn } from "./cn";
 
+/** Use for a short category or emphasis label outside a status workflow. */
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex rounded-full bg-accent-soft px-2.5 py-1 label-caps",
-        "text-accent-soft-text",
+        "inline-flex px-2.5 py-1.5 label-caps text-[11px] font-bold bg-accent text-ink",
         className,
       )}
     >
@@ -16,44 +16,51 @@ export function Badge({ children, className }: { children: ReactNode; className?
     </span>
   );
 }
-const tones: Record<string, string> = {
-  neutral: "bg-[var(--tone-neutral-soft)] text-[var(--tone-neutral-text)]",
-  info: "bg-[var(--tone-info-soft)] text-[var(--tone-info-text)]",
-  gold: "bg-[var(--tone-gold-soft)] text-[var(--tone-gold-text)]",
-  success: "bg-[var(--tone-success-soft)] text-[var(--tone-success-text)]",
-  warning: "bg-[var(--tone-warning-soft)] text-[var(--tone-warning-text)]",
-  danger: "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-text)]",
+
+type StatusTone = "outline" | "gold" | "ink" | "success" | "neutral" | "dashed" | "danger";
+type LegacyStatusTone = StatusTone | "info" | "warning";
+
+const tones: Record<StatusTone, string> = {
+  outline: "border border-ink text-ink",
+  gold: "bg-accent text-ink",
+  ink: "bg-ink text-white",
+  success: "bg-success text-white",
+  neutral: "bg-surface-sunken text-secondary",
+  dashed: "border border-dashed border-muted text-[#4A4A4E]",
+  danger: "bg-surface-sunken text-danger",
 };
-const statusTones: Record<string, keyof typeof tones> = {
-  submitted: "neutral",
-  under_review: "info",
+
+const statusTones: Record<string, StatusTone> = {
+  submitted: "outline",
+  under_review: "outline",
+  pending: "outline",
+  pending_review: "outline",
+  pending_moderation: "outline",
+  not_submitted: "outline",
+  draft: "outline",
   shortlisted: "gold",
-  interview_scheduled: "gold",
-  interview_completed: "gold",
-  offer: "gold",
+  changes_requested: "gold",
+  more_info_needed: "gold",
+  needs_info: "gold",
+  interview_scheduled: "ink",
+  interview_completed: "ink",
+  offer: "success",
   placement: "success",
-  withdrawn: "neutral",
-  rejected: "danger",
-  offer_declined: "danger",
-  draft: "neutral",
-  pending_moderation: "info",
-  changes_requested: "warning",
   approved: "success",
-  closed: "neutral",
-  open: "success",
-  not_submitted: "neutral",
-  pending: "warning",
-  more_info_needed: "warning",
-  suspended: "danger",
   verified: "success",
+  open: "success",
   visible: "success",
-  reported: "warning",
+  rejected: "neutral",
+  offer_declined: "neutral",
+  declined: "neutral",
+  closed: "neutral",
   hidden: "neutral",
+  withdrawn: "dashed",
+  suspended: "danger",
   removed: "danger",
-  pending_review: "warning",
-  needs_info: "info",
-  declined: "danger",
+  reported: "danger",
 };
+
 const statusLabels: Record<string, string> = {
   submitted: "Submitted",
   under_review: "Under review",
@@ -84,15 +91,25 @@ const statusLabels: Record<string, string> = {
   needs_info: "Needs info",
   declined: "Declined",
 };
+
 export function getStatusLabel(status: string) {
   const key = status.toLowerCase();
   return statusLabels[key] ?? status.replaceAll("_", " ");
 }
-export function StatusBadge({ status, tone }: { status: string; tone?: keyof typeof tones }) {
+
+/** Use to communicate an application, vacancy, or employer workflow status. */
+export function StatusBadge({ status, tone }: { status: string; tone?: LegacyStatusTone }) {
   const key = status.toLowerCase();
-  const resolvedTone = tone ?? statusTones[key] ?? "neutral";
+  const resolvedTone = tone === "info" ? "outline" : tone === "warning" ? "gold" : tone;
+  const appearance = resolvedTone ?? statusTones[key] ?? "neutral";
+
   return (
-    <span className={cn("inline-flex rounded-full px-2.5 py-1 label-caps", tones[resolvedTone])}>
+    <span
+      className={cn(
+        "inline-flex px-2.5 py-1.5 label-caps text-[11px] font-bold",
+        tones[appearance],
+      )}
+    >
       {getStatusLabel(status)}
     </span>
   );

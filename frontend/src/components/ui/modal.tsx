@@ -1,25 +1,29 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { X } from "lucide-react";
 
 import { useDialog } from "@/hooks/use-dialog";
 
+/** Use to confirm a decision; present the safe choice first and use danger-solid for destructive actions. */
 export function Modal({
   open,
   title,
   onClose,
   children,
+  footer,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
 }) {
   const titleId = useId();
-  const panelRef = useDialog({ open, onClose });
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const panelRef = useDialog({ open, onClose, initialFocusRef: bodyRef });
 
   if (!open) {
     return null;
@@ -40,17 +44,25 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg rounded-xl border border-border bg-surface p-5"
+        className="relative w-full max-w-[440px] bg-white p-[26px] shadow-panel"
       >
         <div className="flex items-center justify-between">
-          <h2 id={titleId} className="text-xl">
+          <h2 id={titleId} className="font-display text-[28px] uppercase leading-none">
             {title}
           </h2>
-          <button type="button" aria-label="Close dialog" className="rounded p-2" onClick={onClose}>
-            <X aria-hidden="true" />
+          <button
+            type="button"
+            aria-label="Close dialog"
+            className="grid size-11 shrink-0 place-items-center rounded-full"
+            onClick={onClose}
+          >
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div ref={bodyRef} className="mt-4">
+          {children}
+          {footer && <div className="mt-6 flex justify-end gap-2.5">{footer}</div>}
+        </div>
       </div>
     </div>
   );

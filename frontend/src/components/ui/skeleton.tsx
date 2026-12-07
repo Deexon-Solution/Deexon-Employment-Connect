@@ -2,10 +2,21 @@
 
 import { cn } from "./cn";
 
-export function Skeleton({ className }: { className?: string }) {
+/** Use to preserve layout while content is loading. */
+export function Skeleton({
+  className,
+  tone = "light",
+}: {
+  className?: string;
+  tone?: "light" | "dark";
+}) {
   return (
     <div
-      className={cn("animate-pulse rounded-lg bg-surface-sunken", className)}
+      className={cn(
+        "animate-pulse",
+        tone === "dark" ? "bg-[#2A2A2D]" : "bg-surface-sunken",
+        className,
+      )}
       aria-hidden="true"
     />
   );

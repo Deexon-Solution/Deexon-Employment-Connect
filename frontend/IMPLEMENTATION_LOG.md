@@ -164,3 +164,24 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `npm.cmd run build` passes.
 - `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200 in dev.
   An unrelated `GET /theme` returned 404 during startup.
+
+## 2026-12-07 — P2b UI kit
+
+### Changed
+
+- Corrected field label casing, removed Card shadows, and improved disabled button contrast.
+- Updated Tabs, Chip, Badge, StatusBadge, Card, Modal, Toast, Skeleton, EmptyState, ErrorState,
+  NotFoundState, and LoadMore to the shared UI kit.
+- Added `FilterButton`, `VerifiedMark`, and `Note`; added status tones, Card and Skeleton tones,
+  dismissible chips, Modal footer, Toast action, EmptyState message, NotFoundState code, and
+  LoadMore counts.
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes.
+- `npm.cmd run typecheck` passes, including after each component change.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes.
+- `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200 in dev
+  without terminal errors.

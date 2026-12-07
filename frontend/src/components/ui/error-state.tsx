@@ -17,23 +17,24 @@ export function ErrorState({
 }) {
   return (
     <div
-      className={cn(
-        "grid justify-items-center gap-3 rounded-xl border border-danger/30",
-        "bg-danger/5 p-8 text-center",
-      )}
+      role="alert"
+      className={cn("grid justify-items-start gap-4 border border-danger bg-white p-5")}
     >
-      <p className="flex items-center gap-2 text-danger">
-        <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+      <p className="flex items-start gap-2 text-ink">
+        <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />
         <span>{message}</span>
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {onRetry && (
           <Button variant="outline" onClick={onRetry}>
             <RotateCcw className="size-4" aria-hidden="true" />
             Retry
           </Button>
         )}
-        <Link href="/contact" className="text-sm text-accent-text underline">
+        <Link
+          href="/contact"
+          className="min-h-11 inline-flex items-center text-sm text-ink underline"
+        >
           Contact support
         </Link>
       </div>

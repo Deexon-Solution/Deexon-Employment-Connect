@@ -3,16 +3,19 @@
 import { useId, useRef } from "react";
 import { cn } from "./cn";
 
+/** Use to switch between related views without leaving the current page. */
 export function Tabs({
   tabs,
   active,
   onChange,
   id,
+  label = "Views",
 }: {
   tabs: Array<{ id: string; label: string }>;
   active: string;
   onChange: (id: string) => void;
   id?: string;
+  label?: string;
 }) {
   const generatedId = useId();
   const baseId = id ?? generatedId;
@@ -39,7 +42,7 @@ export function Tabs({
   }
 
   return (
-    <div role="tablist" aria-label="Views" className="flex gap-5 border-b border-border">
+    <div role="tablist" aria-label={label} className="flex gap-6 border-b border-border">
       {tabs.map((tab, index) => (
         <button
           key={tab.id}
@@ -55,8 +58,8 @@ export function Tabs({
           onKeyDown={onKeyDown}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "border-b-2 px-1 py-3 text-sm",
-            active === tab.id ? "border-accent text-foreground" : "border-transparent text-muted",
+            "min-h-11 border-b-2 px-1 pb-2 pt-3 label-caps",
+            active === tab.id ? "border-ink font-bold text-ink" : "border-transparent text-muted",
           )}
         >
           {tab.label}

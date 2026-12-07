@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -23,9 +24,11 @@ function focusableElements(panel: HTMLElement) {
 export function useDialog<T extends HTMLElement = HTMLDivElement>({
   open,
   onClose,
+  initialFocusRef,
 }: {
   open: boolean;
   onClose: () => void;
+  initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const panelRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
@@ -48,7 +51,10 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({
     document.body.style.overflow = "hidden";
 
     const items = () => focusableElements(panel);
-    (items()[0] ?? panel).focus({ preventScroll: true });
+    const initialItems = initialFocusRef?.current
+      ? focusableElements(initialFocusRef.current)
+      : items();
+    (initialItems[0] ?? panel).focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -88,7 +94,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({
       document.body.style.overflow = previousOverflow;
       trigger?.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [initialFocusRef, open]);
 
   return panelRef;
 }

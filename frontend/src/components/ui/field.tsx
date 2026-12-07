@@ -81,11 +81,7 @@ export function Field({
 
   return (
     <div className="grid gap-2">
-      <label
-        id={labelId}
-        htmlFor={controlId}
-        className="label-caps text-[13px] font-semibold text-ink"
-      >
+      <label id={labelId} htmlFor={controlId} className="text-[13px] font-semibold text-ink">
         {label}
         {optional && (
           <span className="ml-1 font-normal normal-case tracking-normal text-muted">
