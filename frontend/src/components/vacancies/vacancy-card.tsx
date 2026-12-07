@@ -65,7 +65,7 @@ export function VacancyCard({ vacancy, reasons = [] }: { vacancy: Vacancy; reaso
         {vacancy.ownVacancy ? (
           <span
             className={cn(
-              "inline-flex rounded-full bg-surface-sunken px-2.5 py-1 text-xs",
+              "inline-flex bg-surface-sunken px-2.5 py-1 text-xs",
               "tracking-[.08em] text-secondary",
             )}
           >

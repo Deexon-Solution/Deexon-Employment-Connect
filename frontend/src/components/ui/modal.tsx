@@ -7,7 +7,10 @@ import { X } from "lucide-react";
 
 import { useDialog } from "@/hooks/use-dialog";
 
-/** Use to confirm a decision; present the safe choice first and use danger-solid for destructive actions. */
+/**
+ * Use to confirm a decision; present the safe choice first and use danger-solid
+ * for destructive actions.
+ */
 export function Modal({
   open,
   title,

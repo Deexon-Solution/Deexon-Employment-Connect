@@ -26,12 +26,12 @@ export function ActiveFilterChips({
           aria-label={`Remove ${chip.label}`}
           onClick={() => onChange({ ...values, ...chip.clear })}
           className={cn(
-            "inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1",
+            "inline-flex min-h-11 items-center gap-2 border border-border px-2.5 py-1",
             "label-caps text-secondary",
           )}
         >
           {chip.label}
-          <X className="size-3" />
+          <X className="size-4" aria-hidden="true" />
         </button>
       ))}
       <button type="button" className="text-sm text-secondary underline" onClick={onClearAll}>

@@ -185,3 +185,23 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `npm.cmd run build` passes.
 - `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200 in dev
   without terminal errors.
+
+## 2026-12-07 — P2c UI kit
+
+### Added
+
+- Added `SectionLabel`, `PageHeader`, `Avatar`, `Pagination`, `Breadcrumb`, `Stepper`, and
+  the `Table` data primitives.
+- Added light/dark section labels, image and initials avatars, link and callback pagination,
+  and the complete `/dev/theme` kit showcase with eight numbered sections.
+- Kept form labels and card surfaces square, and squared active filter and verification chips.
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes.
+- `npm.cmd run typecheck` passes, including after each component change.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes.
+- `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200. An existing
+  dev server was already running, and the theme route served all eight sections without errors.

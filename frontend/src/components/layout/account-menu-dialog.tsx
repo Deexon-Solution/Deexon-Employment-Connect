@@ -45,9 +45,7 @@ export function AccountMenuDialog({
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge>{roleLabel(user.activeRole)}</Badge>
           {!user.emailVerified && (
-            <span
-              className={cn("rounded-full bg-surface-sunken px-2.5 py-1 label-caps text-muted")}
-            >
+            <span className={cn("bg-surface-sunken px-2.5 py-1 label-caps text-muted")}>
               Email not verified
             </span>
           )}
