@@ -10,7 +10,9 @@ const defaultDateOptions: Intl.DateTimeFormatOptions = {
 };
 
 function toDate(value: DateInput) {
-  if (value === null || value === undefined || value === "") return null;
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
@@ -20,7 +22,9 @@ export function formatDate(
   options: Intl.DateTimeFormatOptions = defaultDateOptions,
 ) {
   const date = toDate(value);
-  if (!date) return "—";
+  if (!date) {
+    return "—";
+  }
   return new Intl.DateTimeFormat(LOCALE, {
     timeZone: TIME_ZONE,
     ...options,
@@ -36,7 +40,11 @@ export function formatDateTime(value: DateInput) {
 }
 
 export function formatRelativeDays(days: number) {
-  if (days <= 0) return "today";
-  if (days === 1) return "tomorrow";
+  if (days <= 0) {
+    return "today";
+  }
+  if (days === 1) {
+    return "tomorrow";
+  }
   return `in ${days} days`;
 }

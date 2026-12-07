@@ -13,4 +13,6 @@ const transitions: Record<ApplicationStatus, ApplicationStatus[]> = {
   OFFER_DECLINED: [],
 };
 
-export function canTransition(from: ApplicationStatus, to: ApplicationStatus) { return transitions[from].includes(to); }
+export function canTransition(from: ApplicationStatus, to: ApplicationStatus) {
+  return transitions[from].includes(to);
+}

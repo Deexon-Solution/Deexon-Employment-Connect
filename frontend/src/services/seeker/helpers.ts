@@ -2,9 +2,17 @@ import { applications, demoSeeker, notificationPreferences, notifications } from
 import { mockUsers } from "@/mocks/users";
 import { MOCK_DELAY_MS } from "@/lib/constants";
 import { getMockSession } from "@/services/mock-session";
-import type { Application, Notification, NotificationPreference, SeekerProfile, Vacancy, VacancyFilters } from "@/types";
+import type {
+  Application,
+  Notification,
+  NotificationPreference,
+  SeekerProfile,
+  Vacancy,
+  VacancyFilters,
+} from "@/types";
 
-export const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS));
+export const wait = <T>(value: T) =>
+  new Promise<T>((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS));
 
 export const saved = new Set<string>(["vac-1", "vac-5"]);
 
@@ -24,7 +32,9 @@ export function currentUserId() {
   return getMockSession()?.userId ?? store.profile.userId;
 }
 
-export function isClosed(vacancy: Vacancy) { return vacancy.status === "CLOSED" || new Date(vacancy.closingDate).getTime() < Date.now(); }
+export function isClosed(vacancy: Vacancy) {
+  return vacancy.status === "CLOSED" || new Date(vacancy.closingDate).getTime() < Date.now();
+}
 
 export function ownedEmployerId() {
   return mockUsers.find((user) => user.id === currentUserId())?.employerProfileId;
@@ -44,15 +54,34 @@ export function isOwnVacancy(vacancy: Vacancy) {
 }
 
 export function matchesFilters(vacancy: Vacancy, filters: VacancyFilters) {
-  if (filters.search && !`${vacancy.title} ${vacancy.description}`.toLowerCase().includes(filters.search.toLowerCase())) return false;
+  if (
+    filters.search &&
+    !`${vacancy.title} ${vacancy.description}`.toLowerCase().includes(filters.search.toLowerCase())
+  )
+    return false;
   if (filters.category && vacancy.category !== filters.category) return false;
   if (filters.location && vacancy.location !== filters.location) return false;
   if (filters.jobType && vacancy.jobType !== filters.jobType) return false;
-  if (filters.skills?.length && !filters.skills.some((skill) => vacancy.skills.includes(skill))) return false;
-  if (filters.accommodationProvided !== undefined && vacancy.accommodation.provided !== filters.accommodationProvided) return false;
-  if (filters.accommodationSharing && vacancy.accommodation.sharing !== filters.accommodationSharing) return false;
-  if (filters.accommodationCost && vacancy.accommodation.cost !== filters.accommodationCost) return false;
+  if (filters.skills?.length && !filters.skills.some((skill) => vacancy.skills.includes(skill)))
+    return false;
+  if (
+    filters.accommodationProvided !== undefined &&
+    vacancy.accommodation.provided !== filters.accommodationProvided
+  )
+    return false;
+  if (
+    filters.accommodationSharing &&
+    vacancy.accommodation.sharing !== filters.accommodationSharing
+  )
+    return false;
+  if (filters.accommodationCost && vacancy.accommodation.cost !== filters.accommodationCost)
+    return false;
   if (filters.distance && vacancy.accommodation.distance !== filters.distance) return false;
-  if (filters.maxDistanceKm !== undefined && (vacancy.accommodation.distance !== "km" || (vacancy.accommodation.distanceKm ?? 0) > filters.maxDistanceKm)) return false;
+  if (
+    filters.maxDistanceKm !== undefined &&
+    (vacancy.accommodation.distance !== "km" ||
+      (vacancy.accommodation.distanceKm ?? 0) > filters.maxDistanceKm)
+  )
+    return false;
   return true;
 }

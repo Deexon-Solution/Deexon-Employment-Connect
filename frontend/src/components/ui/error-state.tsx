@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import { Button } from "./button";
+import { cn } from "./cn";
 
 export function ErrorState({
   onRetry,
@@ -12,7 +13,12 @@ export function ErrorState({
   message?: string;
 }) {
   return (
-    <div className="grid justify-items-center gap-3 rounded-xl border border-danger/30 bg-danger/5 p-8 text-center">
+    <div
+      className={cn(
+        "grid justify-items-center gap-3 rounded-xl border border-danger/30",
+        "bg-danger/5 p-8 text-center",
+      )}
+    >
       <p className="text-danger">{message}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         {onRetry && (

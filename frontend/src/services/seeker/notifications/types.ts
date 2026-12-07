@@ -6,5 +6,7 @@ export type NotificationService = {
   getUnreadCount: () => Promise<number>;
   markRead: (id: string) => Promise<Notification | undefined>;
   getNotificationPreferences: () => Promise<NotificationPreference[]>;
-  updateNotificationPreferences: (input: NotificationPreference[]) => Promise<NotificationPreference[]>;
+  updateNotificationPreferences: (
+    input: NotificationPreference[],
+  ) => Promise<NotificationPreference[]>;
 };

@@ -33,7 +33,9 @@ function PublicVacancyList() {
   const listKey = `${paramsKey}|${user?.id ?? ""}`;
   const [pagination, setPagination] = useState({ key: listKey, count: PAGE_SIZE });
   const [isPending, startTransition] = useTransition();
-  if (pagination.key !== listKey) setPagination({ key: listKey, count: PAGE_SIZE });
+  if (pagination.key !== listKey) {
+    setPagination({ key: listKey, count: PAGE_SIZE });
+  }
 
   const query = useQuery({
     queryKey: ["public-vacancies", filters, user?.id],
@@ -50,7 +52,9 @@ function PublicVacancyList() {
 
   function loadMore() {
     startTransition(() => {
-      setPagination((current) => (current.key === listKey ? { ...current, count: current.count + PAGE_SIZE } : current));
+      setPagination((current) =>
+        current.key === listKey ? { ...current, count: current.count + PAGE_SIZE } : current,
+      );
     });
   }
 
@@ -64,7 +68,10 @@ function PublicVacancyList() {
       <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Find jobs</p>
       <h1 className="mt-3 text-4xl">Vacancies across Nigeria</h1>
       <div className="mt-6">
-        <JobSearchForm initialValue={values.search} onSearch={(search) => go({ ...values, search })} />
+        <JobSearchForm
+          initialValue={values.search}
+          onSearch={(search) => go({ ...values, search })}
+        />
       </div>
       <ActiveFilterChips values={values} onChange={(next) => go(next)} onClearAll={clearAll} />
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -81,7 +88,9 @@ function PublicVacancyList() {
             <ErrorState onRetry={() => query.refetch()} />
           ) : (
             <>
-              <p className="mb-4 text-sm text-muted">{items.length} result{items.length === 1 ? "" : "s"}</p>
+              <p className="mb-4 text-sm text-muted">
+                {items.length} result{items.length === 1 ? "" : "s"}
+              </p>
               <VacancyList vacancies={visible} onClear={activeFilters ? clearAll : undefined} />
               <LoadMore hasMore={hasMore} loading={isPending} onClick={loadMore} />
             </>
@@ -95,7 +104,13 @@ function PublicVacancyList() {
 export default function PublicVacancies() {
   return (
     <PublicShell>
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12"><Skeleton className="h-96" /></div>}>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-12">
+            <Skeleton className="h-96" />
+          </div>
+        }
+      >
         <PublicVacancyList />
       </Suspense>
     </PublicShell>

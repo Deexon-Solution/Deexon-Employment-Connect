@@ -30,7 +30,9 @@ export function Tabs({
             : event.key === "End"
               ? tabs.length - 1
               : -1;
-    if (nextIndex < 0) return;
+    if (nextIndex < 0) {
+      return;
+    }
     event.preventDefault();
     onChange(tabs[nextIndex].id);
     tabRefs.current[nextIndex]?.focus();

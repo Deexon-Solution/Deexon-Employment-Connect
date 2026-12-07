@@ -16,10 +16,21 @@ export const apply: ApplicationService["apply"] = async (vacancyId) => {
   if (!seeker.phone.trim()) missing.push("Phone number");
   if (!seeker.location.trim()) missing.push("Location");
   if (seeker.skills.length === 0) missing.push("At least one skill");
-  if (!seeker.documents.some((item) => item.type === "CV" && item.status === "READY")) missing.push("A ready CV");
-  if (missing.length) throw new Error(`Complete your profile before applying. Missing: ${missing.join(", ")}.`);
-  if (store.applications.some((item) => item.vacancyId === vacancyId && item.seekerId === seekerId)) throw new Error("You have already applied to this vacancy.");
-  const item: Application = { id: `app-${Date.now()}`, vacancyId, seekerId, status: "SUBMITTED", appliedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), statusHistory: [{ status: "SUBMITTED", date: new Date().toISOString() }] };
+  if (!seeker.documents.some((item) => item.type === "CV" && item.status === "READY"))
+    missing.push("A ready CV");
+  if (missing.length)
+    throw new Error(`Complete your profile before applying. Missing: ${missing.join(", ")}.`);
+  if (store.applications.some((item) => item.vacancyId === vacancyId && item.seekerId === seekerId))
+    throw new Error("You have already applied to this vacancy.");
+  const item: Application = {
+    id: `app-${Date.now()}`,
+    vacancyId,
+    seekerId,
+    status: "SUBMITTED",
+    appliedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    statusHistory: [{ status: "SUBMITTED", date: new Date().toISOString() }],
+  };
   store.applications = [item, ...store.applications];
   return wait(item);
 };
@@ -27,7 +38,8 @@ export const apply: ApplicationService["apply"] = async (vacancyId) => {
 export const withdraw: ApplicationService["withdraw"] = async (applicationId) => {
   const item = store.applications.find((application) => application.id === applicationId);
   if (!item) throw new NotFoundError("Application not found.");
-  if (!canTransition(item.status, "WITHDRAWN")) throw new Error("This application can no longer be withdrawn.");
+  if (!canTransition(item.status, "WITHDRAWN"))
+    throw new Error("This application can no longer be withdrawn.");
   item.status = "WITHDRAWN";
   item.updatedAt = new Date().toISOString();
   return wait(item);
@@ -47,7 +59,8 @@ export const getApplication: ApplicationService["getApplication"] = async (id) =
 export const acceptOffer: ApplicationService["acceptOffer"] = async (id) => {
   const item = store.applications.find((application) => application.id === id);
   if (!item?.offer) throw new Error("Offer not found.");
-  if (item.status !== "OFFER" || !canTransition(item.status, "PLACEMENT")) throw new Error("This offer can no longer be accepted.");
+  if (item.status !== "OFFER" || !canTransition(item.status, "PLACEMENT"))
+    throw new Error("This offer can no longer be accepted.");
   item.status = "PLACEMENT";
   item.placement = { id: `placement-${id}`, confirmed: false };
   item.updatedAt = new Date().toISOString();
@@ -57,7 +70,8 @@ export const acceptOffer: ApplicationService["acceptOffer"] = async (id) => {
 export const declineOffer: ApplicationService["declineOffer"] = async (id) => {
   const item = store.applications.find((application) => application.id === id);
   if (!item?.offer) throw new Error("Offer not found.");
-  if (item.status !== "OFFER" || !canTransition(item.status, "OFFER_DECLINED")) throw new Error("This offer can no longer be declined.");
+  if (item.status !== "OFFER" || !canTransition(item.status, "OFFER_DECLINED"))
+    throw new Error("This offer can no longer be declined.");
   item.status = "OFFER_DECLINED";
   item.updatedAt = new Date().toISOString();
   return wait(item);
@@ -67,11 +81,14 @@ export const confirmPlacement: ApplicationService["confirmPlacement"] = async (i
   const item = store.applications.find((application) => application.id === id);
   if (!item?.placement) throw new Error("Placement not found.");
   if (item.placement.confirmed) throw new Error("This placement is already confirmed.");
-  if (item.status !== "PLACEMENT" || !canTransition(item.status, "PLACEMENT")) throw new Error("This placement can no longer be confirmed.");
+  if (item.status !== "PLACEMENT" || !canTransition(item.status, "PLACEMENT"))
+    throw new Error("This placement can no longer be confirmed.");
   item.placement.confirmed = true;
   item.placement.confirmedAt = new Date().toISOString();
   item.updatedAt = new Date().toISOString();
   return wait(item);
 };
 
-export const getApplicationStatusLabel: ApplicationService["getApplicationStatusLabel"] = (status) => status.replaceAll("_", " ");
+export const getApplicationStatusLabel: ApplicationService["getApplicationStatusLabel"] = (
+  status,
+) => status.replaceAll("_", " ");

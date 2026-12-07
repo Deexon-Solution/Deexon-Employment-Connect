@@ -9,7 +9,12 @@ export type AuthContextValue = {
   signOut: () => void;
   setActiveRole: (role: ActiveRole) => void;
   markEmailVerified: () => void;
-  registerSeeker: (input: { fullName: string; email: string; phone: string; password: string }) => Promise<boolean>;
+  registerSeeker: (input: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => Promise<boolean>;
 };
 
 export type TokenResult = { ok: true; user?: User } | { ok: false; reason: "expired" };

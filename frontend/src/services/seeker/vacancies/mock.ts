@@ -1,12 +1,22 @@
 import { employers, vacancies } from "@/mocks/seeker";
 import { NotFoundError } from "@/lib/errors";
-import { isClosed, matchesFilters, ownedEmployerId, profileFor, saved, store, wait } from "../helpers";
+import {
+  isClosed,
+  matchesFilters,
+  ownedEmployerId,
+  profileFor,
+  saved,
+  store,
+  wait,
+} from "../helpers";
 import type { VacancyService } from "./types";
 
 export const listVacancies: VacancyService["listVacancies"] = async (filters = {}) => {
   const owned = ownedEmployerId();
   const result = vacancies.filter((vacancy) => matchesFilters(vacancy, filters));
-  return wait(result.map((vacancy) => ({ ...vacancy, ownVacancy: !!owned && vacancy.employerId === owned })));
+  return wait(
+    result.map((vacancy) => ({ ...vacancy, ownVacancy: !!owned && vacancy.employerId === owned })),
+  );
 };
 
 export const getVacancy: VacancyService["getVacancy"] = async (slugOrId) => {
@@ -19,7 +29,9 @@ export const getMatches: VacancyService["getMatches"] = async (showAll = false, 
   const viewer = profileFor();
   const viewerKey = viewer.userId;
   const owned = ownedEmployerId();
-  const applied = new Set(store.applications.filter((item) => item.seekerId === viewerKey).map((item) => item.vacancyId));
+  const applied = new Set(
+    store.applications.filter((item) => item.seekerId === viewerKey).map((item) => item.vacancyId),
+  );
   const result = vacancies
     .filter((item) => matchesFilters(item, filters))
     .filter((item) => !isClosed(item) && !applied.has(item.id))
@@ -27,10 +39,11 @@ export const getMatches: VacancyService["getMatches"] = async (showAll = false, 
     .filter((item) => showAll || !viewer.needsAccommodation || item.accommodation.provided)
     .map((item) => ({
       vacancy: item,
-      score: (viewer.preferredCategories.includes(item.category) ? 4 : 0)
-        + (item.location === viewer.location ? 3 : 0)
-        + item.skills.filter((skill) => viewer.skills.includes(skill)).length
-        + (item.accommodation.provided ? 2 : 0),
+      score:
+        (viewer.preferredCategories.includes(item.category) ? 4 : 0) +
+        (item.location === viewer.location ? 3 : 0) +
+        item.skills.filter((skill) => viewer.skills.includes(skill)).length +
+        (item.accommodation.provided ? 2 : 0),
       reasons: [
         viewer.preferredCategories.includes(item.category) && "Preferred category",
         item.location === viewer.location && "Near your location",

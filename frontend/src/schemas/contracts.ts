@@ -58,8 +58,13 @@ export const savedResponseSchema = z.object({ saved: z.boolean() });
 export const savedIdsResponseSchema = z.object({ ids: z.array(z.string()) });
 export const skillsResponseSchema = z.object({ items: z.array(z.string()) });
 export const unreadCountResponseSchema = z.object({ count: z.number().int().nonnegative() });
-export const reportResponseSchema = z.object({ id: z.string().min(1), status: z.literal("RECEIVED") });
-export const notificationPreferencesResponseSchema = z.object({ items: z.array(notificationPreferenceSchema) });
+export const reportResponseSchema = z.object({
+  id: z.string().min(1),
+  status: z.literal("RECEIVED"),
+});
+export const notificationPreferencesResponseSchema = z.object({
+  items: z.array(notificationPreferenceSchema),
+});
 
 export const vacancyResponseSchema = vacancySchema.extend({
   saved: z.boolean().optional(),

@@ -7,8 +7,12 @@ import { ErrorState, Skeleton } from "@/components/ui";
 
 export default function SavedVacancies() {
   const query = useQuery({ queryKey: ["saved-vacancies"], queryFn: () => listSavedVacancies() });
-  if (query.isLoading) return <Skeleton className="h-96" />;
-  if (query.isError) return <ErrorState onRetry={() => query.refetch()} />;
+  if (query.isLoading) {
+    return <Skeleton className="h-96" />;
+  }
+  if (query.isError) {
+    return <ErrorState onRetry={() => query.refetch()} />;
+  }
   const items = query.data ?? [];
   return (
     <div>

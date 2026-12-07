@@ -6,8 +6,18 @@ import type { AuthOperations, AuthProviderComponent } from "./types";
 export { useAuth } from "./context";
 export type * from "./types";
 
-export const AuthProvider: AuthProviderComponent = USE_MOCKS ? mock.MockAuthProvider : http.HttpAuthProvider;
-export const requestPasswordReset: AuthOperations["requestPasswordReset"] = USE_MOCKS ? mock.requestPasswordReset : http.requestPasswordReset;
-export const resetPassword: AuthOperations["resetPassword"] = USE_MOCKS ? mock.resetPassword : http.resetPassword;
-export const verifyEmail: AuthOperations["verifyEmail"] = USE_MOCKS ? mock.verifyEmail : http.verifyEmail;
-export const resendVerification: AuthOperations["resendVerification"] = USE_MOCKS ? mock.resendVerification : http.resendVerification;
+export const AuthProvider: AuthProviderComponent = USE_MOCKS
+  ? mock.MockAuthProvider
+  : http.HttpAuthProvider;
+export const requestPasswordReset: AuthOperations["requestPasswordReset"] = USE_MOCKS
+  ? mock.requestPasswordReset
+  : http.requestPasswordReset;
+export const resetPassword: AuthOperations["resetPassword"] = USE_MOCKS
+  ? mock.resetPassword
+  : http.resetPassword;
+export const verifyEmail: AuthOperations["verifyEmail"] = USE_MOCKS
+  ? mock.verifyEmail
+  : http.verifyEmail;
+export const resendVerification: AuthOperations["resendVerification"] = USE_MOCKS
+  ? mock.resendVerification
+  : http.resendVerification;

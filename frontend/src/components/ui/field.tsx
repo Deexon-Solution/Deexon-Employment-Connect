@@ -53,13 +53,9 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = error ? errorId : hintId;
   const items = Children.toArray(children);
-  const firstControlIndex = items.findIndex(
-    (child) => isValidElement(child) && isControl(child),
-  );
+  const firstControlIndex = items.findIndex((child) => isValidElement(child) && isControl(child));
   const firstControl =
-    firstControlIndex >= 0
-      ? (items[firstControlIndex] as ReactElement<ControlProps>)
-      : undefined;
+    firstControlIndex >= 0 ? (items[firstControlIndex] as ReactElement<ControlProps>) : undefined;
   const controlId = firstControl?.props.id ?? `${id}-control`;
 
   const renderedChildren = items.map((child, index) => {

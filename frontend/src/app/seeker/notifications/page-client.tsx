@@ -36,8 +36,12 @@ export default function Notifications() {
     }
   }
 
-  if (error) return <ErrorState onRetry={load} />;
-  if (!items) return <Skeleton className="h-80" />;
+  if (error) {
+    return <ErrorState onRetry={load} />;
+  }
+  if (!items) {
+    return <Skeleton className="h-80" />;
+  }
 
   return (
     <div>
@@ -62,7 +66,10 @@ export default function Notifications() {
                 )}
               </div>
               {item.href && (
-                <Link href={item.href} className="mt-3 inline-block text-sm text-accent-text underline">
+                <Link
+                  href={item.href}
+                  className="mt-3 inline-block text-sm text-accent-text underline"
+                >
                   View details
                 </Link>
               )}

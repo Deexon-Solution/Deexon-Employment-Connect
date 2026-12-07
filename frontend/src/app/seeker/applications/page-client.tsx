@@ -1,3 +1,60 @@
 "use client";
-import Link from "next/link"; import { useEffect, useState } from "react"; import { Card, EmptyState, ErrorState, Skeleton, StatusBadge, Tabs } from "@/components/ui"; import { isNotFoundError } from "@/lib/errors"; import { formatDate } from "@/lib/format"; import { getVacancy, listApplications } from "@/services/seeker"; import type { Application, Vacancy } from "@/types";
-export default function Applications() { const [apps, setApps] = useState<Application[]>(); const [vacancies, setVacancies] = useState<Record<string, Vacancy>>({}); const [tab, setTab] = useState("all"); const [error, setError] = useState(false); useEffect(() => { listApplications().then(async (items) => { setApps(items); const found = await Promise.all(items.map((item) => getVacancy(item.vacancyId).catch((caught) => { if (isNotFoundError(caught)) return undefined; throw caught; }))); setVacancies(Object.fromEntries(found.filter((item): item is Vacancy => Boolean(item)).map((item) => [item.id, item]))); }).catch(() => setError(true)); }, []); if (error) return <ErrorState onRetry={() => location.reload()} />; if (!apps) return <Skeleton className="h-96" />; const filtered = apps.filter((item) => tab === "all" || tab === "active" && !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status) || tab === "offers" && item.status === "OFFER" || tab === "closed" && ["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)); return <div><p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">Your applications</p><h1 className="mt-3 text-4xl">Application pipeline</h1><div className="mt-6"><Tabs tabs={[["all", "All"], ["active", "Active"], ["offers", "Offers"], ["closed", "Closed"]].map(([id, label]) => ({ id, label }))} active={tab} onChange={setTab} /></div><div className="mt-6 grid gap-4">{filtered.length ? filtered.map((app) => <Link key={app.id} href={`/seeker/applications/${app.id}`}><Card className="relative"><div className="absolute right-4 top-4"><StatusBadge status={app.status} /></div><p className="text-xs text-muted">Applied on <time dateTime={app.appliedAt}>{formatDate(app.appliedAt)}</time></p><h2 className="mt-3 pr-32 text-xl">{vacancies[app.vacancyId]?.title ?? "Vacancy"}</h2><p className="mt-2 text-sm text-secondary">{vacancies[app.vacancyId]?.location} · Last updated <time dateTime={app.updatedAt}>{formatDate(app.updatedAt)}</time></p></Card></Link>) : <EmptyState title="No applications in this view" />}</div></div>; }
+
+import { useState } from "react";
+
+import { EmptyState, ErrorState, Skeleton, Tabs } from "@/components/ui";
+import { ApplicationCard } from "@/app/seeker/applications/application-card";
+import { useApplications } from "@/app/seeker/applications/use-applications";
+
+export default function Applications() {
+  const [tab, setTab] = useState("all");
+  const { applications, vacancies, error } = useApplications();
+
+  if (error) {
+    return <ErrorState onRetry={() => location.reload()} />;
+  }
+  if (!applications) {
+    return <Skeleton className="h-96" />;
+  }
+
+  const filtered = applications.filter(
+    (item) =>
+      tab === "all" ||
+      (tab === "active" && !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)) ||
+      (tab === "offers" && item.status === "OFFER") ||
+      (tab === "closed" && ["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)),
+  );
+  return (
+    <div>
+      <p className="font-mono text-xs uppercase tracking-[.18em] text-accent-text">
+        Your applications
+      </p>
+      <h1 className="mt-3 text-4xl">Application pipeline</h1>
+      <div className="mt-6">
+        <Tabs
+          tabs={[
+            ["all", "All"],
+            ["active", "Active"],
+            ["offers", "Offers"],
+            ["closed", "Closed"],
+          ].map(([id, label]) => ({ id, label }))}
+          active={tab}
+          onChange={setTab}
+        />
+      </div>
+      <div className="mt-6 grid gap-4">
+        {filtered.length ? (
+          filtered.map((application) => (
+            <ApplicationCard
+              key={application.id}
+              application={application}
+              vacancy={vacancies[application.vacancyId]}
+            />
+          ))
+        ) : (
+          <EmptyState title="No applications in this view" />
+        )}
+      </div>
+    </div>
+  );
+}

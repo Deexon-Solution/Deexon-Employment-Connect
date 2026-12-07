@@ -13,7 +13,11 @@ async function vacancyMetadata(slug: string): Promise<Metadata> {
     return pageMetadata(vacancy.title, vacancy.description.slice(0, 160));
   } catch (error) {
     if (isNotFoundError(error)) {
-      return pageMetadata("Vacancy not found", "This vacancy does not exist or has been removed.", true);
+      return pageMetadata(
+        "Vacancy not found",
+        "This vacancy does not exist or has been removed.",
+        true,
+      );
     }
     throw error;
   }

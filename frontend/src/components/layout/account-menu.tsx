@@ -1,21 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronDown, LogOut, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
-import { useAuth } from "@/services/auth";
-import { roleDashboardHref } from "@/lib/auth-redirect";
-import { Badge, ButtonLink, ThemeToggle } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
 
-function roleLabel(role: string) {
-  const labels: Record<string, string> = { seeker: "Job seeker", employer: "Employer", admin: "Admin" };
-  return labels[role] ?? role;
-}
+import { ChevronDown } from "lucide-react";
+import { useTheme } from "next-themes";
+
+import { ButtonLink } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { AccountMenuDialog } from "@/components/layout/account-menu-dialog";
+import { roleDashboardHref } from "@/lib/auth-redirect";
+import { useAuth } from "@/services/auth";
 
 function initials(name: string) {
-  return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 }
 
 export function AccountMenu() {
@@ -35,7 +38,9 @@ export function AccountMenu() {
 
   useEffect(() => {
     function closeOnOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setOpen(false);
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -50,22 +55,78 @@ export function AccountMenu() {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
-  if (isLoading) return <span role="status" aria-live="polite" className="inline-block h-10 w-24 animate-pulse rounded-lg bg-surface-sunken" aria-label="Restoring account" />;
+
+  function switchProfile() {
+    if (!user) {
+      return;
+    }
+    const next = user.activeRole === "seeker" ? "employer" : "seeker";
+    setActiveRole(next);
+    setOpen(false);
+    router.push(next === "employer" ? "/employer" : "/seeker/dashboard");
+  }
+
+  function signOutAndRedirect() {
+    signOut();
+    setOpen(false);
+    router.push("/");
+  }
+
+  if (isLoading) {
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        className="inline-block h-10 w-24 animate-pulse rounded-lg bg-surface-sunken"
+        aria-label="Restoring account"
+      />
+    );
+  }
   if (!user) {
-    return <div className="flex items-center gap-3"><ButtonLink href="/sign-in" variant="outline">Sign in</ButtonLink><ButtonLink href="/sign-up">Sign up</ButtonLink></div>;
+    return (
+      <div className="flex items-center gap-3">
+        <ButtonLink href="/sign-in" variant="outline">
+          Sign in
+        </ButtonLink>
+        <ButtonLink href="/sign-up">Sign up</ButtonLink>
+      </div>
+    );
   }
 
   return (
     <div ref={menuRef} className="relative">
-      <button ref={buttonRef} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg p-1.5 text-left hover:bg-surface-sunken">
-        <span className="grid size-9 place-items-center rounded-full bg-accent-soft font-semibold text-accent-soft-text">{initials(fullName)}</span>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={cn(
+          "flex items-center gap-2 rounded-lg p-1.5 text-left",
+          "hover:bg-surface-sunken",
+        )}
+      >
+        <span
+          className={cn(
+            "grid size-9 place-items-center rounded-full bg-accent-soft",
+            "font-semibold text-accent-soft-text",
+          )}
+        >
+          {initials(fullName)}
+        </span>
         <span className="hidden max-w-28 truncate text-sm font-semibold md:block">{firstName}</span>
         <ChevronDown className="size-4 text-muted" aria-hidden="true" />
       </button>
-      {open && <div role="dialog" aria-label="Account menu" className="absolute right-0 top-12 z-50 w-72 rounded-xl border border-border bg-surface p-3 shadow-xl">
-        <div className="border-b border-border px-3 pb-3"><p className="font-semibold">{fullName}</p><p className="mt-1 text-sm text-secondary">{user.email}</p><div className="mt-3 flex flex-wrap gap-2"><Badge>{roleLabel(user.activeRole)}</Badge>{!user.emailVerified && <span className="rounded-full bg-surface-sunken px-2.5 py-1 font-mono text-[11px] uppercase tracking-[.18em] text-muted">Email not verified</span>}</div></div>
-        <div className="grid gap-1 py-2">{menuLinks.map((item) => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-surface-sunken">{item.label}</Link>)}{user.roles.includes("seeker") && user.roles.includes("employer") && <button className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-sunken" onClick={() => { const next = user.activeRole === "seeker" ? "employer" : "seeker"; setActiveRole(next); setOpen(false); router.push(next === "employer" ? "/employer" : "/seeker/dashboard"); }}><UserRound className="size-4" aria-hidden="true" />Switch profile</button>}<div className="rounded-lg px-3 py-2"><p className="mb-2 text-xs font-semibold uppercase tracking-[.08em] text-muted">Theme</p><ThemeToggle /></div><button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-surface-sunken" onClick={() => { signOut(); setOpen(false); router.push("/"); }}><LogOut className="size-4" aria-hidden="true" />Sign out</button></div>
-      </div>}
+      {open && (
+        <AccountMenuDialog
+          user={user}
+          fullName={fullName}
+          menuLinks={menuLinks}
+          onClose={() => setOpen(false)}
+          onSwitchProfile={switchProfile}
+          onSignOut={signOutAndRedirect}
+        />
+      )}
       <span className="sr-only">Current theme: {theme}</span>
     </div>
   );

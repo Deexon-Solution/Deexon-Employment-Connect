@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-const dateString = z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date.");
+const dateString = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date.");
 
 export const accommodationSchema = z.object({
   provided: z.boolean(),
@@ -83,7 +85,9 @@ export const applicationSchema = z.object({
   status: applicationStatusSchema,
   appliedAt: dateString,
   updatedAt: dateString,
-  statusHistory: z.array(z.object({ status: applicationStatusSchema, date: dateString, note: z.string().optional() })),
+  statusHistory: z.array(
+    z.object({ status: applicationStatusSchema, date: dateString, note: z.string().optional() }),
+  ),
   interview: interviewSchema.optional(),
   offer: offerSchema.optional(),
   placement: placementSchema.optional(),

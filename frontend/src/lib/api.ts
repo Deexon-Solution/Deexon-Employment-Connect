@@ -98,7 +98,9 @@ export async function apiRequest<T>(
       message: "The server returned an unexpected response.",
       requestId,
       details: Object.fromEntries(
-        Object.entries(parsed.error.flatten().fieldErrors).filter((entry): entry is [string, string[]] => Array.isArray(entry[1])),
+        Object.entries(parsed.error.flatten().fieldErrors).filter(
+          (entry): entry is [string, string[]] => Array.isArray(entry[1]),
+        ),
       ),
     });
   }

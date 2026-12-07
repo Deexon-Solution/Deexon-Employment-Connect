@@ -1,0 +1,68 @@
+export type Role = "seeker" | "employer" | "admin";
+export type ActiveRole = Exclude<Role, "admin"> | "admin";
+export type AccountStatus = "pending" | "approved" | "needs_info" | "rejected";
+export type AccommodationSharing = "shared_ok" | "private_only" | "either";
+export type DistanceKind = "on_site" | "walking" | "km";
+export type JobType = "Full-time" | "Part-time" | "Contract" | "Internship";
+export type VacancyStatus = "OPEN" | "CLOSED" | "DRAFT";
+export type ApplicationStatus =
+  | "SUBMITTED"
+  | "UNDER_REVIEW"
+  | "SHORTLISTED"
+  | "INTERVIEW_SCHEDULED"
+  | "INTERVIEW_COMPLETED"
+  | "OFFER"
+  | "PLACEMENT"
+  | "WITHDRAWN"
+  | "REJECTED"
+  | "OFFER_DECLINED";
+export type ReviewStatus = "VISIBLE" | "REPORTED" | "HIDDEN" | "REMOVED";
+
+export type User = {
+  id: string;
+  email: string;
+  roles: Role[];
+  activeRole: ActiveRole;
+  emailVerified: boolean;
+  seekerProfile?: SeekerProfile;
+  employerProfileId?: string;
+};
+
+export type Document = {
+  id: string;
+  name: string;
+  type: "CV" | "CERTIFICATE";
+  size: number;
+  status: "READY" | "UPLOADING" | "FAILED";
+};
+
+export type SeekerProfile = {
+  id: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  location: string;
+  email: string;
+  needsAccommodation: boolean;
+  accommodationSharing: AccommodationSharing;
+  maxDistanceKind: DistanceKind;
+  maxDistanceKm: number;
+  availableFrom: string;
+  education: string;
+  experience: string;
+  skills: string[];
+  preferredCategories: string[];
+  documents: Document[];
+};
+
+export type Accommodation = {
+  provided: boolean;
+  sharing: "shared" | "private";
+  cost: "free" | "deducted";
+  deductionAmount?: number;
+  distance: DistanceKind;
+  distanceKm?: number;
+  meals: boolean;
+  utilities: boolean;
+  transport: boolean;
+};

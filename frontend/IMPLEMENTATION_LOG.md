@@ -5,6 +5,7 @@ This file is updated whenever frontend implementation work is completed. It reco
 ## 2026-11-14 — Seeker experience foundation
 
 ### Added
+
 - Typed seeker domain models for profiles, employers, vacancies, accommodation, applications, interviews, offers, placements, reviews, notifications, and preferences.
 - Zod schemas for accommodation, seeker profiles, and reviews.
 - Shared application status transition rules with `canTransition`.
@@ -17,15 +18,18 @@ This file is updated whenever frontend implementation work is completed. It reco
 - Draft safety, help, contact, terms, and privacy content.
 
 ### Validation
+
 - `npm.cmd run lint` passes with non-blocking Next.js navigation warnings.
 - `npm.cmd run build` passes.
 
 ### Remaining work
+
 - Expand vacancy filters, URL chips, and load-more behavior.
 
 ## 2026-11-14 — Vacancy actions and profile documents
 
 ### Added
+
 - Vacancy detail report modal with reason selection and notification feedback.
 - Apply confirmation modal showing the current seeker profile and CV before submission.
 - Apply service integration from vacancy detail pages with clear error feedback.
@@ -35,27 +39,32 @@ This file is updated whenever frontend implementation work is completed. It reco
 - Replaced direct internal navigation assignments with Next router navigation in vacancy discovery.
 
 ### Validation
+
 - `npm.cmd run lint` passes without warnings.
 - `npm.cmd run build` passes.
 
 ## 2026-11-14 — Saved vacancies and upload validation
 
 ### Added
+
 - Added the guarded `/seeker/saved` route with loading, empty, and error states.
 - Added mock document upload controls to the profile page.
 - Added file extension and 5 MB size checks with an explicit failed-upload message.
 - Added simulated upload progress and saved document state.
 
 ### Validation
+
 - `npm.cmd run lint` passes.
 - `npm.cmd run build` passes with 29 generated routes.
 
 ### Follow-up
+
 - Added focus management for account-menu arrow-key navigation so focus moves to the active menu link and returns to the avatar button on Escape.
 
 ## 2026-11-14 — Full seeker profile editor
 
 ### Changed
+
 - Kept `AccountMenu` in the seeker shell top bar beside notifications and the theme toggle.
 - Replaced the temporary profile card with the full seeker profile workflow.
 - Added collapsible About, Skills, Preferred categories, Education and experience, Accommodation needs, Available from, and Documents sections.
@@ -66,12 +75,14 @@ This file is updated whenever frontend implementation work is completed. It reco
 - Preserved the privacy note explaining when accommodation and availability are visible.
 
 ### Validation
+
 - `npm.cmd run lint` passes.
 - `npm.cmd run build` passes with 29 generated routes.
 
 ## 2026-11-14 — Signed-in state and shared account menu
 
 ### Added
+
 - Added `src/components/layout/account-menu.tsx` for signed-out and signed-in states.
 - Added accessible account dropdown behavior with outside-click close, Escape close, active menu focus, role badge, verification badge, dashboard/profile links, role switching, theme controls, and sign-out.
 - Integrated `AccountMenu` into the public header and seeker shell.
@@ -83,6 +94,28 @@ This file is updated whenever frontend implementation work is completed. It reco
 - Updated the seeker dashboard with a first-name welcome and active-role badge.
 
 ### Validation
+
 - `npm.cmd run lint` passes.
 - `npm.cmd run build` passes with 29 generated routes.
 
+## 2026-12-07 - Code clean-up (P0)
+
+### Changed
+
+- Formatted `src` and shortened remaining overlong source lines outside protected files.
+- Split `src/components/vacancies.tsx` into vacancy card, detail, list, apply/report dialogs, and supporting modules under `src/components/vacancies/`.
+- Split `src/components/job-filters.tsx` into search, filter form, skill/accommodation filters, chips, and panel modules under `src/components/job-filters/`.
+- Split seeker profile into a loading hook and profile header, section, and document components.
+- Split sign-up, seeker jobs, reviews, seeker navigation, and account-menu components into smaller modules.
+- Split `src/lib/job-filters.ts` and `src/types/index.ts` into focused modules while retaining their public exports.
+- Extracted loading hooks and repeated cards/sections for seeker applications and dashboard.
+
+### Validation
+
+- `npx.cmd next typegen` passed.
+- `npm.cmd run lint` passed.
+- `npm.cmd run typecheck` passed after each file split.
+- `npm.cmd run format:check` passed.
+- `npm.cmd run build` passed with 31 generated routes.
+- The required dev routes returned HTTP 200; Next.js logged instant-navigation validation errors for three seeker routes.
+- The long-line grep reported eight protected lines: seven in `src/app/admin/approvals/page.tsx` and one in `src/mocks/seeker.ts`.

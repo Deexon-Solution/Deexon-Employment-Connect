@@ -27,7 +27,9 @@ export default function NotificationSettings() {
     const next = items?.map((current) =>
       current.event === event.event ? { ...current, enabled } : current,
     );
-    if (!next) return;
+    if (!next) {
+      return;
+    }
     setItems(next);
     try {
       await updateNotificationPreferences(next);
@@ -38,8 +40,12 @@ export default function NotificationSettings() {
     }
   }
 
-  if (loadError) return <ErrorState onRetry={load} />;
-  if (!items) return <Skeleton className="h-80" />;
+  if (loadError) {
+    return <ErrorState onRetry={load} />;
+  }
+  if (!items) {
+    return <Skeleton className="h-80" />;
+  }
 
   return (
     <div>

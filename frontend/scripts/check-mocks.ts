@@ -26,9 +26,21 @@ type Check = {
 const checks: Check[] = [
   { name: "employers", records: employers, parse: (record) => employerSchema.safeParse(record) },
   { name: "vacancies", records: vacancies, parse: (record) => vacancySchema.safeParse(record) },
-  { name: "applications", records: applications, parse: (record) => applicationSchema.safeParse(record) },
-  { name: "notifications", records: notifications, parse: (record) => notificationSchema.safeParse(record) },
-  { name: "notificationPreferences", records: notificationPreferences, parse: (record) => notificationPreferenceSchema.safeParse(record) },
+  {
+    name: "applications",
+    records: applications,
+    parse: (record) => applicationSchema.safeParse(record),
+  },
+  {
+    name: "notifications",
+    records: notifications,
+    parse: (record) => notificationSchema.safeParse(record),
+  },
+  {
+    name: "notificationPreferences",
+    records: notificationPreferences,
+    parse: (record) => notificationPreferenceSchema.safeParse(record),
+  },
 ];
 
 let failures = 0;

@@ -1,15 +1,29 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
+
+import { X } from "lucide-react";
+
 import { useDialog } from "@/hooks/use-dialog";
 
-export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const titleId = useId();
   const panelRef = useDialog({ open, onClose });
 
-  if (!open) return null;
+  if (!open) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-scrim p-4">

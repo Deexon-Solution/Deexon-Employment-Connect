@@ -16,12 +16,17 @@ const FOCUSABLE_SELECTOR = [
 function focusableElements(panel: HTMLElement) {
   return Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
     (element) =>
-      element.getAttribute("aria-hidden") !== "true" &&
-      element.getClientRects().length > 0,
+      element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length > 0,
   );
 }
 
-export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function useDialog<T extends HTMLElement = HTMLDivElement>({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const panelRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
 
@@ -30,9 +35,13 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, onClos
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const panel = panelRef.current;
-    if (!panel) return;
+    if (!panel) {
+      return;
+    }
 
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
@@ -47,7 +56,9 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, onClos
         onCloseRef.current();
         return;
       }
-      if (event.key !== "Tab") return;
+      if (event.key !== "Tab") {
+        return;
+      }
 
       const focusable = items();
       if (!focusable.length) {

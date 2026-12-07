@@ -1,6 +1,11 @@
 import { apiRequest } from "@/lib/api";
 import { NotFoundError } from "@/lib/errors";
-import { matchPageSchema, savedResponseSchema, vacancyPageSchema, vacancyResponseSchema } from "@/schemas/contracts";
+import {
+  matchPageSchema,
+  savedResponseSchema,
+  vacancyPageSchema,
+  vacancyResponseSchema,
+} from "@/schemas/contracts";
 import type { Employer, Vacancy, VacancyFilters } from "@/types";
 import type { VacancyService } from "./types";
 
@@ -27,22 +32,33 @@ function vacancyParams(filters: VacancyFilters, limit = 100) {
   if (filters.location) params.set("location", filters.location);
   if (filters.jobType) params.set("jobType", filters.jobType);
   if (filters.skills?.length) params.set("skills", filters.skills.join(","));
-  if (filters.accommodationProvided !== undefined) params.set("accommodationProvided", String(filters.accommodationProvided));
-  if (filters.accommodationSharing) params.set("accommodationSharing", filters.accommodationSharing);
+  if (filters.accommodationProvided !== undefined)
+    params.set("accommodationProvided", String(filters.accommodationProvided));
+  if (filters.accommodationSharing)
+    params.set("accommodationSharing", filters.accommodationSharing);
   if (filters.accommodationCost) params.set("accommodationCost", filters.accommodationCost);
   if (filters.distance) params.set("distance", filters.distance);
-  if (filters.maxDistanceKm !== undefined) params.set("maxDistanceKm", String(filters.maxDistanceKm));
+  if (filters.maxDistanceKm !== undefined)
+    params.set("maxDistanceKm", String(filters.maxDistanceKm));
   return params;
 }
 
 export const listVacancies: VacancyService["listVacancies"] = async (filters = {}) => {
-  const data = await apiRequest(`/v1/vacancies?${vacancyParams(filters)}`, undefined, vacancyPageSchema);
+  const data = await apiRequest(
+    `/v1/vacancies?${vacancyParams(filters)}`,
+    undefined,
+    vacancyPageSchema,
+  );
   rememberAll(data.items);
   return data.items;
 };
 
 export const getVacancy: VacancyService["getVacancy"] = async (slugOrId) => {
-  const vacancy = await apiRequest(`/v1/vacancies/${encodeURIComponent(slugOrId)}`, undefined, vacancyResponseSchema);
+  const vacancy = await apiRequest(
+    `/v1/vacancies/${encodeURIComponent(slugOrId)}`,
+    undefined,
+    vacancyResponseSchema,
+  );
   remember(vacancy);
   return vacancy;
 };
@@ -68,7 +84,11 @@ export const saveVacancy: VacancyService["saveVacancy"] = async (id) => {
 };
 
 export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (filters = {}) => {
-  const data = await apiRequest(`/v1/me/saved-vacancies?${vacancyParams(filters)}`, undefined, vacancyPageSchema);
+  const data = await apiRequest(
+    `/v1/me/saved-vacancies?${vacancyParams(filters)}`,
+    undefined,
+    vacancyPageSchema,
+  );
   rememberAll(data.items);
   data.items.forEach((vacancy) => savedCache.add(vacancy.id));
   return data.items;
