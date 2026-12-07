@@ -87,6 +87,9 @@
   --radius-2xl: 0;
   --radius-3xl: 0;
   --radius-panel: 24px;
+  --shadow-card: 0 18px 34px rgb(11 11 13 / 0.22);
+  --shadow-panel: 0 30px 60px rgb(0 0 0 / 0.35);
+  --shadow-stack: 0 40px 80px rgb(0 0 0 / 0.6);
 }
 
 * {

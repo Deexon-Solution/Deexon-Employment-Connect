@@ -2,9 +2,13 @@
 
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type { ReactElement, ReactNode } from "react";
+
+import { AlertCircle } from "lucide-react";
+
 import { Checkbox } from "./checkbox";
 import { Input } from "./input";
 import { PasswordInput } from "./password-input";
+import { PrefixInput } from "./prefix-input";
 import { RadioGroup } from "./radio-group";
 import { Select } from "./select";
 import { Textarea } from "./textarea";
@@ -23,6 +27,7 @@ const controlTypes = new Set<unknown>([
   Checkbox,
   RadioGroup,
   PasswordInput,
+  PrefixInput,
 ]);
 
 function isControl(element: ReactElement) {
@@ -36,15 +41,18 @@ function mergeIds(...values: Array<string | undefined>) {
   return ids.length ? Array.from(new Set(ids)).join(" ") : undefined;
 }
 
+/** Use to associate a form control with its label, hint, and validation message. */
 export function Field({
   label,
   hint,
   error,
+  optional,
   children,
 }: {
   label: string;
   hint?: string;
   error?: string;
+  optional?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -73,16 +81,26 @@ export function Field({
 
   return (
     <div className="grid gap-2">
-      <label id={labelId} htmlFor={controlId} className="text-sm font-semibold text-foreground">
+      <label
+        id={labelId}
+        htmlFor={controlId}
+        className="label-caps text-[13px] font-semibold text-ink"
+      >
         {label}
+        {optional && (
+          <span className="ml-1 font-normal normal-case tracking-normal text-muted">
+            (optional)
+          </span>
+        )}
       </label>
       {renderedChildren}
       {error ? (
-        <p id={errorId} className="text-sm text-danger" role="alert">
-          {error}
+        <p id={errorId} className="flex items-center gap-1.5 text-[13px] text-danger" role="alert">
+          <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-sm text-muted">
+        <p id={hintId} className="text-[13px] text-muted">
           {hint}
         </p>
       ) : null}

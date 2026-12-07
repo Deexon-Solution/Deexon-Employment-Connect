@@ -143,3 +143,24 @@ This file is updated whenever frontend implementation work is completed. It reco
   without route diagnostics.
 - No `next-themes`, `ThemeToggle`, `useTheme`, or `dark:` references remain in non-admin
   TypeScript source.
+
+## 2026-12-07 — P2a UI kit
+
+### Added
+
+- Added the `gold`, `danger-solid`, `pill`, and `pill-outline` button variants, icon sizing,
+  loading feedback, and shared focus and disabled styles.
+- Added `PrefixInput`, `Switch`, `FileDrop`, and `UploadedFile`; added optional field labels and
+  textarea character counts.
+- Updated shared form and choice controls, added icons to error messages, and added the card,
+  panel, and stack shadow tokens.
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes.
+- `npm.cmd run typecheck` passes, including after each component change.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes.
+- `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200 in dev.
+  An unrelated `GET /theme` returned 404 during startup.
