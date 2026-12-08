@@ -74,7 +74,7 @@ export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
       setReportReason("");
       setReportDetails("");
       setReportError("");
-      setToast("Report received. Thank you for helping keep Deexon safe.");
+      setToast("Report received. Thank you for helping keep DX Connect safe.");
     } catch (error) {
       setReportError(error instanceof Error ? error.message : "Unable to submit this report.");
     }

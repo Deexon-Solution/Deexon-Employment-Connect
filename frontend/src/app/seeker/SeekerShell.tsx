@@ -1,117 +1,185 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 
 import { Bell, Menu } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { AccountMenu } from "@/components/layout/account-menu";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/components/ui/cn";
-import { useDialog } from "@/hooks/use-dialog";
-import { useAuth } from "@/services/auth";
 import { getUnreadCount } from "@/services/seeker";
-import { SeekerNavigation } from "@/app/seeker/seeker-navigation";
 
-export function SeekerShell({ children }: { children: React.ReactNode }) {
+const links = [
+  { label: "DASHBOARD", href: "/seeker/dashboard" },
+  { label: "FIND JOBS", href: "/seeker/jobs" },
+  { label: "APPLICATIONS", href: "/seeker/applications" },
+  { label: "PROFILE", href: "/seeker/profile" },
+];
+
+function SeekerLink({
+  href,
+  label,
+  pathname,
+  onClick,
+  mobile = false,
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+  onClick?: () => void;
+  mobile?: boolean;
+}) {
+  const current = pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <Link
+      href={href}
+      aria-current={current ? "page" : undefined}
+      onClick={onClick}
+      className={cn(
+        "flex min-h-11 items-center border-l border-border px-[18px] label-caps text-secondary",
+        "hover:text-ink",
+        current && "text-ink underline underline-offset-[6px]",
+        mobile &&
+          "min-h-0 border-l-0 border-b border-border px-5 py-4 !text-[13px] !tracking-[.12em]",
+      )}
+    >
+      {label}
+    </Link>
+  );
+}
+
+function SeekerLinkList({
+  pathname,
+  onClick,
+  mobile = false,
+}: {
+  pathname: string;
+  onClick?: () => void;
+  mobile?: boolean;
+}) {
+  return links.map((link) => (
+    <SeekerLink key={link.href} {...link} pathname={pathname} onClick={onClick} mobile={mobile} />
+  ));
+}
+
+function SeekerLinks({ onClick, mobile = false }: { onClick?: () => void; mobile?: boolean }) {
+  const pathname = usePathname() ?? "";
+  return <SeekerLinkList pathname={pathname} onClick={onClick} mobile={mobile} />;
+}
+
+export function SeekerShell({
+  children,
+  loading = false,
+}: {
+  children: React.ReactNode;
+  loading?: boolean;
+}) {
   const [open, setOpen] = useState(false);
-  const path = usePathname();
-  const router = useRouter();
-  const { user, signOut } = useAuth();
   const { data: unread = 0 } = useQuery({ queryKey: ["unread-count"], queryFn: getUnreadCount });
-  const drawerTitleId = useId();
-  const drawerRef = useDialog<HTMLElement>({ open, onClose: () => setOpen(false) });
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  function signOutAndRedirect() {
-    signOut();
-    router.push("/sign-in");
+  function closeMenu() {
+    setOpen(false);
+    menuButtonRef.current?.focus();
+    window.setTimeout(() => {
+      menuButtonRef.current?.focus();
+    }, 500);
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-border",
-          "bg-surface p-5 md:flex",
-        )}
+    <div
+      className="min-h-screen bg-background text-foreground"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false);
+          menuButtonRef.current?.focus();
+        }
+      }}
+    >
+      <a
+        href="#main"
+        className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:not-sr-only focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
       >
-        <SeekerNavigation
-          user={user}
-          path={path}
-          onClose={() => setOpen(false)}
-          onSignOut={signOutAndRedirect}
-        />
-      </aside>
-      {open && (
-        <>
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            className="fixed inset-0 z-30 bg-scrim md:hidden"
-            onClick={() => setOpen(false)}
-          />
-          <aside
-            ref={drawerRef}
-            id="seeker-mobile-nav"
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={drawerTitleId}
-            className={cn(
-              "fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-border",
-              "bg-surface p-5 md:hidden",
-            )}
-          >
-            <h2 id={drawerTitleId} className="sr-only">
-              Seeker navigation
-            </h2>
-            <SeekerNavigation
-              user={user}
-              path={path}
-              onClose={() => setOpen(false)}
-              onSignOut={signOutAndRedirect}
-            />
-          </aside>
-        </>
-      )}
-      <div className="md:pl-72">
-        <header
-          className={cn(
-            "sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border",
-            "bg-surface/95 px-4 backdrop-blur sm:px-6",
-          )}
-        >
-          <button
-            type="button"
-            className="rounded-lg p-2 md:hidden"
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="seeker-mobile-nav"
-            onClick={() => setOpen(true)}
-          >
-            <Menu className="size-5" aria-hidden="true" />
-          </button>
-          <div className="ml-auto flex items-center gap-4">
-            <Link href="/seeker/notifications" aria-label="Notifications" className="relative">
+        Skip to content
+      </a>
+      <header className="border-b border-border bg-background">
+        <div className="container-page flex items-center gap-[18px] py-4">
+          <BrandLogo href="/seeker/dashboard" />
+
+          <nav aria-label="Seeker" className="hidden items-center min-[960px]:flex">
+            <Suspense fallback={<SeekerLinkList pathname="" />}>
+              <SeekerLinks />
+            </Suspense>
+          </nav>
+
+          <div className="ml-auto flex items-center gap-3">
+            <Link
+              href="/seeker/notifications"
+              aria-label={`Notifications, ${unread} unread`}
+              className="relative grid size-11 shrink-0 place-items-center"
+            >
               <Bell className="size-5" aria-hidden="true" />
               {unread > 0 && (
-                <span
-                  className={cn(
-                    "absolute -right-2 -top-2 rounded-full bg-accent px-1.5",
-                    "text-[10px] text-accent-contrast",
-                  )}
-                >
+                <span className="absolute right-0 top-0 grid min-h-[18px] min-w-[18px] place-items-center bg-accent px-1 text-[11px] font-bold text-ink">
                   {unread}
                 </span>
               )}
             </Link>
-            <AccountMenu />
+            <div className="hidden border-l border-border pl-[18px] min-[960px]:block">
+              <AccountMenu />
+            </div>
+            {loading ? (
+              <span
+                role="status"
+                aria-label="Restoring account"
+                className="inline-block h-10 w-10 animate-pulse bg-surface-sunken min-[960px]:hidden"
+              />
+            ) : (
+              <div className="border-l border-border pl-3 min-[960px]:hidden">
+                <AccountMenu />
+              </div>
+            )}
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="grid size-11 shrink-0 place-items-center border border-ink min-[960px]:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="seeker-mobile-menu"
+              onClick={() => setOpen((value) => !value)}
+            >
+              <Menu className="size-5" aria-hidden="true" />
+            </button>
           </div>
-        </header>
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
-      </div>
+        </div>
+
+        {open && (
+          <nav
+            id="seeker-mobile-menu"
+            aria-label="Mobile seeker"
+            className="border-t border-border bg-surface min-[960px]:hidden"
+          >
+            <Suspense fallback={<SeekerLinkList pathname="" onClick={closeMenu} mobile />}>
+              <SeekerLinks onClick={closeMenu} mobile />
+            </Suspense>
+            <div className="border-b border-border px-5 py-3">
+              <AccountMenu mode="mobile" onNavigate={closeMenu} />
+            </div>
+          </nav>
+        )}
+      </header>
+      <main
+        id="main"
+        className="container-page pt-[44px] pb-16 max-[639px]:pt-7"
+        aria-busy={loading}
+      >
+        {children}
+      </main>
     </div>
   );
 }

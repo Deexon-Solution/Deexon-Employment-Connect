@@ -1,9 +1,6 @@
 import Link from "next/link";
 
-import { LogOut, UserRound } from "lucide-react";
-
 import { Badge } from "@/components/ui";
-import { cn } from "@/components/ui/cn";
 import type { User } from "@/types";
 
 function roleLabel(role: string) {
@@ -15,76 +12,135 @@ function roleLabel(role: string) {
   return labels[role] ?? role;
 }
 
+function accountGroups(user: User) {
+  if (user.activeRole === "seeker") {
+    return [
+      [
+        { label: "Saved jobs", href: "/seeker/saved" },
+        { label: "Offers and placements", href: "/seeker/offers" },
+        { label: "Reviews", href: "/seeker/reviews" },
+        { label: "Notifications", href: "/seeker/notifications" },
+        { label: "Notification settings", href: "/seeker/settings/notifications" },
+      ],
+      [
+        { label: "Safety tips", href: "/safety" },
+        { label: "Help", href: "/help" },
+      ],
+    ];
+  }
+
+  return [
+    [
+      {
+        label: "Dashboard",
+        href: user.activeRole === "employer" ? "/employer" : "/admin/approvals",
+      },
+    ],
+    [
+      { label: "Safety tips", href: "/safety" },
+      { label: "Help", href: "/help" },
+    ],
+  ];
+}
+
 export function AccountMenuDialog({
   user,
   fullName,
-  menuLinks,
+  mode,
   onClose,
+  onNavigate,
   onSwitchProfile,
   onSignOut,
 }: {
   user: User;
   fullName: string;
-  menuLinks: Array<{ label: string; href: string }>;
+  mode: "dropdown" | "mobile";
   onClose: () => void;
+  onNavigate?: () => void;
   onSwitchProfile: () => void;
   onSignOut: () => void;
 }) {
+  const groups = accountGroups(user);
+  const canSwitchProfile = user.roles.includes("seeker") && user.roles.includes("employer");
+
+  function closeAfterNavigation() {
+    onClose();
+    onNavigate?.();
+  }
+
+  const accountDetails = (
+    <div className={mode === "mobile" ? "px-5 py-4" : "border-b border-border p-4"}>
+      <p className="text-[15px] font-semibold leading-5">{fullName}</p>
+      <p className="mt-1 break-all text-[13px] leading-5 text-secondary">{user.email}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Badge>{roleLabel(user.activeRole)}</Badge>
+        {!user.emailVerified && (
+          <span className="bg-surface-sunken px-2 py-1 text-[11px] font-semibold text-muted">
+            Email not verified
+          </span>
+        )}
+      </div>
+      {canSwitchProfile && (
+        <button
+          type="button"
+          onClick={onSwitchProfile}
+          className={
+            mode === "mobile"
+              ? "mt-3 text-[13px] font-semibold tracking-[.12em] underline underline-offset-4"
+              : "mt-3 text-[13px] font-semibold text-secondary underline underline-offset-4"
+          }
+        >
+          Switch profile
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div
       role="dialog"
       aria-label="Account menu"
-      className={cn(
-        "absolute right-0 top-12 z-50 w-72 rounded-xl border border-border",
-        "bg-surface p-3 shadow-xl",
-      )}
+      className={
+        mode === "mobile"
+          ? "flex flex-col"
+          : "absolute right-0 top-full z-50 mt-0 w-[260px] border border-ink bg-white shadow-panel"
+      }
     >
-      <div className="border-b border-border px-3 pb-3">
-        <p className="font-semibold">{fullName}</p>
-        <p className="mt-1 text-sm text-secondary">{user.email}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Badge>{roleLabel(user.activeRole)}</Badge>
-          {!user.emailVerified && (
-            <span className={cn("bg-surface-sunken px-2.5 py-1 label-caps text-muted")}>
-              Email not verified
-            </span>
-          )}
-        </div>
-        <div className="grid gap-1 py-2">
-          {menuLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onClose}
-              className="rounded-lg px-3 py-2 text-sm hover:bg-surface-sunken"
-            >
-              {item.label}
-            </Link>
-          ))}
-          {user.roles.includes("seeker") && user.roles.includes("employer") && (
-            <button
-              className={cn(
-                "flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm",
-                "hover:bg-surface-sunken",
-              )}
-              onClick={onSwitchProfile}
-            >
-              <UserRound className="size-4" aria-hidden="true" />
-              Switch profile
-            </button>
-          )}
-          <button
-            className={cn(
-              "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm",
-              "text-danger hover:bg-surface-sunken",
-            )}
-            onClick={onSignOut}
+      {accountDetails}
+      <div>
+        {groups.map((group, index) => (
+          <div
+            key={group[0].href}
+            className={index < groups.length - 1 ? "border-b border-border" : undefined}
           >
-            <LogOut className="size-4" aria-hidden="true" />
-            Sign out
-          </button>
-        </div>
+            {group.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={closeAfterNavigation}
+                className={
+                  mode === "mobile"
+                    ? "block border-t border-border px-5 py-4 text-[13px] font-semibold tracking-[.12em]"
+                    : "flex h-12 items-center px-4 text-[14px] hover:bg-surface"
+                }
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ))}
       </div>
+      <button
+        type="button"
+        onClick={onSignOut}
+        className={
+          mode === "mobile"
+            ? "w-full bg-ink px-5 py-4 text-left text-[13px] font-semibold tracking-[.12em] text-white"
+            : "flex h-12 w-full items-center border-t border-border px-4 text-left text-[14px] text-danger hover:bg-surface"
+        }
+      >
+        Sign out
+      </button>
     </div>
   );
 }

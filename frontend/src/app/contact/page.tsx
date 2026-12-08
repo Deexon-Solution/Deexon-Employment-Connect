@@ -3,7 +3,7 @@ import { PublicShell } from "@/components/shells";
 
 export const metadata = pageMetadata(
   "Contact support",
-  "Contact Deexon support for help with vacancies, applications, or account safety.",
+  "Contact DX Connect support for help with vacancies, applications, or account safety.",
 );
 
 export default function Contact() {

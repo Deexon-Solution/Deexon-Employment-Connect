@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DX Connect landing page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEAE4}
+a{color:#0B0B0D;text-decoration:none}a:hover{color:#5E5E63}
+.pg{container-type:inline-size;container-name:pg}
+.nav .nl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:0 18px;border-left:1px solid #C9C6BC}
+.menubtn{display:none}
+.jc{transition:transform .2s ease-out}.jc:hover{transform:translateY(-3px)}
+.dk a{color:#F2F0EA}.dk a:hover{color:#D4AF37}
+.numfill{background:url(/_blob/84529f08d5286656b6572627184f1bbd) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent}
+.n2{background-position:20% 60%}.n3{background-position:80% 30%}
+@container pg (max-width: 960px){
+.navlinks,.navtag{display:none!important}
+.menubtn{display:flex!important}
+.gp{width:100%!important}
+.gmenu{flex:1 1 100%!important;flex-direction:row!important;overflow-x:auto;padding:28px 28px 0!important;gap:24px!important;white-space:nowrap}
+.fcols{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@container pg (max-width: 640px){
+.wrap{padding-left:16px!important;padding-right:16px!important}
+.hero{padding-top:32px!important;padding-bottom:64px!important}
+.hscript{position:static!important;margin-top:-4px!important;text-align:right;font-size:44px!important}
+.hsel{border-left:0!important;border-top:1px solid #C9C6BC}
+.hpics{min-height:300px!important}
+.hcirc{width:64%!important;height:auto!important;aspect-ratio:1}
+.navsign{display:none!important}
+.gsec{padding-top:64px!important;padding-bottom:72px!important}
+.gp2{margin:-20px 0 0 12px!important;width:calc(100% - 12px)!important}
+.gp1{width:calc(100% - 12px)!important}
+.gp3{margin:-20px 0 0 0!important}
+.gbig{font-size:150px!important}
+.gtext{padding:8px 24px 40px!important}
+.g3{grid-template-columns:minmax(0,1fr)!important}
+.g3 .ph{aspect-ratio:16/9!important}
+.gbody{padding:40px 24px!important}
+.jc{aspect-ratio:auto!important;gap:22px}
+.jt{font-size:32px!important}
+.cities{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.sside{border-left:0!important;padding-left:0!important;border-top:1px solid #2E2E31;padding-top:24px}
+.ctascript{position:static!important;margin-top:-6px!important;text-align:right;font-size:52px!important}
+.fcols{gap:36px 20px!important}
+}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #0B0B0D; background: #ECEAE4">
+
+<header style="border-bottom: 1px solid #C9C6BC">
+<nav aria-label="Main" class="nav wrap" style="max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 18px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+<img src="/_blob/c86e3e49a297e6b2ae0c91481848c92b" alt="" style="width: 32px; height: 31px">
+<span style="font-family: Anton, sans-serif; font-size: 22px; letter-spacing: .02em">DX CONNECT</span>
+</a>
+<span class="navtag" style="font-size: 10px; letter-spacing: .14em; line-height: 1.5; color: #4A4A4E; border-left: 1px solid #C9C6BC; padding-left: 14px">JOBS · ACCOMMODATION<br>VERIFIED EMPLOYERS</span>
+<div class="navlinks" style="display: flex; flex-grow: 1; justify-content: flex-end; flex-wrap: wrap; row-gap: 10px">
+<a class="nl" href="FindJobs.dc.html">Find jobs</a><a class="nl" href="#about">How it works</a><a class="nl" href="#safety">Safety</a><a class="nl" href="#">Employers</a><a class="nl" href="#">Sign in</a>
+</div>
+<a class="navsign" href="#" style="margin-left: auto; background: #0B0B0D; color: #FFFFFF; padding: 0 18px; min-height: 44px; display: flex; gap: 10px; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: .12em">SIGN UP <span aria-hidden="true">→</span></a>
+<button class="menubtn" aria-label="{{ menuLabel }}" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}" style="width: 44px; height: 44px; border: 1px solid #0B0B0D; background: transparent; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2" stroke-linecap="square"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 1px solid #C9C6BC; background: #F7F6F2; display: flex; flex-direction: column; font-size: 13px; font-weight: 600; letter-spacing: .12em">
+<a href="FindJobs.dc.html" style="padding: 16px 20px; border-bottom: 1px solid #C9C6BC">FIND JOBS</a>
+<a href="#about" style="padding: 16px 20px; border-bottom: 1px solid #C9C6BC">HOW IT WORKS</a>
+<a href="#safety" style="padding: 16px 20px; border-bottom: 1px solid #C9C6BC">SAFETY</a>
+<a href="#" style="padding: 16px 20px; border-bottom: 1px solid #C9C6BC">EMPLOYERS</a>
+<a href="#" style="padding: 16px 20px; border-bottom: 1px solid #C9C6BC">SIGN IN</a>
+<a href="#" style="padding: 16px 20px; background: #0B0B0D; color: #FFFFFF">SIGN UP →</a>
+</div>
+</sc-if>
+</header>
+
+<section style="border-bottom: 1px solid #C9C6BC">
+<div class="wrap hero" style="max-width: 1280px; margin: 0 auto; padding: 56px 32px 80px; display: flex; gap: 48px; flex-wrap: wrap; align-items: center">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<p style="margin: 0; font-size: 12px; letter-spacing: .14em; display: flex; align-items: center; gap: 14px">01 / 03 <span style="width: 56px; height: 1px; background: #0B0B0D"></span> JOBS ACROSS NIGERIA</p>
+<div style="position: relative">
+<h1 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 9cqw, 128px); line-height: .92">FIND WORK.<br>SETTLE IN.</h1>
+<p class="hscript" aria-hidden="true" style="margin: 0; position: absolute; right: 2%; bottom: -34px; font-family: 'Mrs Saint Delafield', cursive; font-size: clamp(52px, 6cqw, 84px); line-height: 1; color: #B8921F; transform: rotate(-8deg)">with a place to stay</p>
+</div>
+<p style="margin: 18px 0 0; font-size: 14px; line-height: 1.7; letter-spacing: .1em; text-transform: uppercase; max-width: 440px">Jobs from verified employers, with the room, the cost and the distance shown before you apply.</p>
+<form role="search" style="display: flex; flex-wrap: wrap; border: 1px solid #0B0B0D; background: #F7F6F2; max-width: 560px">
+<label style="flex: 2 1 220px; display: flex; align-items: center; gap: 10px; padding: 0 16px"><span style="position: absolute; left: -9999px">Job title</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Job title or skill" style="border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; padding: 15px 0; width: 100%"></label>
+<label class="hsel" style="flex: 1 1 140px; display: flex; align-items: center; padding: 0 14px; border-left: 1px solid #C9C6BC"><span style="position: absolute; left: -9999px">City</span><select style="border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; padding: 15px 0; width: 100%"><option>Any city</option><option>Lagos</option><option>Abuja</option><option>Port Harcourt</option><option>Ibadan</option><option>Kano</option></select></label>
+<button type="submit" style="flex: 0 0 auto; border: 0; background: #0B0B0D; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; padding: 0 22px; min-height: 50px; cursor: pointer">FIND JOBS →</button>
+</form>
+</div>
+<div class="hpics" style="flex: 1 1 400px; min-width: 0; position: relative; min-height: 460px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 12px">
+<span class="hcirc" aria-hidden="true" style="position: absolute; width: 360px; height: 360px; border-radius: 50%; background: #D4AF37; right: -10px; top: -14px"></span>
+<img src="/_blob/fad320d7fdddb5a0006ce83f31647035" alt="View from a train window across open land" style="grid-column: 1 / 4; grid-row: 1 / 7; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); position: relative">
+<div style="grid-column: 4 / 6; grid-row: 2 / 4; background: #1C1C1E; position: relative; display: flex; align-items: flex-end; padding: 10px; font-size: 10px; letter-spacing: .12em; color: #A2A2A0">[PHOTO: WORKPLACE]</div>
+<div style="grid-column: 4 / 6; grid-row: 4 / 7; background: #2A2A2D; position: relative; display: flex; align-items: flex-end; padding: 10px; font-size: 10px; letter-spacing: .12em; color: #C9C6BC">[PHOTO: STAFF ROOM]</div>
+<p style="position: absolute; right: 0; bottom: -44px; margin: 0; font-size: 11px; letter-spacing: .14em; line-height: 1.6; text-align: right">VERIFIED<br>EMPLOYERS<br>ONLY</p>
+</div>
+</div>
+</section>
+
+<section id="about" class="dk gsec" style="background: #0B0B0D; color: #F2F0EA; padding: 104px 0 128px; overflow: hidden">
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 0 32px; display: flex; flex-direction: column">
+<p style="margin: 0 0 40px; font-size: 12px; letter-spacing: .14em; color: #A2A2A0; display: flex; align-items: center; gap: 14px"><span style="color: #F2F0EA; font-weight: 700">WHO WE ARE</span> <span style="width: 56px; height: 1px; background: #A2A2A0"></span> DX CONNECT</p>
+
+<article class="gp gp1" style="width: 86%; background: #141416; box-shadow: 0 40px 80px rgba(0,0,0,.6); display: flex; flex-wrap: wrap; position: relative; z-index: 1">
+<nav class="gmenu" aria-label="About sections" style="flex: 0 0 170px; padding: 56px 0 56px 40px; display: flex; flex-direction: column; gap: 20px; font-size: 11px; font-weight: 600; letter-spacing: .16em">
+<a href="#about" style="color: #D4AF37">OUR STORY</a>
+<a href="#how">HOW IT WORKS</a>
+<a href="#voices">IN THEIR WORDS</a>
+<a href="#safety">SAFETY</a>
+<a href="#">EMPLOYERS</a>
+</nav>
+<div style="flex: 1 1 280px; display: flex; align-items: center; justify-content: center; padding: 16px">
+<span class="numfill gbig" aria-hidden="true" style="font-family: Anton, sans-serif; font-size: 300px; line-height: .82">01</span>
+</div>
+<div class="gtext" style="flex: 1 1 340px; padding: 64px 56px 64px 8px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #D4AF37">ABOUT US</p>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .14em; line-height: 1.5">WE CONNECT WORK<br>WITH A PLACE TO LIVE</h2>
+<span style="width: 48px; height: 2px; background: #D4AF37"></span>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #A2A2A0">Many good jobs are in a city you do not live in yet. DX Connect lists work from verified employers and shows the accommodation that comes with it: the room, who you share with, what it costs and how far it is from work.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #A2A2A0">It is built by Deexon Solutions in Nigeria, and it is free for job seekers.</p>
+<a href="#how" style="font-size: 12px; font-weight: 600; letter-spacing: .14em; margin-top: 6px">SEE HOW IT WORKS →</a>
+</div>
+</article>
+
+<article id="how" class="gp gp2" style="width: 82%; margin: -64px 0 0 auto; background: #1A1A1C; box-shadow: 0 40px 80px rgba(0,0,0,.6); display: flex; flex-wrap: wrap-reverse; position: relative; z-index: 2">
+<div class="gbody" style="flex: 3 1 520px; min-width: 0; padding: 56px 48px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<p style="margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #D4AF37">HOW IT WORKS</p>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .14em; line-height: 1.5">THREE STEPS TO A NEW START</h2>
+</div>
+<div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<span class="ph" style="aspect-ratio: 3/4; background: #2A2A2D; display: flex; align-items: flex-end; padding: 10px; font-size: 10px; letter-spacing: .12em; color: #A2A2A0">[PHOTO: SEEKER ON PHONE]</span>
+<figcaption style="font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #D4AF37">CREATE A PROFILE</figcaption>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #A2A2A0">Add your skills and CV, and say if you need a place to stay.</p>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<span class="ph" style="aspect-ratio: 3/4; background: #232325; display: flex; align-items: flex-end; padding: 10px; font-size: 10px; letter-spacing: .12em; color: #A2A2A0">[PHOTO: STAFF ROOM]</span>
+<figcaption style="font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #D4AF37">COMPARE THE OFFER</figcaption>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #A2A2A0">Pay, room, sharing, cost and distance on every listing.</p>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<span class="ph" style="aspect-ratio: 3/4; background: #303033; display: flex; align-items: flex-end; padding: 10px; font-size: 10px; letter-spacing: .12em; color: #C9C6BC">[PHOTO: FIRST DAY AT WORK]</span>
+<figcaption style="font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #D4AF37">APPLY AND MOVE</figcaption>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #A2A2A0">Track every stage from shortlist to offer to your start date.</p>
+</figure>
+</div>
+</div>
+<div style="flex: 1 1 220px; display: flex; align-items: center; justify-content: center; padding: 24px 16px 0">
+<span class="numfill n2 gbig" aria-hidden="true" style="font-family: Anton, sans-serif; font-size: 260px; line-height: .82">02</span>
+</div>
+</article>
+
+<article id="voices" class="gp gp3" style="width: 74%; margin: -56px 0 0 5%; background: #141416; box-shadow: 0 40px 80px rgba(0,0,0,.6); display: flex; flex-wrap: wrap; align-items: center; position: relative; z-index: 3">
+<div style="flex: 1 1 220px; display: flex; align-items: center; justify-content: center; padding: 32px 16px 0">
+<span class="numfill n3 gbig" aria-hidden="true" style="font-family: Anton, sans-serif; font-size: 240px; line-height: .82">03</span>
+</div>
+<div class="gbody" style="flex: 2 1 400px; min-width: 0; padding: 56px 48px; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: #D4AF37">IN THEIR WORDS</p>
+<blockquote style="margin: 0; font-size: 22px; line-height: 1.5; font-style: italic; color: #F2F0EA">“[A worker’s story about finding a job and a room through DX Connect, in their own words, shared with consent.]”</blockquote>
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<span style="width: 52px; height: 52px; border-radius: 26px; background: #2A2A2D; display: flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: .1em; color: #A2A2A0">[PHOTO]</span>
+<span style="flex-grow: 1"><span style="display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em">[NAME]</span><span style="display: block; font-size: 13px; color: #A2A2A0">[Job title], [City]</span></span>
+<span style="display: flex; gap: 8px">
+<button aria-label="Previous story" style="width: 44px; height: 44px; border: 1px solid #3A3A3E; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F0EA" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button aria-label="Next story" style="width: 44px; height: 44px; border: 0; background: #D4AF37; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+</span>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<section style="border-bottom: 1px solid #C9C6BC">
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 64px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+<p style="margin: 0; font-size: 12px; letter-spacing: .14em">02 / 03 <span style="font-weight: 700">LATEST JOBS</span></p>
+<a href="FindJobs.dc.html" style="font-size: 12px; font-weight: 600; letter-spacing: .12em; min-height: 44px; display: flex; align-items: center">VIEW ALL JOBS →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px">
+<sc-for list="{{ jobs }}" as="job" hint-placeholder-count="3">
+<a href="FindJobs.dc.html" class="jc" style="background: #141416; color: #F2F0EA; aspect-ratio: 1.6; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 34px rgba(11,11,13,.22); overflow: hidden">
+<span style="font-size: 11px; letter-spacing: .16em; color: #A2A2A0">{{ job.meta }}</span>
+<span style="display: flex; flex-direction: column">
+<span class="jt" style="font-family: Anton, sans-serif; font-size: 38px; line-height: 1; color: #F2F0EA">{{ job.title }}</span>
+<span style="align-self: flex-end; margin: -2px 6px 0 0; font-family: 'Mrs Saint Delafield', cursive; font-size: 40px; line-height: 1; color: #D4AF37; white-space: nowrap; transform: rotate(-6deg)">{{ job.employer }}</span>
+</span>
+<span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-top: 1px solid #2E2E31; padding-top: 14px">
+<span style="font-size: 17px; font-weight: 600">{{ job.pay }}<span style="font-size: 12px; color: #A2A2A0; font-weight: 400"> / month</span></span>
+<span style="font-size: 11px; letter-spacing: .14em; color: #D4AF37">{{ job.stay }}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="border-bottom: 1px solid #C9C6BC">
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 64px 32px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div><p style="margin: 0 0 12px; font-size: 12px; letter-spacing: .14em">03 / 03 <span style="font-weight: 700">BY CITY</span></p><h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 48px; line-height: 1">WHERE THE WORK IS</h2></div>
+<div role="tablist" aria-label="Job fields" style="display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; font-weight: 600; letter-spacing: .12em">
+<button role="tab" aria-selected="true" style="border: 0; background: transparent; font: inherit; padding: 12px 0 6px; border-bottom: 2px solid #0B0B0D; cursor: pointer">ALL FIELDS</button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; font: inherit; padding: 12px 0 8px; color: #5E5E63; cursor: pointer">HOSPITALITY</button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; font: inherit; padding: 12px 0 8px; color: #5E5E63; cursor: pointer">HEALTHCARE</button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; font: inherit; padding: 12px 0 8px; color: #5E5E63; cursor: pointer">LOGISTICS</button>
+</div>
+</div>
+<div class="cities" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ cities }}" as="c" hint-placeholder-count="4">
+<a href="FindJobs.dc.html" style="display: flex; flex-direction: column; gap: 10px">
+<span style="aspect-ratio: 3/4; background: {{ c.tone }}; display: flex; align-items: flex-end; padding: 12px; font-size: 10px; letter-spacing: .12em; color: #C9C6BC">[PHOTO: {{ c.name }}]</span>
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap"><span style="font-family: Anton, sans-serif; font-size: 22px">{{ c.name }}</span><span style="font-size: 12px; color: #4A4A4E">[N] jobs</span></span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section id="safety" class="dk" style="background: #141416; color: #F2F0EA">
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 72px 32px; display: flex; gap: 32px 40px; flex-wrap: wrap; align-items: center">
+<div style="flex: 1 1 480px; min-width: 0">
+<p style="margin: 0 0 18px; font-size: 12px; letter-spacing: .14em; color: #A2A2A0">SAFETY</p>
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(52px, 7cqw, 104px); line-height: .92">NO UPFRONT<br>FEES. EVER.</h2>
+</div>
+<div class="sside" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px; border-left: 1px solid #2E2E31; padding-left: 32px">
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #C9C6BC">No real employer asks you to pay to apply, to train or to get a room. Every employer here is checked by our team, and you can report any listing in one tap.</p>
+<a href="#" style="color: #D4AF37; font-size: 12px; font-weight: 600; letter-spacing: .12em">READ SAFETY TIPS →</a>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 88px 32px 96px; display: flex; gap: 48px 40px; flex-wrap: wrap; align-items: flex-end">
+<div style="flex: 1 1 520px; min-width: 0; position: relative">
+<h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(56px, 8cqw, 112px); line-height: .9">LET'S GET<br>YOU HIRED</h2>
+<p class="ctascript" aria-hidden="true" style="margin: 0; position: absolute; left: 54%; bottom: -30px; font-family: 'Mrs Saint Delafield', cursive; font-size: 72px; line-height: 1; color: #B8921F; transform: rotate(-8deg)">and settled</p>
+</div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 13px; letter-spacing: .12em; line-height: 1.7">FREE FOR JOB SEEKERS.<br>EMPLOYERS ARE VERIFIED BEFORE THEY POST.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="#" style="background: #0B0B0D; color: #FFFFFF; padding: 16px 22px; font-size: 12px; font-weight: 600; letter-spacing: .12em">CREATE AN ACCOUNT →</a>
+<a href="#" style="border: 1px solid #0B0B0D; padding: 15px 22px; font-size: 12px; font-weight: 600; letter-spacing: .12em">I AM HIRING</a>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="dk" style="background: #0B0B0D; color: #F2F0EA; overflow: hidden">
+<div class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 72px 32px 0; display: flex; flex-direction: column; gap: 56px">
+<div style="display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 22px">
+<a href="#" aria-label="DX Connect home" style="display: flex"><img src="/_blob/e1bd25d03cb8dee17acdf1c48b75fe5e" alt="" style="width: 48px; height: 46px"></a>
+<p style="margin: 0; font-size: 14px; line-height: 1.7; color: #8E8E93; max-width: 280px">Jobs from verified employers, with the accommodation shown before you apply.</p>
+<div style="display: flex; gap: 8px">
+<a href="#" aria-label="DX Connect on LinkedIn" style="width: 44px; height: 44px; border: 1px solid #2E2E31; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+<a href="#" aria-label="DX Connect on Instagram" style="width: 44px; height: 44px; border: 1px solid #2E2E31; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+<a href="#" aria-label="DX Connect on Facebook" style="width: 44px; height: 44px; border: 1px solid #2E2E31; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+<a href="#" aria-label="DX Connect on X" style="width: 44px; height: 44px; border: 1px solid #2E2E31; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4 4 20"/></svg></a>
+</div>
+</div>
+<div class="fcols" style="flex: 3 1 600px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #8E8E93">For job seekers</h3><a href="FindJobs.dc.html">Find jobs</a><a href="#about">How it works</a><a href="#safety">Safety tips</a><a href="#">Create an account</a></div>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #8E8E93">For employers</h3><a href="#">Post a job</a><a href="#">Get verified</a><a href="#">Employer sign in</a></div>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #8E8E93">Company</h3><a href="#">About Deexon Solutions</a><a href="#">Help centre</a><a href="#">Contact us</a></div>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 500; color: #8E8E93">Contact</h3><a href="#">[support email]</a><a href="#">[phone number]</a><span>Lagos, Nigeria</span></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; border-top: 1px solid #232326; padding-top: 22px; font-size: 13px; color: #8E8E93">
+<span style="flex-grow: 1">© 2026 Deexon Solutions</span>
+<a href="#">Sitemap</a><a href="#">Terms</a><a href="#">Privacy policy</a><a href="#">Cookie policy</a>
+<button style="border: 0; background: transparent; color: #F2F0EA; font: inherit; font-size: 13px; display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer"><svg aria-hidden="true" width="28" height="14" viewBox="0 0 28 14"><rect x=".5" y=".5" width="27" height="13" rx="6.5" fill="none" stroke="#8E8E93"/><circle cx="20" cy="7" r="4" fill="#D4AF37"/></svg>Your privacy choices</button>
+</div>
+</div>
+<p aria-hidden="true" style="margin: 32px 0 -.2em; font-family: Anton, sans-serif; font-size: 21cqw; line-height: .8; color: #18181A; text-align: center; white-space: nowrap; letter-spacing: -.01em">DX CONNECT</p>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { menuOpen: false }; }
+  renderVals() {
+    const menuOpen = this.state.menuOpen;
+    return {
+      menuOpen,
+      menuLabel: menuOpen ? 'Close menu' : 'Open menu',
+      toggleMenu: () => this.setState({ menuOpen: !menuOpen }),
+      jobs: [
+        { title: 'HOTEL RECEPTIONIST', employer: 'Lekki Harbour', meta: 'LAGOS · FULL TIME', pay: '₦180,000', stay: 'ROOM INCLUDED' },
+        { title: 'WAREHOUSE SUPERVISOR', employer: 'Coastline', meta: 'APAPA · FULL TIME', pay: '₦220,000', stay: 'PRIVATE ROOM' },
+        { title: 'NURSING ASSISTANT', employer: 'Unity Care', meta: 'ABUJA · SHIFTS', pay: '₦160,000', stay: 'ROOM INCLUDED' }
+      ],
+      cities: [
+        { name: 'LAGOS', tone: '#1C1C1E' }, { name: 'ABUJA', tone: '#2A2A2D' },
+        { name: 'PORT HARCOURT', tone: '#232325' }, { name: 'KANO', tone: '#303033' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

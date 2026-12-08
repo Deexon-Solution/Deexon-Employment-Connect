@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/shells";
 
 export const metadata = pageMetadata(
   "Employer tools",
-  "Employer account approval and vacancy management tools are coming soon to Deexon.",
+  "Employer account approval and vacancy management tools are coming soon to DX Connect.",
 );
 
 export default function Employer() {

@@ -18,7 +18,7 @@ export default function Help() {
           <Card>
             <h2 className="text-xl">Do I pay to apply?</h2>
             <p className="mt-2 text-secondary">
-              No. Deexon is a connection platform and never handles payments.
+              No. DX Connect is a connection platform and never handles payments.
             </p>
           </Card>
           <Card>

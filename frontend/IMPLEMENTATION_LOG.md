@@ -205,3 +205,24 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `npm.cmd run build` passes.
 - `/sign-in`, `/vacancies`, `/seeker/dashboard`, and `/dev/theme` returned HTTP 200. An existing
   dev server was already running, and the theme route served all eight sections without errors.
+
+## 2026-12-08 — Header, footer and shells (P3)
+
+### Changed
+
+- Moved the DX Connect brand marks into `public/brand`, added the favicon and shared brand logo,
+  and replaced user-facing Deexon branding with DX Connect while retaining Deexon Solutions as
+  the legal entity.
+- Rebuilt the public header/footer and seeker top bar to match the design references, including
+  responsive menus, account navigation, skip links, and footer contact/social slots.
+- Kept the seeker shell mounted while auth loads and isolated pathname-dependent navigation
+  behind Suspense for dynamic routes.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- The requested dev routes returned 200 after following `/seeker/applications/`'s canonical
+  redirect; no instant-navigation warning appeared.
+- The skip link and public mobile menu were keyboard-checked; the brand-name search outside admin
+  returns only the approved legal name, Deexon Solutions.

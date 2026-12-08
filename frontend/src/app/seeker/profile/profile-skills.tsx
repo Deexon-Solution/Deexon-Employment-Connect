@@ -32,7 +32,7 @@ export function ProfileSkills({
         <div className="mt-4 grid gap-4">
           <Field
             label="Add up to 8 skills"
-            hint="Search the shared Deexon skills list and press Enter."
+            hint="Search the shared DX Connect skills list and press Enter."
           >
             <Input
               value={skill}

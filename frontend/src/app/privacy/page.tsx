@@ -3,7 +3,7 @@ import { PublicShell } from "@/components/shells";
 
 export const metadata = pageMetadata(
   "Privacy",
-  "How Deexon uses profile and application information to connect job seekers with employers " +
+  "How DX Connect uses profile and application information to connect job seekers with employers " +
     "safely.",
   true,
 );

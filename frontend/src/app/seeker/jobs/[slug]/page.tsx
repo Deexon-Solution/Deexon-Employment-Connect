@@ -3,7 +3,7 @@ import PageClient from "./page-client";
 
 export const metadata = pageMetadata(
   "Vacancy details",
-  "View vacancy details, accommodation terms, and apply on Deexon.",
+  "View vacancy details, accommodation terms, and apply on DX Connect.",
   true,
 );
 

@@ -3,7 +3,7 @@ import PageClient from "./page-client";
 
 export const metadata = pageMetadata(
   "Theme and UI",
-  "Internal Deexon design system reference.",
+  "Internal DX Connect design system reference.",
   true,
 );
 

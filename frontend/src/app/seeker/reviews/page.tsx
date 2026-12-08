@@ -3,7 +3,7 @@ import PageClient from "./page-client";
 
 export const metadata = pageMetadata(
   "Reviews",
-  "Review a confirmed placement and read reviews you have written on Deexon.",
+  "Review a confirmed placement and read reviews you have written on DX Connect.",
   true,
 );
 

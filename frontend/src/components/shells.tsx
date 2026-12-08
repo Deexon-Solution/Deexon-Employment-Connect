@@ -1,34 +1,21 @@
-import Link from "next/link";
 import { Header } from "@/components/layout/public-header";
-import { cn } from "@/components/ui/cn";
+import { Footer } from "@/components/layout/public-footer";
 
-export function Footer() {
-  return (
-    <footer className="border-t border-border bg-surface">
-      <div
-        className={cn(
-          "mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 text-sm",
-          "text-secondary sm:px-6",
-        )}
-      >
-        <div className="flex flex-wrap gap-4">
-          <Link href="/safety">Safety tips</Link>
-          <Link href="/help">Help</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/contact">Contact</Link>
-        </div>
-        <p>No upfront fees. No payments on this platform.</p>
-      </div>
-    </footer>
-  );
-}
+export { Footer } from "@/components/layout/public-footer";
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:not-sr-only focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main className="flex-1">{children}</main>
+      <main id="main" className="flex-1">
+        {children}
+      </main>
       <Footer />
     </div>
   );

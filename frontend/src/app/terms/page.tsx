@@ -3,7 +3,7 @@ import { PublicShell } from "@/components/shells";
 
 export const metadata = pageMetadata(
   "Terms of use",
-  "The terms for using Deexon to connect job seekers and employers. Deexon does not handle " +
+  "The terms for using DX Connect to connect job seekers and employers. DX Connect does not handle " +
     "payments or wages.",
   true,
 );
@@ -15,8 +15,8 @@ export default function Terms() {
         <p className="label-caps text-warning">Draft pending legal review</p>
         <h1 className="mt-3 text-4xl">Terms of use</h1>
         <p className="mt-5 text-secondary">
-          Deexon connects job seekers and employers. It does not process payments, wages, payouts,
-          or referral rewards.
+          DX Connect connects job seekers and employers. It does not process payments, wages,
+          payouts, or referral rewards.
         </p>
       </div>
     </PublicShell>

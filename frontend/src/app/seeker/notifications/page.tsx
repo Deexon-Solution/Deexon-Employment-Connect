@@ -3,7 +3,7 @@ import PageClient from "./page-client";
 
 export const metadata = pageMetadata(
   "Notifications",
-  "Read your Deexon application updates and safety notifications.",
+  "Read your DX Connect application updates and safety notifications.",
   true,
 );
 

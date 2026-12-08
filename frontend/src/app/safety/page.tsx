@@ -4,7 +4,7 @@ import { Card } from "@/components/ui";
 
 export const metadata = pageMetadata(
   "Safety tips",
-  "Safety guidance for job seekers using Deexon, including accommodation checks, verification, " +
+  "Safety guidance for job seekers using DX Connect, including accommodation checks, verification, " +
     "and reporting.",
 );
 

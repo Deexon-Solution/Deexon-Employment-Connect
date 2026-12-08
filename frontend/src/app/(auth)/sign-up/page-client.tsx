@@ -37,7 +37,7 @@ export default function SignUp() {
       <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10 sm:px-6">
         <Card>
           <p className="mb-2 label-caps text-accent-text">Create account</p>
-          <h1 className="mb-6 text-3xl">Join Deexon</h1>
+          <h1 className="mb-6 text-3xl">Join DX Connect</h1>
           {role === "choice" ? (
             <SignUpRoleChoice onChooseSeeker={() => setRole("seeker")} />
           ) : (
