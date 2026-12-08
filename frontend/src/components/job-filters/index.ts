@@ -1,4 +1,3 @@
-export { ActiveFilterChips } from "@/components/job-filters/active-filter-chips";
-export { JobFilters } from "@/components/job-filters/job-filters";
-export { JobFiltersForm } from "@/components/job-filters/job-filters-form";
+export { FilterBar } from "@/components/job-filters/filter-bar";
+export { JobPageSkeleton } from "@/components/job-filters/job-page-skeleton";
 export { JobSearchForm } from "@/components/job-filters/job-search-form";

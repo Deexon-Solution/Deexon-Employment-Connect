@@ -21,23 +21,28 @@ export function JobSearchForm({
 
   return (
     <form
-      className="flex gap-2"
+      className="flex flex-wrap border border-ink bg-surface"
       onSubmit={(event) => {
         event.preventDefault();
         onSearch(value);
       }}
     >
-      <label className="relative flex-1">
-        <Search className="absolute left-3 top-3 size-5 text-muted" />
+      <label className="flex min-w-0 flex-1 items-center gap-3 px-[18px] max-[639px]:basis-full">
+        <span className="sr-only">Search jobs</span>
+        <Search className="size-4 shrink-0 text-ink" aria-hidden="true" />
         <Input
-          aria-label="Search jobs"
-          className="pl-10"
-          placeholder="Search roles, skills or employers"
+          className="min-w-0 border-0 bg-transparent px-0 text-[15px] shadow-none"
+          placeholder="Job title, skill or employer"
           value={value}
           onChange={(event) => setState({ ...state, value: event.target.value })}
         />
       </label>
-      <Button type="submit">Search</Button>
+      <Button
+        type="submit"
+        className="max-[639px]:w-full max-[639px]:border-t max-[639px]:border-border"
+      >
+        Find jobs →
+      </Button>
     </form>
   );
 }

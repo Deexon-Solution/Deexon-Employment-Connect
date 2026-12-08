@@ -27,6 +27,12 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+const footerClassName = [
+  "flex shrink-0 flex-wrap items-center gap-2.5 border-t border-surface-sunken",
+  "px-6 pt-[14px] pb-[max(14px,env(safe-area-inset-bottom))]",
+  "max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]",
+].join(" ");
+
 export function JobDetailPanel({
   vacancy,
   reasons,
@@ -93,7 +99,7 @@ export function JobDetailPanel({
             <button
               type="button"
               aria-label="Close job details"
-              className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-white text-ink"
+              className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white text-ink"
               onClick={onClose}
             >
               <X size={20} aria-hidden="true" />
@@ -148,7 +154,7 @@ export function JobDetailPanel({
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-center gap-2.5 border-t border-surface-sunken px-6 py-[14px] max-sm:px-4 max-sm:py-3">
+        <footer className={footerClassName}>
           <span className="mr-auto text-[13px] text-secondary">{closing}</span>
           {vacancy.ownVacancy ? (
             <span className="text-sm font-semibold">This is your listing</span>

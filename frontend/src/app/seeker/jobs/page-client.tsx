@@ -3,10 +3,9 @@
 import { Suspense, useId, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/services/auth";
-import { JobFilters } from "@/components/job-filters";
-import { Skeleton } from "@/components/ui";
+import { FilterBar, JobPageSkeleton, JobSearchForm } from "@/components/job-filters";
 import { JOB_PAGE_SIZE } from "@/lib/constants";
-import { MatchVacancyBanner } from "@/app/seeker/jobs/match-vacancy-banner";
+import { MatchVacancyNote, ShowAllVacanciesCheckbox } from "@/app/seeker/jobs/match-vacancy-banner";
 import { useJobVacancies } from "@/app/seeker/jobs/use-job-vacancies";
 import { JobsHeader, type JobTab } from "@/app/seeker/jobs/jobs-header";
 import { JobsResults } from "@/app/seeker/jobs/jobs-results";
@@ -79,46 +78,51 @@ function JobList() {
   const hasMore = visibleCount < items.length;
 
   return (
-    <div>
+    <div className="flex flex-col gap-[22px]">
       <JobsHeader
         tabsId={tabsId}
         tab={tab}
-        values={values}
         onTabChange={(id) => go(values, id as JobTab, showAll, false)}
+      />
+      {tab === "matches" && (
+        <MatchVacancyNote
+          showAll={showAll}
+          needsAccommodation={Boolean(user?.seekerProfile?.needsAccommodation)}
+        />
+      )}
+      <JobSearchForm
+        initialValue={values.search}
         onSearch={(search) => go({ ...values, search })}
-        onFilterChange={(next) => go(next)}
+      />
+      <FilterBar
+        values={values}
+        total={items.length}
+        onChange={(next) => go(next)}
         onClearAll={clearAll}
       />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-        <JobFilters values={values} onChange={(next) => go(next)} onClearAll={clearAll} />
-        <div
-          role="tabpanel"
-          id={`${tabsId}-panel-${tab}`}
-          aria-labelledby={`${tabsId}-tab-${tab}`}
-          tabIndex={0}
-        >
-          {tab === "matches" && (
-            <MatchVacancyBanner
-              showAll={showAll}
-              needsAccommodation={Boolean(user?.seekerProfile?.needsAccommodation)}
-              onChange={(next) => go(values, tab, next)}
-            />
-          )}
-          <JobsResults
-            tab={tab}
-            items={items}
-            visible={visible}
-            reasons={reasons}
-            activeFilters={activeFilters}
-            hasMore={hasMore}
-            isPending={isPending}
-            isLoading={query.isLoading}
-            isError={query.isError}
-            onRetry={() => void query.refetch()}
-            onClear={activeFilters ? clearAll : undefined}
-            onLoadMore={loadMore}
-          />
-        </div>
+      {tab === "matches" && (
+        <ShowAllVacanciesCheckbox showAll={showAll} onChange={(next) => go(values, tab, next)} />
+      )}
+      <div
+        role="tabpanel"
+        id={`${tabsId}-panel-${tab}`}
+        aria-labelledby={`${tabsId}-tab-${tab}`}
+        tabIndex={0}
+      >
+        <JobsResults
+          tab={tab}
+          items={items}
+          visible={visible}
+          reasons={reasons}
+          activeFilters={activeFilters}
+          hasMore={hasMore}
+          isPending={isPending}
+          isLoading={query.isLoading}
+          isError={query.isError}
+          onRetry={() => void query.refetch()}
+          onClear={activeFilters ? clearAll : undefined}
+          onLoadMore={loadMore}
+        />
       </div>
     </div>
   );
@@ -126,7 +130,7 @@ function JobList() {
 
 export default function Jobs() {
   return (
-    <Suspense fallback={<Skeleton className="h-96" />}>
+    <Suspense fallback={<JobPageSkeleton withTabs withFilters />}>
       <JobList />
     </Suspense>
   );

@@ -1,34 +1,33 @@
-import { Checkbox } from "@/components/ui";
-import { cn } from "@/components/ui/cn";
+import { Checkbox, Note } from "@/components/ui";
 
-export function MatchVacancyBanner({
+export function MatchVacancyNote({
   showAll,
   needsAccommodation,
-  onChange,
 }: {
   showAll: boolean;
   needsAccommodation: boolean;
+}) {
+  const message = showAll
+    ? "Including vacancies without accommodation"
+    : needsAccommodation
+      ? "Only vacancies with accommodation"
+      : "All open vacancies are included";
+
+  return <Note>{message}</Note>;
+}
+
+export function ShowAllVacanciesCheckbox({
+  showAll,
+  onChange,
+}: {
+  showAll: boolean;
   onChange: (showAll: boolean) => void;
 }) {
   return (
-    <div
-      className={cn(
-        "mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg",
-        "border border-border p-3",
-      )}
-    >
-      <Checkbox
-        label="Show all vacancies"
-        checked={showAll}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <p className="text-sm text-muted">
-        {showAll
-          ? "Including vacancies without accommodation"
-          : needsAccommodation
-            ? "Only vacancies with accommodation"
-            : "All open vacancies are included"}
-      </p>
-    </div>
+    <Checkbox
+      label="Show all vacancies"
+      checked={showAll}
+      onChange={(event) => onChange(event.target.checked)}
+    />
   );
 }

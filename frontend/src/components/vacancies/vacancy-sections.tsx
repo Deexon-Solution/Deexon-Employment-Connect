@@ -7,7 +7,7 @@ import { accommodationRows } from "@/lib/vacancy-labels";
 import type { Vacancy } from "@/types";
 
 const sectionClass = "border-t border-surface-sunken pt-[14px]";
-const headingClass = "mb-2 text-[11px] font-bold tracking-[.14em]";
+const headingClass = "mb-2 font-body label-caps text-[11px] font-bold tracking-[.14em] text-ink";
 
 export function VacancySections({
   vacancy,

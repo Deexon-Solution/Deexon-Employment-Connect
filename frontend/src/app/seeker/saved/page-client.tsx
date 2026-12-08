@@ -1,26 +1,34 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { listSavedVacancies } from "@/services/seeker";
+
+import { VacancyGridSkeleton } from "@/components/vacancies/vacancy-grid-skeleton";
 import { VacancyList } from "@/components/vacancies";
-import { ErrorState, Skeleton } from "@/components/ui";
+import { ButtonLink, ErrorState, PageHeader } from "@/components/ui";
+import { listSavedVacancies } from "@/services/seeker";
 
 export default function SavedVacancies() {
   const query = useQuery({ queryKey: ["saved-vacancies"], queryFn: () => listSavedVacancies() });
-  if (query.isLoading) {
-    return <Skeleton className="h-96" />;
-  }
-  if (query.isError) {
-    return <ErrorState onRetry={() => query.refetch()} />;
-  }
-  const items = query.data ?? [];
+
   return (
-    <div>
-      <p className="label-caps text-accent-text">Saved</p>
-      <h1 className="mt-3 text-4xl">Saved vacancies</h1>
-      <div className="mt-8">
-        <VacancyList vacancies={items} emptyTitle="No saved vacancies yet" />
-      </div>
+    <div className="flex flex-col gap-[22px]">
+      <PageHeader eyebrow="YOUR LIST" title="SAVED JOBS" />
+      {query.isLoading ? (
+        <VacancyGridSkeleton />
+      ) : query.isError ? (
+        <ErrorState onRetry={() => query.refetch()} />
+      ) : (
+        <VacancyList
+          vacancies={query.data ?? []}
+          emptyTitle="NO SAVED JOBS YET"
+          emptyMessage="Tap Save on any job to keep it here."
+          emptyAction={
+            <ButtonLink href="/seeker/jobs" variant="outline">
+              Find jobs
+            </ButtonLink>
+          }
+        />
+      )}
     </div>
   );
 }

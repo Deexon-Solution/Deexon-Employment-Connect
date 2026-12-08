@@ -3,12 +3,14 @@
 import { Suspense, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+
 import { PublicShell } from "@/components/shells";
-import { listVacancies } from "@/services/seeker";
-import { useAuth } from "@/services/auth";
-import { ActiveFilterChips, JobFilters, JobSearchForm } from "@/components/job-filters";
+import { ErrorState, LoadMore, PageHeader } from "@/components/ui";
+import { FilterBar, JobPageSkeleton, JobSearchForm } from "@/components/job-filters";
+import { VacancyGridSkeleton } from "@/components/vacancies/vacancy-grid-skeleton";
 import { VacancyList } from "@/components/vacancies";
-import { ErrorState, LoadMore, Skeleton } from "@/components/ui";
+import { useAuth } from "@/services/auth";
+import { listVacancies } from "@/services/seeker";
 import { JOB_PAGE_SIZE } from "@/lib/constants";
 import {
   activeFilterCount,
@@ -64,39 +66,30 @@ function PublicVacancyList() {
   const hasMore = visibleCount < items.length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <p className="label-caps text-accent-text">Find jobs</p>
-      <h1 className="mt-3 text-4xl">Vacancies across Nigeria</h1>
-      <div className="mt-6">
-        <JobSearchForm
-          initialValue={values.search}
-          onSearch={(search) => go({ ...values, search })}
-        />
-      </div>
-      <ActiveFilterChips values={values} onChange={(next) => go(next)} onClearAll={clearAll} />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-        <JobFilters values={values} onChange={(next) => go(next)} onClearAll={clearAll} />
-        <div>
-          {query.isLoading ? (
-            <div className="grid gap-5 md:grid-cols-2">
-              <Skeleton className="h-72" />
-              <Skeleton className="h-72" />
-              <Skeleton className="h-72" />
-              <Skeleton className="h-72" />
-            </div>
-          ) : query.isError ? (
-            <ErrorState onRetry={() => query.refetch()} />
-          ) : (
-            <>
-              <p className="mb-4 text-sm text-muted">
-                {items.length} result{items.length === 1 ? "" : "s"}
-              </p>
-              <VacancyList vacancies={visible} onClear={activeFilters ? clearAll : undefined} />
-              <LoadMore hasMore={hasMore} loading={isPending} onClick={loadMore} />
-            </>
-          )}
-        </div>
-      </div>
+    <div className="container-page flex flex-col gap-[22px] pt-[44px] pb-16 max-[639px]:pt-7">
+      <PageHeader eyebrow="JOBS ACROSS NIGERIA" title="FIND JOBS" />
+      <JobSearchForm
+        initialValue={values.search}
+        onSearch={(search) => go({ ...values, search })}
+      />
+      <FilterBar values={values} total={items.length} onChange={go} onClearAll={clearAll} />
+      {query.isLoading ? (
+        <VacancyGridSkeleton />
+      ) : query.isError ? (
+        <ErrorState onRetry={() => query.refetch()} />
+      ) : (
+        <>
+          <VacancyList vacancies={visible} onClear={activeFilters ? clearAll : undefined} />
+          <LoadMore
+            hasMore={hasMore}
+            loading={isPending}
+            onClick={loadMore}
+            label="Load more jobs"
+            shown={visible.length}
+            total={items.length}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -106,9 +99,10 @@ export default function PublicVacancies() {
     <PublicShell>
       <Suspense
         fallback={
-          <div className="mx-auto max-w-7xl px-4 py-12">
-            <Skeleton className="h-96" />
-          </div>
+          <JobPageSkeleton
+            withFilters
+            className="container-page pt-[44px] pb-16 max-[639px]:pt-7"
+          />
         }
       >
         <PublicVacancyList />

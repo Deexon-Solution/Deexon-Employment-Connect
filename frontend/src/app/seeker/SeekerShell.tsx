@@ -156,9 +156,7 @@ export function SeekerShell({
             <Suspense fallback={<SeekerLinkList pathname="" onClick={closeMenu} mobile />}>
               <SeekerLinks onClick={closeMenu} mobile />
             </Suspense>
-            <div className="border-b border-border px-5 py-3">
-              <AccountMenu mode="mobile" onNavigate={closeMenu} />
-            </div>
+            <AccountMenu mode="mobile" onNavigate={closeMenu} />
           </nav>
         )}
       </header>

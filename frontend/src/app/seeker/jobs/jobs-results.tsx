@@ -1,5 +1,6 @@
-import { ErrorState, LoadMore, Skeleton } from "@/components/ui";
+import { ErrorState, LoadMore } from "@/components/ui";
 import { VacancyList } from "@/components/vacancies";
+import { VacancyGridSkeleton } from "@/components/vacancies/vacancy-grid-skeleton";
 import type { Vacancy } from "@/types";
 import type { JobTab } from "@/app/seeker/jobs/jobs-header";
 
@@ -31,14 +32,7 @@ export function JobsResults({
   onLoadMore: () => void;
 }) {
   if (isLoading) {
-    return (
-      <div className="grid gap-5 md:grid-cols-2">
-        <Skeleton className="h-72" />
-        <Skeleton className="h-72" />
-        <Skeleton className="h-72" />
-        <Skeleton className="h-72" />
-      </div>
-    );
+    return <VacancyGridSkeleton />;
   }
   if (isError) {
     return <ErrorState onRetry={onRetry} />;
@@ -55,16 +49,20 @@ export function JobsResults({
 
   return (
     <>
-      <p className="mb-4 text-sm text-muted">
-        {items.length} result{items.length === 1 ? "" : "s"}
-      </p>
       <VacancyList
         vacancies={visible}
         reasons={reasons}
         onClear={onClear}
         emptyTitle={emptyTitle}
       />
-      <LoadMore hasMore={hasMore} loading={isPending} onClick={onLoadMore} />
+      <LoadMore
+        hasMore={hasMore}
+        loading={isPending}
+        onClick={onLoadMore}
+        label="Load more jobs"
+        shown={visible.length}
+        total={items.length}
+      />
     </>
   );
 }

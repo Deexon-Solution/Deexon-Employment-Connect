@@ -249,3 +249,24 @@ This file is updated whenever frontend implementation work is completed. It reco
   restores focus to the same card, and browser history Back closes the panel.
 - The raw accommodation-code search found only filter option values with human-readable option
   labels; vacancy cards and details render the readable helper labels.
+
+## 2026-12-08 — Filter bar and job pages (P4b)
+
+### Changed
+
+- Replaced the sidebar and mobile filter drawer with a responsive filter bar and grouped popovers
+  for category, location, job type, skills, and accommodation.
+- Updated job search, public and seeker job lists, tabs, filter chips, result counts, load-more
+  controls, and loading skeletons while preserving existing filter and query behavior.
+- Updated the saved jobs page and its empty state, and removed the unused sidebar filter
+  components.
+- Applied the P4a heading typography, sheet close-button/footer, and seeker phone-menu fixes.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- The requested public, filtered, seeker-tab, and saved routes returned HTTP 200 from the
+  existing development server.
+- Headless Edge verified filter popover open/change/Escape/focus-return behavior, chip removal,
+  Clear All, ArrowRight tab selection, and job-panel open/close.

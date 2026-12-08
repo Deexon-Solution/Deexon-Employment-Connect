@@ -13,6 +13,7 @@ type VacancyListProps = {
   reasons?: Record<string, string[]>;
   onClear?: () => void;
   emptyTitle?: string;
+  emptyMessage?: string;
   emptyAction?: React.ReactNode;
 };
 
@@ -21,6 +22,7 @@ function VacancyListContent({
   reasons,
   onClear,
   emptyTitle,
+  emptyMessage,
   emptyAction,
 }: VacancyListProps) {
   const router = useRouter();
@@ -52,6 +54,7 @@ function VacancyListContent({
     return (
       <EmptyState
         title={emptyTitle ?? "No vacancies match your filters"}
+        message={emptyMessage}
         action={
           emptyAction ??
           (onClear ? (
