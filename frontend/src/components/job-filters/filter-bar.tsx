@@ -167,7 +167,7 @@ export function FilterBar({
           aria-live="polite"
           className="px-[18px] py-3 font-display text-[20px] leading-none max-[639px]:w-full"
         >
-          {total} JOBS
+          {total} {total === 1 ? "JOB" : "JOBS"}
         </span>
         <div
           ref={filterRowRef}
@@ -190,7 +190,6 @@ export function FilterBar({
                   expanded={openGroup === group.id}
                   bordered={false}
                   onClick={() => openFilter(group.id)}
-                  className="min-h-[50px] px-4 py-[14px]"
                 />
               </div>
             );

@@ -1,4 +1,4 @@
-import { Checkbox, Note } from "@/components/ui";
+import { ButtonLink, Checkbox, Note } from "@/components/ui";
 
 export function MatchVacancyNote({
   showAll,
@@ -7,11 +7,25 @@ export function MatchVacancyNote({
   showAll: boolean;
   needsAccommodation: boolean;
 }) {
+  if (!showAll && needsAccommodation) {
+    return (
+      <Note>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="m-0">
+            <strong>Showing matches with accommodation,</strong> because your profile says you need
+            a place to stay.
+          </p>
+          <ButtonLink href="/seeker/profile" variant="ghost">
+            CHANGE IN PROFILE
+          </ButtonLink>
+        </div>
+      </Note>
+    );
+  }
+
   const message = showAll
     ? "Including vacancies without accommodation"
-    : needsAccommodation
-      ? "Only vacancies with accommodation"
-      : "All open vacancies are included";
+    : "All open vacancies are included";
 
   return <Note>{message}</Note>;
 }

@@ -34,7 +34,8 @@ export function FilterButton({
       aria-controls={controls}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 px-4 font-body text-[11px] font-semibold uppercase tracking-[.12em]",
+        "inline-flex min-h-[46px] items-center gap-2 px-4 py-[14px] font-body",
+        "!text-[11px] !font-semibold !tracking-[.12em] uppercase",
         count !== undefined || expanded
           ? "bg-ink text-white"
           : bordered

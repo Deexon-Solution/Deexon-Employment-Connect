@@ -15,6 +15,7 @@ type VacancyCardProps = {
   vacancy: Vacancy;
   reasons?: string[];
   onOpen?: (vacancy: Vacancy) => void;
+  href?: string;
 };
 
 const cardClassName = cn(
@@ -25,7 +26,7 @@ const cardClassName = cn(
   "max-[639px]:aspect-auto max-[639px]:gap-[22px]",
 );
 
-export function VacancyCard({ vacancy, onOpen }: VacancyCardProps) {
+export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
   const pathname = usePathname() ?? "/vacancies";
   const now = useNow();
   const employer = getEmployer(vacancy.employerId);
@@ -105,7 +106,7 @@ export function VacancyCard({ vacancy, onOpen }: VacancyCardProps) {
     </button>
   ) : (
     <Link
-      href={detailHref}
+      href={href ?? detailHref}
       aria-label={`${vacancy.title}, ${employer.name}`}
       className="block w-full"
     >

@@ -10,12 +10,14 @@ export function Tabs({
   onChange,
   id,
   label = "Views",
+  className,
 }: {
   tabs: Array<{ id: string; label: string }>;
   active: string;
   onChange: (id: string) => void;
   id?: string;
   label?: string;
+  className?: string;
 }) {
   const generatedId = useId();
   const baseId = id ?? generatedId;
@@ -42,7 +44,11 @@ export function Tabs({
   }
 
   return (
-    <div role="tablist" aria-label={label} className="flex gap-6 border-b border-border">
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn("flex gap-6 border-b border-border", className)}
+    >
       {tabs.map((tab, index) => (
         <button
           key={tab.id}

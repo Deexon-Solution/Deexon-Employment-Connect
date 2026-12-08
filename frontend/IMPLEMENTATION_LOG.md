@@ -270,3 +270,37 @@ This file is updated whenever frontend implementation work is completed. It reco
   existing development server.
 - Headless Edge verified filter popover open/change/Escape/focus-return behavior, chip removal,
   Clear All, ArrowRight tab selection, and job-panel open/close.
+
+## 2026-12-08 — Landing page (P5)
+
+### Changed
+
+- Moved `/` into the `(landing)` route group and added the landing metadata, hero search, stacked
+  About panels, latest jobs, city filters/counts, safety band, and call to action.
+- Loaded job and city data through the shared TanStack Query backed by `listVacancies()`.
+- Filtered expired vacancies from the latest-jobs display using the shared closing-label logic,
+  while retaining the three newest active openings.
+- Added responsive city-tab wrapping and moved the hero and CTA script lines below their headings.
+- Applied the P4b singular count, filter-button typography, and accommodation-matches note fixes.
+- Kept the worker story `null`; its bracketed placeholder and menu item are development-only.
+
+### Photos and story still needed
+
+- `hero-main`, `hero-workplace`, `hero-staff-room`, `profile-step`, `offer-step`, `move-step`,
+  `story-portrait`, `city-lagos`, `city-abuja`, `city-port-harcourt`, `city-kano`, and `numbers`.
+- The consented worker story (quote, name, role, and portrait) is still needed.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- The existing dev server was reused after `npm.cmd run dev` reported that port 3000 was already
+  occupied. `/`, `/#about`, `/#how`, and `/vacancies?location=Lagos` returned HTTP 200.
+- Browser checks confirmed responsive element bounds at 360, 390, 768, 1024, and 1366px; the
+  hero and CTA script lines do not overlap their headings.
+- Hero search navigates to `/vacancies?search=nurse&location=Abuja`; a latest-job card opens its
+  matching vacancy panel. All four section anchors land 24px below the viewport top.
+- Keyboard traversal reached all 42 tab stops with visible focus indicators, including on dark
+  sections; city tabs respond to ArrowRight.
+- `npm.cmd run start -- --hostname 127.0.0.1 --port 3004` served `/` with HTTP 200 and without
+  the worker-story placeholder.
