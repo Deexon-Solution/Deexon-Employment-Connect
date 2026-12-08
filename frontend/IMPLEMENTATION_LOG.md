@@ -226,3 +226,26 @@ This file is updated whenever frontend implementation work is completed. It reco
   redirect; no instant-navigation warning appeared.
 - The skip link and public mobile menu were keyboard-checked; the brand-name search outside admin
   returns only the approved legal name, Deexon Solutions.
+
+## 2026-12-08 — Job card and detail panel (P4a)
+
+### Changed
+
+- Matched the seeker phone account menu rows to the main navigation and hid the duplicate avatar
+  account trigger below 960px.
+- Added readable vacancy date and accommodation labels, shared vacancy actions, dark job cards,
+  and card loading skeletons.
+- Added the URL-backed job detail panel and phone bottom sheet, shared vacancy sections, and
+  responsive full vacancy pages with apply, save, report, and toast states.
+- Removed the replaced vacancy overview, employer card, and card action component.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- The five requested discovery, detail, and saved routes returned HTTP 200 from the existing
+  development server. Starting another dev server was blocked because one was already running.
+- Headless Edge keyboard checks passed: Tab and Enter open the panel, focus stays trapped, Escape
+  restores focus to the same card, and browser history Back closes the panel.
+- The raw accommodation-code search found only filter option values with human-readable option
+  labels; vacancy cards and details render the readable helper labels.

@@ -108,11 +108,8 @@ export function AccountMenuDialog({
     >
       {accountDetails}
       <div>
-        {groups.map((group, index) => (
-          <div
-            key={group[0].href}
-            className={index < groups.length - 1 ? "border-b border-border" : undefined}
-          >
+        {groups.map((group) => (
+          <div key={group[0].href}>
             {group.map((item) => (
               <Link
                 key={item.href}
@@ -120,7 +117,7 @@ export function AccountMenuDialog({
                 onClick={closeAfterNavigation}
                 className={
                   mode === "mobile"
-                    ? "block border-t border-border px-5 py-4 text-[13px] font-semibold tracking-[.12em]"
+                    ? "block w-full border-b border-border px-5 py-4 text-left text-[13px] font-semibold uppercase tracking-[.12em]"
                     : "flex h-12 items-center px-4 text-[14px] hover:bg-surface"
                 }
               >
@@ -135,7 +132,7 @@ export function AccountMenuDialog({
         onClick={onSignOut}
         className={
           mode === "mobile"
-            ? "w-full bg-ink px-5 py-4 text-left text-[13px] font-semibold tracking-[.12em] text-white"
+            ? "w-full bg-ink px-5 py-4 text-left text-[13px] font-semibold uppercase tracking-[.12em] text-white"
             : "flex h-12 w-full items-center border-t border-border px-4 text-left text-[14px] text-danger hover:bg-surface"
         }
       >

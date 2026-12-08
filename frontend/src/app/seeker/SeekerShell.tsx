@@ -133,17 +133,6 @@ export function SeekerShell({
             <div className="hidden border-l border-border pl-[18px] min-[960px]:block">
               <AccountMenu />
             </div>
-            {loading ? (
-              <span
-                role="status"
-                aria-label="Restoring account"
-                className="inline-block h-10 w-10 animate-pulse bg-surface-sunken min-[960px]:hidden"
-              />
-            ) : (
-              <div className="border-l border-border pl-3 min-[960px]:hidden">
-                <AccountMenu />
-              </div>
-            )}
             <button
               ref={menuButtonRef}
               type="button"

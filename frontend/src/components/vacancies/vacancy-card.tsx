@@ -1,133 +1,134 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
-
-import { Card, Chip, StatusBadge } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { useNow } from "@/hooks/use-now";
-import { DAY_MS } from "@/lib/constants";
-import { formatDate, formatRelativeDays } from "@/lib/format";
-import { useAuth } from "@/services/auth";
-import { getEmployer, getSavedIds, saveVacancy } from "@/services/seeker";
+import { formatDate } from "@/lib/format";
+import { closingLabel, postedLabel, stayTag } from "@/lib/vacancy-labels";
+import { getEmployer } from "@/services/seeker";
 import type { Vacancy } from "@/types";
-import { VacancyCardActions } from "@/components/vacancies/vacancy-card-actions";
+import { useNow } from "@/hooks/use-now";
 
-export function VacancyCard({ vacancy, reasons = [] }: { vacancy: Vacancy; reasons?: string[] }) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
+type VacancyCardProps = {
+  vacancy: Vacancy;
+  reasons?: string[];
+  onOpen?: (vacancy: Vacancy) => void;
+};
+
+const cardClassName = cn(
+  "flex w-full flex-col justify-between overflow-hidden bg-card p-6 text-left text-on-dark on-dark shadow-card",
+  "aspect-[1.6] transition-transform duration-200 ease-out hover:-translate-y-[3px]",
+  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-accent focus-visible:outline-offset-[3px]",
+  "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+  "max-[639px]:aspect-auto max-[639px]:gap-[22px]",
+);
+
+export function VacancyCard({ vacancy, onOpen }: VacancyCardProps) {
+  const pathname = usePathname() ?? "/vacancies";
   const now = useNow();
-  const [isSaved, setIsSaved] = useState(() => getSavedIds().has(vacancy.id));
-  const [saveError, setSaveError] = useState("");
   const employer = getEmployer(vacancy.employerId);
-  const closingTime = new Date(vacancy.closingDate).getTime();
-  const closed = vacancy.status === "CLOSED" || (now !== null && closingTime < now.getTime());
-  const days = now === null ? null : Math.ceil((closingTime - now.getTime()) / DAY_MS);
-  const closingSoon = now !== null && !closed && days !== null && days <= 7;
-  const accommodationDetails = [
-    vacancy.accommodation.sharing,
-    vacancy.accommodation.cost,
-    vacancy.accommodation.distance,
-  ].join(" · ");
+  const closing = now === null ? null : closingLabel(vacancy.closingDate, vacancy.status, now);
+  const closed = closing?.tone === "closed" || vacancy.status === "CLOSED";
+  const topRightLabel = closed
+    ? "CLOSED"
+    : closing?.tone === "soon"
+      ? closing.text
+      : now
+        ? postedLabel(vacancy.postedDate, now)
+        : formatDate(vacancy.postedDate);
+  const stay = stayTag(vacancy.accommodation);
+  const detailHref = pathname.startsWith("/seeker/")
+    ? `/seeker/jobs/${vacancy.slug}`
+    : `/vacancies/${vacancy.slug}`;
 
-  async function save() {
-    if (!user) {
-      router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`);
-      return;
-    }
-    try {
-      const next = await saveVacancy(vacancy.id);
-      setIsSaved(next);
-      setSaveError("");
-      queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Unable to update saved vacancies.");
-    }
-  }
+  const content = (
+    <div className={cardClassName}>
+      <div className="flex min-w-0 justify-between gap-3 text-[11px] font-semibold uppercase tracking-[.16em] text-on-dark-muted">
+        <span className="min-w-0 truncate">
+          {vacancy.location} · {vacancy.jobType}
+        </span>
+        <span className={cn("shrink-0", closing?.tone === "soon" && "text-accent")}>
+          {topRightLabel}
+        </span>
+      </div>
+      <div className="flex flex-col">
+        <span
+          className={cn(
+            "font-display text-[36px] uppercase leading-none max-[639px]:text-[32px]",
+            closed && "opacity-70",
+          )}
+        >
+          {vacancy.title}
+        </span>
+        <span
+          aria-hidden="true"
+          className="mt-[-2px] mr-1.5 max-w-full self-end overflow-hidden text-ellipsis whitespace-nowrap font-script text-[40px] leading-none text-accent [transform:rotate(-6deg)]"
+        >
+          {employer.name}
+        </span>
+      </div>
+      <div
+        className={cn(
+          "flex min-w-0 items-end justify-between gap-3 border-t border-line-dark pt-[14px]",
+          closed && "opacity-70",
+        )}
+      >
+        <span
+          className="min-w-0 flex-1 truncate text-base font-semibold"
+          title={vacancy.salaryTerms}
+        >
+          {vacancy.salaryTerms}
+        </span>
+        <span
+          className={cn(
+            "shrink-0 whitespace-nowrap text-[11px] font-semibold tracking-[.14em]",
+            stay === "NO ROOM" ? "text-on-dark-muted" : "text-accent",
+          )}
+        >
+          {stay}
+        </span>
+      </div>
+    </div>
+  );
 
-  function applyForVacancy() {
-    router.push(
-      user
-        ? `/seeker/jobs/${vacancy.slug}`
-        : `/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`,
-    );
-  }
+  return onOpen ? (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={`${vacancy.title}, ${employer.name}`}
+      className="block w-full text-left"
+      onClick={() => onOpen(vacancy)}
+    >
+      {content}
+    </button>
+  ) : (
+    <Link
+      href={detailHref}
+      aria-label={`${vacancy.title}, ${employer.name}`}
+      className="block w-full"
+    >
+      {content}
+    </Link>
+  );
+}
 
+export function VacancyCardSkeleton() {
   return (
-    <Card className="relative flex h-full flex-col">
-      <div className="absolute right-4 top-4 flex flex-col items-end gap-2">
-        {vacancy.ownVacancy ? (
-          <span
-            className={cn(
-              "inline-flex bg-surface-sunken px-2.5 py-1 text-xs",
-              "tracking-[.08em] text-secondary",
-            )}
-          >
-            Your vacancy
-          </span>
-        ) : (
-          <StatusBadge status={closed ? "CLOSED" : "OPEN"} tone={closed ? "danger" : "success"} />
-        )}
+    <div
+      aria-hidden="true"
+      className="flex aspect-[1.6] flex-col justify-between bg-card p-6 max-[639px]:aspect-auto max-[639px]:gap-[22px]"
+    >
+      <Skeleton tone="dark" className="h-[10px] w-[40%]" />
+      <div className="flex flex-col gap-2">
+        <Skeleton tone="dark" className="h-[26px] w-[80%]" />
+        <Skeleton tone="dark" className="h-[26px] w-[55%]" />
       </div>
-      <p className="pr-20 text-xs text-muted">
-        {vacancy.category} ·{" "}
-        <time dateTime={vacancy.postedDate}>{formatDate(vacancy.postedDate)}</time>
-      </p>
-      <Link href={`/vacancies/${vacancy.slug}`} className="mt-3 block">
-        <h2 className="text-xl">{vacancy.title}</h2>
-      </Link>
-      <p className="mt-2 flex items-center gap-2 text-sm text-secondary">
-        <span>{employer?.name}</span>
-        {employer?.verificationStatus === "VERIFIED" && (
-          <ShieldCheck className="size-4 text-success" aria-label="Verified employer" />
-        )}
-      </p>
-      <p className="mt-2 flex items-center gap-2 text-sm text-secondary">
-        <MapPin className="size-4" aria-hidden="true" />
-        {vacancy.location} · {vacancy.jobType}
-      </p>
-      <p className="mt-3 text-sm text-secondary">{vacancy.salaryTerms}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {vacancy.skills.map((skill) => (
-          <Chip key={skill}>{skill}</Chip>
-        ))}
+      <div className="flex justify-between border-t border-line-dark pt-3">
+        <Skeleton tone="dark" className="h-[14px] w-[35%]" />
+        <Skeleton tone="dark" className="h-[10px] w-[25%]" />
       </div>
-      <p className="mt-4 text-sm text-secondary">
-        {vacancy.accommodation.provided ? accommodationDetails : "Accommodation not provided"}
-      </p>
-      {user?.seekerProfile?.needsAccommodation && vacancy.accommodation.provided && (
-        <p className="mt-2 flex items-center gap-2 text-sm text-success">
-          <CheckCircle2 className="size-4" aria-hidden="true" />
-          Fits your accommodation needs
-        </p>
-      )}
-      <p className={`mt-2 text-sm ${closingSoon ? "text-warning" : "text-muted"}`}>
-        {closed ? (
-          "Closed"
-        ) : days !== null ? (
-          `Closes ${formatRelativeDays(days)}`
-        ) : (
-          <>
-            Closes <time dateTime={vacancy.closingDate}>{formatDate(vacancy.closingDate)}</time>
-          </>
-        )}
-        {closingSoon && <span className="ml-2 text-xs font-semibold">Closing soon</span>}
-      </p>
-      <VacancyCardActions
-        vacancy={vacancy}
-        closed={closed}
-        isSaved={isSaved}
-        saveError={saveError}
-        reasons={reasons}
-        onApply={applyForVacancy}
-        onSave={save}
-      />
-    </Card>
+    </div>
   );
 }

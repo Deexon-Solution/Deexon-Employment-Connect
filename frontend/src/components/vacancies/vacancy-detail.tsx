@@ -1,140 +1,201 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-import { useQueryClient } from "@tanstack/react-query";
-
-import { Toast } from "@/components/ui";
-import { useNow } from "@/hooks/use-now";
-import { useAuth } from "@/services/auth";
-import { apply, getEmployer, reportListing, saveVacancy } from "@/services/seeker";
-import type { Vacancy } from "@/types";
 import { ApplyDialog } from "@/components/vacancies/apply-dialog";
 import { ReportDialog } from "@/components/vacancies/report-dialog";
-import { VacancyEmployerCard } from "@/components/vacancies/vacancy-employer-card";
-import { VacancyOverview } from "@/components/vacancies/vacancy-overview";
+import { VacancySections } from "@/components/vacancies/vacancy-sections";
+import { Avatar, Breadcrumb, Button, Note, Toast, VerifiedMark } from "@/components/ui";
+import { formatDate } from "@/lib/format";
+import { closingLabel } from "@/lib/vacancy-labels";
+import { getEmployer } from "@/services/seeker";
+import { useAuth } from "@/services/auth";
+import type { Vacancy } from "@/types";
+import { useVacancyActions } from "@/components/vacancies/use-vacancy-actions";
 
-export function VacancyDetail({ vacancy }: { vacancy: Vacancy }) {
-  const { user } = useAuth();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const pathname = usePathname();
-  const [showApply, setShowApply] = useState(false);
-  const [showReport, setShowReport] = useState(false);
-  const [reportReason, setReportReason] = useState("");
-  const [message, setMessage] = useState("");
-  const [toast, setToast] = useState("");
-  const [reportDetails, setReportDetails] = useState("");
-  const [reportError, setReportError] = useState("");
-  const [saveError, setSaveError] = useState("");
-  const now = useNow();
-  const employer = getEmployer(vacancy.employerId);
-  const closed =
-    vacancy.status === "CLOSED" || (now !== null && new Date(vacancy.closingDate) < now);
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?: string[] }) {
+  const pathname = usePathname() ?? "/vacancies";
   const isSeekerRoute = pathname.startsWith("/seeker/");
+  const detailHref = isSeekerRoute ? `/seeker/jobs/${vacancy.slug}` : `/vacancies/${vacancy.slug}`;
+  const listHref = isSeekerRoute ? "/seeker/jobs" : "/vacancies";
+  const employer = getEmployer(vacancy.employerId);
+  const { user } = useAuth();
+  const actions = useVacancyActions(vacancy, detailHref);
   const profileName = user?.seekerProfile?.fullName;
   const cvName =
     user?.seekerProfile?.documents.find((document) => document.type === "CV")?.name ??
     "No CV uploaded";
+  const closing =
+    actions.now === null
+      ? `Closes ${formatDate(vacancy.closingDate)}`
+      : closingLabel(vacancy.closingDate, vacancy.status, actions.now).text;
 
-  useEffect(() => {
-    if (!toast) {
-      return;
-    }
-    const timer = window.setTimeout(() => setToast(""), 4000);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
-  function startApply() {
-    if (!user) {
-      router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`);
-      return;
-    }
-    setShowApply(true);
-  }
-
-  async function submitApplication() {
-    try {
-      await apply(vacancy.id);
-      setShowApply(false);
-      setToast("Application submitted.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to apply.");
-    }
-  }
-
-  async function submitReport() {
-    if (!reportReason) {
-      return;
-    }
-    try {
-      await reportListing(vacancy.id, reportReason, reportDetails);
-      setShowReport(false);
-      setReportReason("");
-      setReportDetails("");
-      setReportError("");
-      setToast("Report received. Thank you for helping keep DX Connect safe.");
-    } catch (error) {
-      setReportError(error instanceof Error ? error.message : "Unable to submit this report.");
-    }
-  }
-
-  async function saveFromDetail() {
-    if (!user) {
-      router.push(`/sign-in?next=${encodeURIComponent(`/vacancies/${vacancy.slug}`)}`);
-      return;
-    }
-    try {
-      await saveVacancy(vacancy.id);
-      queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
-      queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
-      setSaveError("");
-      setToast("Saved vacancies updated.");
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Unable to update saved vacancies.");
-    }
-  }
+  const applyAction = actions.closed ? (
+    <Button variant="pill" className="w-full" disabled>
+      Closed
+    </Button>
+  ) : actions.applied ? (
+    <Button variant="pill" className="w-full" disabled>
+      Applied
+    </Button>
+  ) : (
+    <Button
+      variant="pill"
+      className="w-full"
+      disabled={actions.isCheckingApplication}
+      onClick={actions.startApply}
+    >
+      Apply now
+    </Button>
+  );
+  const saveAction = (
+    <Button
+      variant="pill-outline"
+      className="w-full"
+      aria-pressed={actions.isSaved}
+      onClick={() => void actions.save()}
+    >
+      {actions.isSaved ? "Saved" : "Save"}
+    </Button>
+  );
 
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <VacancyOverview vacancy={vacancy} />
-        <VacancyEmployerCard
-          employer={employer}
-          closed={closed}
-          saveError={saveError}
-          onApply={startApply}
-          onSave={() => void saveFromDetail()}
-          onReport={() => setShowReport(true)}
-        />
+      <div className="pb-24 min-[960px]:pb-0">
+        <Breadcrumb items={[{ label: "Find jobs", href: listHref }, { label: vacancy.title }]} />
+        <div className="mt-6 grid gap-8 min-[960px]:grid-cols-[minmax(0,720px)_340px] min-[960px]:justify-between min-[960px]:gap-12">
+          <main className="min-w-0">
+            <div className="relative h-[130px] bg-card min-[640px]:h-[170px]">
+              <div className="absolute -bottom-9 left-[22px] rounded-full ring-[5px] ring-white min-[640px]:hidden">
+                <Avatar initials={initials(employer.name)} alt={employer.name} size={72} />
+              </div>
+              <div className="absolute -bottom-12 left-[22px] hidden rounded-full ring-[5px] ring-white min-[640px]:block">
+                <Avatar initials={initials(employer.name)} alt={employer.name} size={96} />
+              </div>
+            </div>
+            <div className="flex flex-col gap-[18px] px-4 pb-5 pt-[46px] min-[640px]:px-6 min-[640px]:pt-[54px]">
+              <div>
+                <div className="flex items-center gap-2 text-[17px] font-bold">
+                  <span>{employer.name}</span>
+                  {employer.verificationStatus === "VERIFIED" && <VerifiedMark />}
+                </div>
+                <p className="mt-1 text-[13px] text-secondary">
+                  {employer.verificationStatus === "VERIFIED" && "Verified employer · "}
+                  {employer.location}
+                </p>
+                {employer.reviewCount > 0 && (
+                  <p className="mt-1 text-[13px] text-secondary">
+                    {employer.averageRating} ★ from {employer.reviewCount} reviews
+                  </p>
+                )}
+              </div>
+              <h1 className="font-display text-[32px] uppercase leading-[1.02] min-[640px]:text-[40px]">
+                {vacancy.title}
+              </h1>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
+                <span className="font-semibold">{vacancy.salaryTerms}</span>
+                <span className="font-semibold">{vacancy.jobType}</span>
+                <span>{vacancy.location}</span>
+                <span>Closes {formatDate(vacancy.closingDate)}</span>
+              </div>
+              <VacancySections
+                vacancy={vacancy}
+                reasons={reasons}
+                onReport={() => actions.setShowReport(true)}
+                showNote={false}
+              />
+              <div className="min-[960px]:hidden">
+                <Note>
+                  <strong>Never pay to apply.</strong> If anyone asks for money for this job,
+                  training or the room, report the listing.
+                </Note>
+              </div>
+            </div>
+          </main>
+
+          <aside className="hidden min-[960px]:block">
+            <div className="sticky top-6 border border-ink bg-white p-[22px]">
+              <div className="grid gap-3 text-[14px]">
+                <p className="font-semibold">{vacancy.salaryTerms}</p>
+                <p>{vacancy.jobType}</p>
+                <p>{vacancy.location}</p>
+                <p className="text-secondary">{closing}</p>
+              </div>
+              {vacancy.ownVacancy ? (
+                <p className="mt-5 text-sm font-semibold">This is your listing</p>
+              ) : (
+                <div className="mt-5 grid gap-2.5">
+                  {applyAction}
+                  {saveAction}
+                </div>
+              )}
+              <div className="mt-5">
+                <Note>
+                  <strong>Never pay to apply.</strong> If anyone asks for money for this job,
+                  training or the room, report the listing.
+                </Note>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white px-4 py-3 min-[960px]:hidden">
+        {vacancy.ownVacancy ? (
+          <p className="text-center text-sm font-semibold">This is your listing</p>
+        ) : (
+          <div className="flex gap-2.5">
+            <Button
+              variant="pill-outline"
+              className="flex-1"
+              aria-pressed={actions.isSaved}
+              onClick={() => void actions.save()}
+            >
+              {actions.isSaved ? "Saved" : "Save"}
+            </Button>
+            <div className="flex-1">{applyAction}</div>
+          </div>
+        )}
+      </div>
+
       <ApplyDialog
-        open={showApply}
+        open={actions.showApply}
         vacancyTitle={vacancy.title}
-        employerName={employer?.name}
+        employerName={employer.name}
         profileName={profileName}
         cvName={cvName}
-        message={message}
-        onClose={() => setShowApply(false)}
-        onSubmit={() => void submitApplication()}
+        message={actions.applyMessage}
+        onClose={() => actions.setShowApply(false)}
+        onSubmit={() => void actions.submitApplication()}
       />
       <ReportDialog
-        open={showReport}
-        reason={reportReason}
-        details={reportDetails}
-        error={reportError}
-        onClose={() => setShowReport(false)}
-        onReasonChange={setReportReason}
-        onDetailsChange={setReportDetails}
-        onSubmit={() => void submitReport()}
+        open={actions.showReport}
+        reason={actions.reportReason}
+        details={actions.reportDetails}
+        error={actions.reportError}
+        onClose={() => actions.setShowReport(false)}
+        onReasonChange={actions.setReportReason}
+        onDetailsChange={actions.setReportDetails}
+        onSubmit={() => void actions.submitReport()}
       />
-      <Toast message={toast} onDismiss={() => setToast("")} className="bottom-20" />
-      {isSeekerRoute && (
-        <p className="mt-5 text-sm text-muted">
-          Your application will be reviewed by the employer before any next step.
-        </p>
-      )}
+      <Toast
+        message={actions.saveError || actions.toast}
+        tone={actions.saveError ? "error" : "status"}
+        onDismiss={() => {
+          actions.setSaveError("");
+          actions.setToast("");
+        }}
+      />
     </>
   );
 }
