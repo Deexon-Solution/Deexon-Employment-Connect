@@ -1,20 +1,29 @@
+import { supportEmail, supportPhone } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { PublicShell } from "@/components/shells";
+import ContactForm from "./contact-form";
 
 export const metadata = pageMetadata(
-  "Contact support",
-  "Contact DX Connect support for help with vacancies, applications, or account safety.",
+  "Contact us — DX Connect",
+  "Get in touch with DX Connect support about job seeker help, employer help, reports, or privacy requests.",
 );
 
 export default function Contact() {
+  const email = supportEmail || (process.env.NODE_ENV === "development" ? "[support email]" : "");
+  const phone = supportPhone || (process.env.NODE_ENV === "development" ? "[support phone]" : "");
+
   return (
     <PublicShell>
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="label-caps text-accent-text">Contact</p>
-        <h1 className="mt-3 text-4xl">Reach support</h1>
-        <p className="mt-5 text-secondary">
-          Email support@example.com and include the vacancy or application reference if relevant.
+      <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24 max-w-[42em]">
+        <p className="label-caps text-accent-text">CONTACT</p>
+        <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">CONTACT US</h1>
+        <p className="mt-5 text-[15px] leading-[1.7] text-secondary">
+          Get in touch about a job, an application, your account, or a privacy request.
         </p>
+        {email && <p className="mt-3 text-[15px] text-secondary">Email {email}.</p>}
+        {phone && <p className="mt-3 text-[15px] text-secondary">Call {phone}.</p>}
+        <p className="mt-3 text-[15px] text-secondary">Lagos, Nigeria</p>
+        <ContactForm />
       </div>
     </PublicShell>
   );

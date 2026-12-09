@@ -165,6 +165,26 @@ body {
   color: var(--on-dark);
 }
 
+@utility font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+@utility font-body {
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::after {
+  content: "+";
+}
+details[open] > summary::after {
+  content: "\2212";
+}
+
 button,
 input,
 textarea,

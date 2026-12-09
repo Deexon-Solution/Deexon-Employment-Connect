@@ -1,22 +1,7 @@
-import { StatusBadge } from "@/components/ui";
-import { cn } from "@/components/ui/cn";
+import { RatingMarks, StatusBadge } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { getEmployer } from "@/services/seeker";
 import type { Review } from "@/types";
-
-function RatingMarks({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-1" role="img" aria-label={`${rating} out of 5`}>
-      {[1, 2, 3, 4, 5].map((value) => (
-        <span
-          key={value}
-          aria-hidden="true"
-          className={cn("size-4 border border-ink", value <= rating ? "bg-accent" : "bg-surface")}
-        />
-      ))}
-    </div>
-  );
-}
 
 export function ReviewList({ reviews }: { reviews: Review[] }) {
   return (

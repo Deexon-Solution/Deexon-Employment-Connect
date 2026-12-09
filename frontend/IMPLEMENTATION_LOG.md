@@ -442,3 +442,48 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   `both@demo.com` switching to employer from the menu; keyboard-only navigation; and no horizontal
   overflow at 390px on `/sign-in`, `/sign-up`, `/sign-up?role=seeker`, `/verify-email`, and
   `/reset-password`.
+
+## 2026-12-09 — Public pages (P7b)
+
+### Added
+
+- `/employers`: hero ("FOR EMPLOYERS", "HIRE PEOPLE / WHO CAN START", "and settle in" script line,
+  GET STARTED and SIGN IN buttons), four-step "HOW IT WORKS FOR EMPLOYERS" with textured Anton
+  numbers, a dark "NO FEES TO JOB SEEKERS. NO PAYMENTS ON THE PLATFORM." band, verification
+  requirements, and a closing call to action.
+- `/employers/[id]`: public employer profile with dark header band, 96px Avatar with initials,
+  Anton name, verified mark, location, description, rating summary, open jobs as dark vacancy cards
+  linking to `/vacancies?job={slug}`, and a "WHAT WORKERS SAY" review list with rating marks,
+  comment, month/year, and a Report button; unknown ids render `NotFoundState`.
+- `listEmployerReviews(employerId)` in the seeker reviews service (mock and `GET
+/v1/employers/{id}/reviews` HTTP), filtering to `VISIBLE` reviews newest first.
+- `/safety`: "STAY SAFE" with numbered rules in two columns and a "NO UPFRONT FEES. EVER." dark
+  band plus the support email contact line.
+- `/help`: FAQ grouped "For job seekers", "For employers", "Your account" using keyboard-accessible
+  `<details>`/`<summary>` rows, ending with "Still need help? CONTACT US →".
+- `/terms` and `/privacy`: readable legal documents with "Last updated {date}", sticky desktop
+  table of contents, numbered Inter 18px bold headings, 15px body, `#cookies` and `#choices`
+  anchors, Nigeria Data Protection Act reference, and a development-only legal-review note.
+- `/contact`: support email/phone and "Lagos, Nigeria", plus a React Hook Form + Zod contact form
+  (name, email, topic, message) that mock-submits with a "Thanks. We'll reply by email." toast and
+  clears the form; added `sendContactMessage` mock and `POST /v1/contact` stub.
+- `not-found.tsx`, `error.tsx` (TRY AGAIN calling reset, GO HOME), and a minimal shell-independent
+  `global-error.tsx`, all in brand fonts and colours.
+- Public header, phone menu, and footer EMPLOYERS links now point to `/employers` for guests;
+  signed-in employers still go to `/employer`. Job panel and vacancy detail link the employer name
+  to `/employers/[id]` via "About {employer} →".
+- `src/components/ui/section-number`, `RatingMarks`, and `font-display`/`font-body` utilities
+  extracted to the UI kit; `docs/API_CONTRACT.md` and `scripts/audit-pages.json` updated.
+
+### Changed
+
+- Public header, phone menu, and footer EMPLOYERS links now point to `/employers` for guests;
+  signed-in employers still go to `/employer`.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` all pass.
+- `npm.cmd run dev`: `/employers`, `/employers/emp-lagos-works`, `/employers/does-not-exist`,
+  `/safety`, `/help`, `/terms`, `/privacy#cookies`, `/contact`, and a missing page loaded without
+  errors; the contact form submits in mock mode; help questions open with the keyboard.

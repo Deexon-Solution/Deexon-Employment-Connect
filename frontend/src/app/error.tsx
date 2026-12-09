@@ -1,7 +1,8 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { PublicShell } from "@/components/shells";
 
 export default function ErrorPage({
   reset,
@@ -10,19 +11,24 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <main className="grid min-h-[70vh] place-items-center px-4 py-16">
-      <div className="max-w-lg text-center">
-        <p className="label-caps text-danger">Error</p>
-        <h1 className="mt-3 text-3xl">Something went wrong</h1>
-        <p className="mt-3 text-secondary">
-          We could not load this page. Try again, or return to the previous page if the problem
-          continues.
-        </p>
-        <Button className="mt-6" onClick={reset}>
-          <RotateCcw className="size-4" aria-hidden="true" />
-          Try again
-        </Button>
+    <PublicShell>
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className={cn("grid justify-items-start gap-4 bg-card p-8 text-left on-dark")}>
+          <p className="font-display text-[96px] leading-none text-accent">500</p>
+          <p className="font-display text-[32px] uppercase leading-none">SOMETHING WENT WRONG</p>
+          <p className="text-on-dark-muted">
+            We could not load this page. Try again, or go home if the problem continues.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button onClick={reset} variant="primary">
+              TRY AGAIN
+            </Button>
+            <ButtonLink href="/" variant="outline">
+              GO HOME
+            </ButtonLink>
+          </div>
+        </div>
       </div>
-    </main>
+    </PublicShell>
   );
 }

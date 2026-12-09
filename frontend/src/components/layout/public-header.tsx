@@ -16,7 +16,7 @@ const links = [
   { label: "FIND JOBS", href: "/vacancies" },
   { label: "HOW IT WORKS", href: "/#about" },
   { label: "SAFETY", href: "/safety" },
-  { label: "EMPLOYERS", href: "/employer" },
+  { label: "EMPLOYERS", href: "/employers" },
 ];
 const mobileFocusReturnKey = "dx-connect-public-menu-focus-return";
 

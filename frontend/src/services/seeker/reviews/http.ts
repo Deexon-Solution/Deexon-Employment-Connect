@@ -33,3 +33,12 @@ export const listMyReviews: ReviewService["listMyReviews"] = async () => {
   const data = await apiRequest("/v1/me/reviews", undefined, reviewListResponseSchema);
   return data.items;
 };
+
+export const listEmployerReviews: ReviewService["listEmployerReviews"] = async (employerId) => {
+  const data = await apiRequest(
+    `/v1/employers/${encodeURIComponent(employerId)}/reviews`,
+    undefined,
+    reviewListResponseSchema,
+  );
+  return data.items;
+};

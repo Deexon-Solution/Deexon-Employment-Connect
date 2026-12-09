@@ -113,8 +113,10 @@ export function JobDetailPanel({
           </div>
           <div className="flex flex-col gap-[18px] px-6 pb-6 pt-[54px] max-sm:gap-4 max-sm:px-4 max-sm:pb-4 max-sm:pt-[46px]">
             <div>
-              <div className="flex items-center gap-2 text-[17px] font-bold">
-                <span>{employer.name}</span>
+              <div className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
+                <Link href={`/employers/${employer.id}`} className="underline underline-offset-2">
+                  About {employer.name} →
+                </Link>
                 {employer.verificationStatus === "VERIFIED" && <VerifiedMark />}
               </div>
               <p className="mt-1 text-[13px] text-secondary">

@@ -1,29 +1,75 @@
+import { supportEmail } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { PublicShell } from "@/components/shells";
-import { Card } from "@/components/ui";
+import { Card, SectionLabel } from "@/components/ui";
+
+const rules = [
+  {
+    lead: "Never pay to apply",
+    body: "No real employer asks for money to apply, to train, or for a room. If anyone asks, report the listing.",
+  },
+  {
+    lead: "Check the verified mark",
+    body: "Only deal with employers showing the verified employer badge. Verification means their business details and documents have been checked.",
+  },
+  {
+    lead: "Read the accommodation terms before you travel",
+    body: "Confirm the room, sharing, cost, and distance in the offer before you accept and move.",
+  },
+  {
+    lead: "Keep documents and bank details off chat",
+    body: "Never share your ID, passport, or bank details in messages. Agree pay and terms in the offer instead.",
+  },
+  {
+    lead: "Meet in public or at the workplace",
+    body: "Meet at the workplace or another public place for the first time, and tell someone where you are going.",
+  },
+  {
+    lead: "Report anything that feels wrong",
+    body: "Use Report this listing on any job page, or contact us and we will look into it.",
+  },
+];
 
 export const metadata = pageMetadata(
-  "Safety tips",
-  "Safety guidance for job seekers using DX Connect, including accommodation checks, verification, " +
-    "and reporting.",
+  "Stay safe — DX Connect",
+  "Safety guidance for job seekers: never pay to apply, check the verified employer badge, and report listings that feel wrong.",
 );
 
 export default function Safety() {
+  const email = supportEmail || (process.env.NODE_ENV === "development" ? "[support email]" : "");
+
   return (
     <PublicShell>
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="label-caps text-accent-text">Safety tips</p>
-        <h1 className="mt-3 text-4xl">Stay safe while connecting</h1>
-        <Card className="mt-8">
-          <ul className="grid gap-5 text-secondary">
-            <li>No upfront fees are ever required.</li>
-            <li>Check the verified employer badge before proceeding.</li>
-            <li>Confirm accommodation terms in the offer before moving.</li>
-            <li>Never share bank or ID details through the platform.</li>
-            <li>Report a listing from its vacancy detail page.</li>
-            <li>For support, email support@example.com.</li>
-          </ul>
+      <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
+        <SectionLabel label="SAFETY" />
+        <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">STAY SAFE</h1>
+        <p className="mt-5 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
+          DX Connect is free for job seekers. Real employers never ask you to pay to apply, to
+          train, or for a room. Here is how to stay safe while using the platform.
+        </p>
+        <div className="mt-[60px] grid gap-[22px] md:grid-cols-2">
+          {rules.map((rule, index) => (
+            <article key={rule.lead} className="flex flex-col gap-3">
+              <p className="m-0 font-display text-[24px] leading-none">
+                {String(index + 1).padStart(2, "0")}
+              </p>
+              <p className="m-0 font-bold text-[15px]">{rule.lead}</p>
+              <p className="m-0 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
+                {rule.body}
+              </p>
+            </article>
+          ))}
+        </div>
+        <Card tone="dark" className="mt-[60px] p-[30px]">
+          <p className="m-0 font-display text-[40px] leading-none uppercase text-on-dark">
+            NO UPFRONT FEES. EVER.
+          </p>
         </Card>
+        {email && (
+          <p className="mt-[60px] text-[15px] leading-[1.7] text-secondary">
+            Need help? Email {email}.
+          </p>
+        )}
       </div>
     </PublicShell>
   );

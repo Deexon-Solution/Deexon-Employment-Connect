@@ -14,3 +14,6 @@ export const listReviewablePlacements: ReviewService["listReviewablePlacements"]
 export const listMyReviews: ReviewService["listMyReviews"] = USE_MOCKS
   ? mock.listMyReviews
   : http.listMyReviews;
+export const listEmployerReviews: ReviewService["listEmployerReviews"] = USE_MOCKS
+  ? mock.listEmployerReviews
+  : http.listEmployerReviews;

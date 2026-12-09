@@ -100,8 +100,17 @@ Other shared exports: `saved: Set<string>` (seeded with `vac-1`, `vac-5`) and `s
 | `createReview`             | `createReview(input: { placementId: string; employerId: string; rating: number; comment: string }): Promise<Review>` | `app/seeker/reviews/page.tsx` | No own key; caller invalidates `["reviewable-placements"]` and `["my-reviews"]`. |
 | `listReviewablePlacements` | `listReviewablePlacements(): Promise<ReviewablePlacement[]>`                                                         | `app/seeker/reviews/page.tsx` | `["reviewable-placements"]`.                                                     |
 | `listMyReviews`            | `listMyReviews(): Promise<Review[]>`                                                                                 | `app/seeker/reviews/page.tsx` | `["my-reviews"]`.                                                                |
+| `listEmployerReviews`      | `listEmployerReviews(employerId: string): Promise<Review[]>`                                                         | `app/employers/[id]/page.tsx` | `["employer-reviews", employerId]`; mock reads existing review mocks, `VISIBLE` only, newest first. |
 
 Other review export: `ReviewablePlacement = { id: string; employerId: string; employerName: string; vacancyTitle: string; confirmedAt?: string }` (type).
+
+### 1.8 Contact
+
+| Export                | Exact signature                                                                         | Called from                   | Query key / cache behavior |
+| --------------------- | --------------------------------------------------------------------------------------- | ----------------------------- | -------------------------- |
+| `sendContactMessage`  | `sendContactMessage(input: { name: string; email: string; topic: string; message: string }): Promise<{ ok: boolean }>` | `app/contact/contact-form.tsx` | None; mock only.           |
+
+HTTP: `POST /v1/contact` with a JSON body `{ name, email, topic, message }`, response `{ ok: true }`.
 
 ### 1.7 Query-key inventory
 

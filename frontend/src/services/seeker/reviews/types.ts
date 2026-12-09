@@ -19,4 +19,5 @@ export type ReviewService = {
   createReview: (input: CreateReviewInput) => Promise<Review>;
   listReviewablePlacements: () => Promise<ReviewablePlacement[]>;
   listMyReviews: () => Promise<Review[]>;
+  listEmployerReviews: (employerId: string) => Promise<Review[]>;
 };

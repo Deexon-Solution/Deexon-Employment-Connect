@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 import { ApplyDialog } from "@/components/vacancies/apply-dialog";
 import { ReportDialog } from "@/components/vacancies/report-dialog";
@@ -85,8 +86,10 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
             </div>
             <div className="flex flex-col gap-[18px] px-4 pb-5 pt-[46px] min-[640px]:px-6 min-[640px]:pt-[54px]">
               <div>
-                <div className="flex items-center gap-2 text-[17px] font-bold">
-                  <span>{employer.name}</span>
+                <div className="flex flex-wrap items-center gap-2 text-[17px] font-bold">
+                  <Link href={`/employers/${employer.id}`} className="underline underline-offset-2">
+                    About {employer.name} →
+                  </Link>
                   {employer.verificationStatus === "VERIFIED" && <VerifiedMark />}
                 </div>
                 <p className="mt-1 text-[13px] text-secondary">

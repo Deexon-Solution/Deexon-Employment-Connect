@@ -62,6 +62,7 @@ export const reportResponseSchema = z.object({
   id: z.string().min(1),
   status: z.literal("RECEIVED"),
 });
+export const contactResponseSchema = z.object({ ok: z.boolean() });
 export const notificationPreferencesResponseSchema = z.object({
   items: z.array(notificationPreferenceSchema),
 });

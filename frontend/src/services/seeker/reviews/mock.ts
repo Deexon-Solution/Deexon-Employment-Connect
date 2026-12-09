@@ -56,3 +56,11 @@ export const listMyReviews: ReviewService["listMyReviews"] = async (): Promise<R
   const reviewerId = currentUserId();
   return wait(reviews.filter((review) => review.reviewerId === reviewerId));
 };
+
+export const listEmployerReviews: ReviewService["listEmployerReviews"] = async (employerId) => {
+  return wait(
+    reviews
+      .filter((review) => review.employerId === employerId && review.status === "VISIBLE")
+      .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")),
+  );
+};

@@ -177,7 +177,7 @@ function ContactColumn() {
 
 export function Footer() {
   const { user } = useAuth();
-  const employerHref = user?.roles.includes("employer") ? "/employer" : "/sign-up?role=employer";
+  const employerHref = user?.roles.includes("employer") ? "/employer" : "/employers";
   const columns = getColumns(employerHref);
 
   return (

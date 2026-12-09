@@ -207,5 +207,102 @@
     "widths": [390],
     "fullPage": false,
     "actions": [{ "click": "button[aria-controls='seeker-mobile-menu']" }]
+  },
+  {
+    "id": "employer",
+    "path": "/employer",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "terms",
+    "path": "/terms",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "contact",
+    "path": "/contact",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "privacy",
+    "path": "/privacy",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "help",
+    "path": "/help",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employers",
+    "path": "/employers",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-profile",
+    "path": "/employers/emp-lagos-works",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-not-found",
+    "path": "/employers/does-not-exist",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "allow404": true,
+    "actions": []
+  },
+  {
+    "id": "verify-email",
+    "path": "/verify-email",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "reset-password",
+    "path": "/reset-password",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "admin-approvals",
+    "path": "/admin/approvals",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-vacancy-detail",
+    "path": "/seeker/jobs/frontend-developer-1",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
   }
 ]
