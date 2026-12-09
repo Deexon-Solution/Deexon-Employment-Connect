@@ -178,12 +178,6 @@ details > summary {
 details > summary::-webkit-details-marker {
   display: none;
 }
-details > summary::after {
-  content: "+";
-}
-details[open] > summary::after {
-  content: "\2212";
-}
 
 button,
 input,

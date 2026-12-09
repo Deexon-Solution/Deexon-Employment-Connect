@@ -40,17 +40,19 @@ export default function EmployersPage() {
       <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
         <section className="flex flex-col gap-4">
           <SectionLabel label="FOR EMPLOYERS" />
-          <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">
-            HIRE PEOPLE
-            <br />
-            WHO CAN START
-          </h1>
-          <p
-            aria-hidden="true"
-            className="mt-1 text-right font-script script-accent text-[44px] leading-none"
-          >
-            and settle in
-          </p>
+          <div className="inline-block">
+            <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">
+              HIRE PEOPLE
+              <br />
+              WHO CAN START
+            </h1>
+            <p
+              aria-hidden="true"
+              className="mt-[-10px] text-right font-script script-accent text-[44px] leading-none"
+            >
+              and settle in
+            </p>
+          </div>
           <p className="mt-5 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
             Post jobs with the accommodation you offer. We check every business first, so job
             seekers trust what they see.

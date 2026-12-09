@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { VerifiedMark } from "@/components/ui/verified-mark";
 import { accommodationRows } from "@/lib/vacancy-labels";
+import { parsePayTerms } from "@/lib/pay";
 import { canTransition } from "@/lib/status-transitions";
 import { isNotFoundError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
@@ -125,7 +126,7 @@ function ApplicationView() {
                 JOB SUMMARY
               </h2>
               <dl className="mt-4 divide-y divide-border border-y border-border">
-                <SummaryRow label="Salary terms" value={vacancy.salaryTerms} />
+                <SummaryRow label="Salary terms" value={payTerms(vacancy.salaryTerms)} />
                 <SummaryRow label="Job type" value={vacancy.jobType} />
                 {accommodation.map((row) => (
                   <SummaryRow key={row.label} label={row.label} value={row.value} />
@@ -200,6 +201,11 @@ function ApplicationView() {
       </Modal>
     </div>
   );
+}
+
+function payTerms(salaryTerms: string) {
+  const pay = parsePayTerms(salaryTerms);
+  return `${pay.amount} / ${pay.period}${pay.note ? ` · ${pay.note}` : ""}`;
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) {

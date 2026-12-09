@@ -516,3 +516,32 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   `npm.cmd run format:check`, and `npm.cmd run build` all pass.
 - `/employers`, `/employers/emp-lagos-works`, `/help`, `/terms`, and `/privacy` return 200 with no
   terminal errors.
+
+## 2026-12-09 — Wrap-up fixes (P8)
+
+### Changed
+
+- `/employers`: the "and settle in" script line is now right-aligned to the title's own width
+  (wrapped in an inline-block container) and pulled up 10px to overlap the title's bottom edge,
+  instead of floating to the right edge of the page at 1440px.
+- Employer profiles: the rating line is computed from the visible reviews actually stored for
+  the employer (average to one decimal, count) in the mock `getEmployer` service instead of
+  hard-coded numbers; added two or three demo reviews per employer with reviews (different roles,
+  ratings 3-5, dates within the last year, plain comments, no real names); the profile shows the
+  five newest reviews with a "Show all {n} reviews" text button that reveals the rest.
+- Pay lines: added `parsePayTerms` in `src/lib/pay.ts` and used it everywhere `salaryTerms` is
+  shown (vacancy card, job detail panel, vacancy detail, application detail, offer card), so each
+  renders "₦120,000 / month" with an optional muted "· note" only when the data has one; the
+  note is hidden on the dark card below 640px.
+- `/help`: FAQ markers are now 18px lucide `Plus`/`Minus` icons (`aria-hidden`) and each question
+  row is at least 48px tall.
+- `npm audit fix` applied without `--force`.
+
+### Validation
+
+- `npm audit` before the fix: 8 vulnerabilities (7 moderate, 1 critical).
+- `npm audit` after `npm audit fix`: 0 vulnerabilities.
+- `npx.cmd next typegen`, `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- `/`, `/employers`, `/employers/emp-lagos-works`, `/help`, and `/seeker/dashboard` return HTTP
+  200 with no terminal errors; `/jobs` returns 404 because no such route exists on this branch.

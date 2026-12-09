@@ -11,6 +11,7 @@ import { VacancySections } from "@/components/vacancies/vacancy-sections";
 import { Avatar, Button, Toast, VerifiedMark } from "@/components/ui";
 import { useDialog } from "@/hooks/use-dialog";
 import { formatDate } from "@/lib/format";
+import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
 import { getEmployer } from "@/services/seeker";
 import { useAuth } from "@/services/auth";
@@ -61,6 +62,7 @@ export function JobDetailPanel({
     actions.now === null
       ? `Closes ${formatDate(vacancy.closingDate)}`
       : closingLabel(vacancy.closingDate, vacancy.status, actions.now).text;
+  const pay = parsePayTerms(vacancy.salaryTerms);
   const profileName = user?.seekerProfile?.fullName;
   const cvName =
     user?.seekerProfile?.documents.find((document) => document.type === "CV")?.name ??
@@ -125,7 +127,8 @@ export function JobDetailPanel({
               </p>
               {employer.reviewCount > 0 && (
                 <p className="mt-1 text-[13px] text-secondary">
-                  {employer.averageRating} ★ from {employer.reviewCount} reviews
+                  {employer.averageRating.toFixed(1)} ★ from {employer.reviewCount} review$
+                  {employer.reviewCount === 1 ? "" : "s"}
                 </p>
               )}
             </div>
@@ -143,7 +146,10 @@ export function JobDetailPanel({
               Open full page →
             </Link>
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
-              <span className="font-semibold">{vacancy.salaryTerms}</span>
+              <span className="font-semibold">
+                {pay.amount} / {pay.period}
+              </span>
+              {pay.note && <span className="text-[14px] text-muted">· {pay.note}</span>}
               <span className="font-semibold">{vacancy.jobType}</span>
               <span>{vacancy.location}</span>
               <span>Closes {formatDate(vacancy.closingDate)}</span>

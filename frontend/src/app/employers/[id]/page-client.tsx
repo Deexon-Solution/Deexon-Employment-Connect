@@ -19,8 +19,17 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function EmployerReviews({ reviews }: { reviews: Review[] }) {
+function EmployerReviews({
+  reviews,
+  showAll,
+  setShowAll,
+}: {
+  reviews: Review[];
+  showAll: boolean;
+  setShowAll: (showAll: boolean) => void;
+}) {
   const [reportOpen, setReportOpen] = useState(false);
+  const visibleReviews = showAll ? reviews : reviews.slice(0, 5);
 
   return (
     <section className="mt-[60px]">
@@ -31,8 +40,8 @@ function EmployerReviews({ reviews }: { reviews: Review[] }) {
         </p>
       </div>
       <div className="mt-6 grid gap-4">
-        {reviews.length ? (
-          reviews.map((review) => (
+        {visibleReviews.length ? (
+          visibleReviews.map((review) => (
             <article key={review.id} className="border border-border bg-surface-raised p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -61,6 +70,15 @@ function EmployerReviews({ reviews }: { reviews: Review[] }) {
           <p className="text-[15px] text-secondary">No reviews yet.</p>
         )}
       </div>
+      {reviews.length > 5 && !showAll && (
+        <button
+          type="button"
+          className="mt-6 self-start text-[13px] font-semibold text-ink underline"
+          onClick={() => setShowAll(true)}
+        >
+          Show all {reviews.length} reviews
+        </button>
+      )}
       <Modal open={reportOpen} title="Report this review" onClose={() => setReportOpen(false)}>
         <p className="text-[15px] leading-[1.7]">
           Reports about reviews go to our support team.{" "}
@@ -85,6 +103,7 @@ export default function EmployerProfileClient() {
   const { id } = useParams<{ id: string }>();
   const [employer, setEmployer] = useState<Employer | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [openVacancies, setOpenVacancies] = useState<Vacancy[]>([]);
   const [error, setError] = useState<Error | null>(null);
 
@@ -152,7 +171,9 @@ export default function EmployerProfileClient() {
         <p className="mt-2 text-[15px] leading-[1.7] max-w-[68ch]">{employer.description}</p>
         <p className="mt-4 text-[15px] font-semibold">
           {employer.reviewCount > 0
-            ? `${employer.averageRating} ★ from ${employer.reviewCount} reviews`
+            ? `${employer.averageRating.toFixed(1)} ★ from ${employer.reviewCount} review${
+                employer.reviewCount === 1 ? "" : "s"
+              }`
             : "No reviews yet"}
         </p>
       </div>
@@ -179,7 +200,7 @@ export default function EmployerProfileClient() {
         </div>
       </section>
 
-      <EmployerReviews reviews={reviews} />
+      <EmployerReviews reviews={reviews} showAll={showAllReviews} setShowAll={setShowAllReviews} />
     </div>
   );
 }

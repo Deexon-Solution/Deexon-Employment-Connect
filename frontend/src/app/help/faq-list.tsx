@@ -1,5 +1,8 @@
 "use client";
 
+import { Minus, Plus } from "lucide-react";
+import { useState } from "react";
+
 type FaqGroup = {
   heading: string;
   items: Array<{ question: string; answer: string }>;
@@ -59,10 +62,16 @@ const groups: FaqGroup[] = [
 ];
 
 function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+
   return (
     <details className="border-b border-border pb-5 pt-5 last:border-b-0">
-      <summary className="flex items-center justify-between gap-2 cursor-pointer font-semibold text-[15px] select-none">
+      <summary
+        className="flex items-center justify-between gap-2 cursor-pointer font-semibold text-[15px] select-none min-h-[48px]"
+        onToggle={() => setOpen((current) => !current)}
+      >
         {question}
+        {open ? <Minus aria-hidden={true} size={18} /> : <Plus aria-hidden={true} size={18} />}
       </summary>
       <p className="mt-4 text-[15px] leading-[1.7] text-secondary max-w-[36em]">{answer}</p>
     </details>

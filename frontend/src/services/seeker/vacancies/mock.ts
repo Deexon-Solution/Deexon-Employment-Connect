@@ -1,4 +1,4 @@
-import { employers, vacancies } from "@/mocks/seeker";
+import { employers, reviews, vacancies } from "@/mocks/seeker";
 import { NotFoundError } from "@/lib/errors";
 import {
   isClosed,
@@ -67,7 +67,16 @@ export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (f
 export const getEmployer: VacancyService["getEmployer"] = (id) => {
   const employer = employers.find((item) => item.id === id);
   if (!employer) throw new NotFoundError("Employer not found.");
-  return employer;
+  const employerReviews = reviews.filter(
+    (review) => review.employerId === id && review.status === "VISIBLE",
+  );
+  const reviewCount = employerReviews.length;
+  const averageRating = reviewCount
+    ? Math.round(
+        (employerReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount) * 10,
+      ) / 10
+    : 0;
+  return { ...employer, averageRating, reviewCount };
 };
 
 export const getSavedIds: VacancyService["getSavedIds"] = () => saved;

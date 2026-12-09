@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Skeleton } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { formatDate } from "@/lib/format";
+import { parsePayTerms } from "@/lib/pay";
 import { closingLabel, postedLabel, stayTag } from "@/lib/vacancy-labels";
 import { getEmployer } from "@/services/seeker";
 import type { Vacancy } from "@/types";
@@ -40,6 +41,8 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
         ? postedLabel(vacancy.postedDate, now)
         : formatDate(vacancy.postedDate);
   const stay = stayTag(vacancy.accommodation);
+  const pay = parsePayTerms(vacancy.salaryTerms);
+  const payTitle = `${pay.amount} / ${pay.period}${pay.note ? ` · ${pay.note}` : ""}`;
   const detailHref = pathname.startsWith("/seeker/")
     ? `/seeker/jobs/${vacancy.slug}`
     : `/vacancies/${vacancy.slug}`;
@@ -76,12 +79,14 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
           closed && "opacity-70",
         )}
       >
-        <span
-          className="line-clamp-2 min-w-0 flex-1 text-base font-semibold"
-          title={vacancy.salaryTerms}
-        >
-          {vacancy.salaryTerms}
+        <span className="line-clamp-2 min-w-0 flex-1 text-base font-semibold" title={payTitle}>
+          {pay.amount} / {pay.period}
         </span>
+        {pay.note && (
+          <span className="shrink-0 whitespace-nowrap text-base font-semibold text-on-dark-muted max-[639px]:hidden">
+            · {pay.note}
+          </span>
+        )}
         <span
           className={cn(
             "shrink-0 whitespace-nowrap text-[11px] font-semibold tracking-[.14em]",

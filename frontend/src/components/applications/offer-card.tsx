@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Button, Modal, Toast } from "@/components/ui";
 import { formatDate } from "@/lib/format";
+import { parsePayTerms } from "@/lib/pay";
 import { canTransition } from "@/lib/status-transitions";
 import { acceptOffer, declineOffer } from "@/services/seeker";
 import type { Application } from "@/types";
@@ -37,6 +38,8 @@ export function OfferCard({ application }: { application: Application }) {
     return null;
   }
 
+  const pay = parsePayTerms(offer.salaryTerms);
+
   const canAccept =
     application.status === "OFFER" && canTransition(application.status, "PLACEMENT");
   const canDecline =
@@ -46,7 +49,10 @@ export function OfferCard({ application }: { application: Application }) {
     <>
       <div className="grid grid-cols-2 border border-border bg-white">
         <Term label="Role" value={offer.role} />
-        <Term label="Salary terms" value={offer.salaryTerms} />
+        <Term
+          label="Salary terms"
+          value={`${pay.amount} / ${pay.period}${pay.note ? ` · ${pay.note}` : ""}`}
+        />
         <Term label="Start date" value={formatDate(offer.startDate)} />
         <Term label="Accommodation" value={offer.accommodationTerms} />
       </div>

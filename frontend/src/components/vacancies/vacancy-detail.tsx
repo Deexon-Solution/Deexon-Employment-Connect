@@ -8,6 +8,7 @@ import { ReportDialog } from "@/components/vacancies/report-dialog";
 import { VacancySections } from "@/components/vacancies/vacancy-sections";
 import { Avatar, Breadcrumb, Button, Note, Toast, VerifiedMark } from "@/components/ui";
 import { formatDate } from "@/lib/format";
+import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
 import { getEmployer } from "@/services/seeker";
 import { useAuth } from "@/services/auth";
@@ -32,6 +33,7 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
   const employer = getEmployer(vacancy.employerId);
   const { user } = useAuth();
   const actions = useVacancyActions(vacancy, detailHref);
+  const pay = parsePayTerms(vacancy.salaryTerms);
   const profileName = user?.seekerProfile?.fullName;
   const cvName =
     user?.seekerProfile?.documents.find((document) => document.type === "CV")?.name ??
@@ -98,7 +100,8 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
                 </p>
                 {employer.reviewCount > 0 && (
                   <p className="mt-1 text-[13px] text-secondary">
-                    {employer.averageRating} ★ from {employer.reviewCount} reviews
+                    {employer.averageRating.toFixed(1)} ★ from {employer.reviewCount} review$
+                    {employer.reviewCount === 1 ? "" : "s"}
                   </p>
                 )}
               </div>
@@ -106,7 +109,10 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
                 {vacancy.title}
               </h1>
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
-                <span className="font-semibold">{vacancy.salaryTerms}</span>
+                <span className="font-semibold">
+                  {pay.amount} / {pay.period}
+                </span>
+                {pay.note && <span className="text-[14px] text-muted">· {pay.note}</span>}
                 <span className="font-semibold">{vacancy.jobType}</span>
                 <span>{vacancy.location}</span>
                 <span>Closes {formatDate(vacancy.closingDate)}</span>
@@ -129,7 +135,10 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
           <aside className="hidden min-[960px]:block">
             <div className="sticky top-6 border border-ink bg-white p-[22px]">
               <div className="grid gap-3 text-[14px]">
-                <p className="font-semibold">{vacancy.salaryTerms}</p>
+                <p className="font-semibold">
+                  {pay.amount} / {pay.period}
+                </p>
+                {pay.note && <p className="text-[14px] text-muted">· {pay.note}</p>}
                 <p>{vacancy.jobType}</p>
                 <p>{vacancy.location}</p>
                 <p className="text-secondary">{closing}</p>
