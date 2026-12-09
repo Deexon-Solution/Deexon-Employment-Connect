@@ -19,7 +19,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function EmployerReviews({ employer, reviews }: { employer: Employer; reviews: Review[] }) {
+function EmployerReviews({ reviews }: { reviews: Review[] }) {
   const [reportOpen, setReportOpen] = useState(false);
 
   return (
@@ -38,7 +38,7 @@ function EmployerReviews({ employer, reviews }: { employer: Employer; reviews: R
                 <div>
                   <div className="flex items-baseline gap-2">
                     <h3 className="m-0 font-display text-[24px] uppercase leading-tight">
-                      {employer.name}
+                      {review.role ?? "Worker"}
                     </h3>
                     <RatingMarks rating={review.rating} />
                   </div>
@@ -129,31 +129,35 @@ export default function EmployerProfileClient() {
 
   return (
     <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
-      <section className="relative bg-card">
-        <span className="absolute -bottom-24 left-[22px] ring-[5px] ring-white inline-block">
+      <section className="relative bg-card h-[170px] sm:h-[130px]">
+        <div className="absolute -bottom-12 left-[22px] hidden rounded-full ring-[5px] ring-white sm:block">
           <Avatar initials={initials(employer.name)} alt={employer.name} size={96} />
-        </span>
-        <div className="px-6 pt-[72px] pb-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="m-0 font-display text-[32px] leading-none uppercase">{employer.name}</h1>
-            {employer.verificationStatus === "VERIFIED" && (
-              <>
-                <VerifiedMark size={20} />
-                <span className="text-[13px] font-semibold">Verified employer</span>
-              </>
-            )}
-          </div>
-          <p className="mt-1 text-[13px] text-secondary">{employer.location}</p>
-          <p className="mt-2 text-[15px] leading-[1.7] max-w-[42em]">{employer.description}</p>
-          <p className="mt-4 text-[15px] font-semibold">
-            {employer.reviewCount > 0
-              ? `${employer.averageRating} ★ from ${employer.reviewCount} reviews`
-              : "No reviews yet"}
-          </p>
+        </div>
+        <div className="absolute -bottom-9 left-[22px] rounded-full ring-[5px] ring-white sm:hidden">
+          <Avatar initials={initials(employer.name)} alt={employer.name} size={72} />
         </div>
       </section>
 
-      <section className="mt-[60px]">
+      <div className="px-6 pt-[64px] pb-8 sm:pt-[52px]">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="m-0 font-display text-[32px] leading-none uppercase">{employer.name}</h1>
+          {employer.verificationStatus === "VERIFIED" && (
+            <>
+              <VerifiedMark size={20} />
+              <span className="text-[13px] font-semibold">Verified employer</span>
+            </>
+          )}
+        </div>
+        <p className="mt-1 text-[13px] text-secondary">{employer.location}</p>
+        <p className="mt-2 text-[15px] leading-[1.7] max-w-[68ch]">{employer.description}</p>
+        <p className="mt-4 text-[15px] font-semibold">
+          {employer.reviewCount > 0
+            ? `${employer.averageRating} ★ from ${employer.reviewCount} reviews`
+            : "No reviews yet"}
+        </p>
+      </div>
+
+      <section className="mt-[48px]">
         <h2 className="m-0 font-display text-[28px] leading-none uppercase">
           OPEN JOBS ({openVacancies.length})
         </h2>
@@ -175,7 +179,7 @@ export default function EmployerProfileClient() {
         </div>
       </section>
 
-      <EmployerReviews employer={employer} reviews={reviews} />
+      <EmployerReviews reviews={reviews} />
     </div>
   );
 }

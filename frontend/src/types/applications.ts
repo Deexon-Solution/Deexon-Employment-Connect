@@ -38,6 +38,7 @@ export type Review = {
   comment: string;
   status: ReviewStatus;
   createdAt: string;
+  role?: string;
 };
 export type Notification = {
   id: string;

@@ -41,11 +41,13 @@ export default function EmployersPage() {
         <section className="flex flex-col gap-4">
           <SectionLabel label="FOR EMPLOYERS" />
           <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">
-            HIRE PEOPLE / WHO CAN START
+            HIRE PEOPLE
+            <br />
+            WHO CAN START
           </h1>
           <p
             aria-hidden="true"
-            className="mt-[-6px] font-script script-accent text-[44px] leading-none"
+            className="mt-1 text-right font-script script-accent text-[44px] leading-none"
           >
             and settle in
           </p>

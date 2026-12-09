@@ -487,3 +487,32 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
 - `npm.cmd run dev`: `/employers`, `/employers/emp-lagos-works`, `/employers/does-not-exist`,
   `/safety`, `/help`, `/terms`, `/privacy#cookies`, `/contact`, and a missing page loaded without
   errors; the contact form submits in mock mode; help questions open with the keyboard.
+
+## 2026-12-09 — Public page fixes (P7c)
+
+### Changed
+
+- `/employers/[id]`: rebuilt the employer profile header so the dark band (`bg-card`, 170px tall,
+  130px below 640px) holds only the avatar overlapping the band by half its size, with the name,
+  verified mark, location, description, and rating below on the paper background, and a 48px gap
+  before "OPEN JOBS".
+- `/employers/[id]` "WHAT WORKERS SAY": each review now shows the reviewer's role from the placement
+  (or "Worker") followed by the rating marks and month/year; the employer's name is never shown.
+- `/employers`: title now reads "HIRE PEOPLE" / "WHO CAN START" on two lines without a slash, with
+  the "and settle in" script line under the right end of the title.
+- `/help`: each FAQ row keeps a single "+"/"−" marker at the right end; the browser's default
+  summary marker is hidden and the duplicate custom icon removed.
+- `/terms` and `/privacy`: the desktop contents column is 220px wide (sticky) with 13px text
+  wrapping at most onto two lines and a 48px gap to the document; below 960px the one-column
+  layout is unchanged.
+
+### Deleted
+
+- `scripts/_walkthrough.mjs` (not imported or run by any `package.json` script).
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` all pass.
+- `/employers`, `/employers/emp-lagos-works`, `/help`, `/terms`, and `/privacy` return 200 with no
+  terminal errors.

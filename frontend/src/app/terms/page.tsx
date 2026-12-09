@@ -58,7 +58,7 @@ export default function Terms() {
         {devOnly && (
           <p className="mt-6 text-[13px] text-warning">Last updated [date pending legal review]</p>
         )}
-        <div className="mt-[60px] grid gap-[22px] min-[960px]:grid-cols-[72px_minmax(0,1fr)] min-[960px]:gap-12">
+        <div className="mt-[60px] grid gap-[22px] min-[960px]:grid-cols-[220px_minmax(0,1fr)] min-[960px]:gap-12">
           <nav className="flex flex-col gap-2 mb-[60px] min-[960px]:mb-0 min-[960px]:sticky min-[960px]:top-6">
             {sections.map((section) => (
               <Link
