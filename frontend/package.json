@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck",
     "check:mocks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-mocks.ts",
+    "audit:screens": "node scripts/audit-screens.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

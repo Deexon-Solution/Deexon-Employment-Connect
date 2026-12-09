@@ -1,0 +1,187 @@
+[
+  {
+    "id": "landing",
+    "path": "/",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "landing-phone-menu",
+    "path": "/",
+    "as": "guest",
+    "widths": [390],
+    "fullPage": false,
+    "actions": [{ "click": "button[aria-controls='public-mobile-menu']" }]
+  },
+  {
+    "id": "vacancies",
+    "path": "/vacancies",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "vacancies-open",
+    "path": "/vacancies",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": false,
+    "actions": [{ "click": "button[aria-haspopup='dialog'][aria-label]" }]
+  },
+  {
+    "id": "vacancies-location-filter",
+    "path": "/vacancies",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": false,
+    "actions": [{ "click": "role=button[name=Location]" }]
+  },
+  {
+    "id": "vacancy-detail",
+    "path": "/vacancies/frontend-developer-1",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "sign-in",
+    "path": "/sign-in",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "sign-up",
+    "path": "/sign-up",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "safety",
+    "path": "/safety",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "not-found",
+    "path": "/this-page-does-not-exist",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "allow404": true,
+    "actions": []
+  },
+  {
+    "id": "kit",
+    "path": "/dev/theme",
+    "as": "guest",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-dashboard",
+    "path": "/seeker/dashboard",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-jobs",
+    "path": "/seeker/jobs",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-jobs-open",
+    "path": "/seeker/jobs",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": false,
+    "actions": [{ "click": "button[aria-haspopup='dialog'][aria-label]" }]
+  },
+  {
+    "id": "seeker-applications",
+    "path": "/seeker/applications",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-application-detail",
+    "path": "/seeker/applications",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": [{ "click": "a[href^='/seeker/applications/']" }, { "wait": 800 }]
+  },
+  {
+    "id": "seeker-offers",
+    "path": "/seeker/offers",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-saved",
+    "path": "/seeker/saved",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-profile",
+    "path": "/seeker/profile",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-notifications",
+    "path": "/seeker/notifications",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-settings",
+    "path": "/seeker/settings/notifications",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-reviews",
+    "path": "/seeker/reviews",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "seeker-phone-menu",
+    "path": "/seeker/dashboard",
+    "as": "seeker",
+    "widths": [390],
+    "fullPage": false,
+    "actions": [{ "click": "button[aria-controls='seeker-mobile-menu']" }]
+  }
+]

@@ -332,3 +332,25 @@ This file is updated whenever frontend implementation work is completed. It reco
   `/seeker/applications?tab=offers`, `/seeker/offers`, and application detail routes for the
   submitted, interview, offer, and rejected states, with no terminal errors.
 - Application ids appear only in navigation and query keys, never in visible copy.
+
+## 2026-12-09 — Audit screenshot script
+
+### Added
+
+- Added `scripts/audit-screens.mjs`, a development-only Playwright script that captures guest,
+  seeker, and employer screenshots at 1440px and 390px using the installed Edge browser.
+- Added `scripts/audit-pages.json` with the guest and seeker shot list, including open job panels,
+  the location filter, phone menus, and an application detail reached from the first row.
+- The script reuses a running server or builds and starts production on port 3100, signs in per role
+  through the real `/sign-in` form, records console/page/request problems, writes `INDEX.txt`, and
+  zips the folder to `screenshots/audit.zip`.
+- Added the `audit:screens` npm script and ignored `screenshots/` in `.gitignore`.
+
+### Validation
+
+- `npm.cmd run audit:screens -- --only=landing,vacancies` wrote only those four shots plus
+  `INDEX.txt` and `audit.zip`.
+- The full run captured 44 PNGs across 23 shots with no skipped shots.
+- `INDEX.txt` reported "No problems found." for console errors, page errors, failed requests, and
+  HTTP statuses.
+- `npm.cmd run lint` and `npm.cmd run format:check` pass; `scripts/` needed no ignore entries.
