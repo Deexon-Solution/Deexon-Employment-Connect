@@ -1,41 +1,54 @@
 "use client";
+
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getApplication, getVacancy, withdraw } from "@/services/seeker";
-import { canTransition } from "@/lib/status-transitions";
-import { isNotFoundError } from "@/lib/errors";
-import { formatDate } from "@/lib/format";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { ApplicationSteps } from "@/components/applications/application-steps";
+import { InterviewCard } from "@/components/applications/interview-card";
+import { OfferCard } from "@/components/applications/offer-card";
 import {
+  Breadcrumb,
   Button,
-  Card,
   ErrorState,
-  getStatusLabel,
+  Modal,
   NotFoundState,
   Skeleton,
   StatusBadge,
+  Toast,
 } from "@/components/ui";
+import { VerifiedMark } from "@/components/ui/verified-mark";
+import { accommodationRows } from "@/lib/vacancy-labels";
+import { canTransition } from "@/lib/status-transitions";
+import { isNotFoundError } from "@/lib/errors";
+import { formatDate } from "@/lib/format";
+import { getApplication, withdraw } from "@/services/seeker";
+
 function ApplicationView() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
-  const appQuery = useQuery({ queryKey: ["application", id], queryFn: () => getApplication(id) });
-  const app = appQuery.data;
-  const vacancyQuery = useQuery({
-    queryKey: ["vacancy", app?.vacancyId],
-    queryFn: () => getVacancy(app!.vacancyId),
-    enabled: !!app,
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [success, setSuccess] = useState("");
+  const applicationQuery = useQuery({
+    queryKey: ["application", id],
+    queryFn: () => getApplication(id),
   });
-  const vacancy = vacancyQuery.data;
-  const [message, setMessage] = useState("");
-  const unavailableMessage =
-    app?.status === "REJECTED"
-      ? "Thank you for applying. The employer has decided to proceed with another candidate."
-      : "This application cannot be withdrawn now.";
-  if (appQuery.isPending) {
-    return <Skeleton className="h-96" />;
-  }
-  if (appQuery.isError)
-    return isNotFoundError(appQuery.error) ? (
+  const withdrawMutation = useMutation({
+    mutationFn: () => withdraw(id),
+    onSuccess: async () => {
+      setWithdrawOpen(false);
+      setSuccess("Application withdrawn.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["application", id] }),
+        queryClient.invalidateQueries({ queryKey: ["applications"] }),
+      ]);
+    },
+  });
+
+  if (applicationQuery.isPending) return <Skeleton className="h-96" />;
+  if (applicationQuery.isError) {
+    return isNotFoundError(applicationQuery.error) ? (
       <NotFoundState
         title="Application not found"
         message="This application does not exist or is no longer available."
@@ -43,92 +56,161 @@ function ApplicationView() {
         actionLabel="Back to applications"
       />
     ) : (
-      <ErrorState onRetry={() => appQuery.refetch()} />
+      <ErrorState onRetry={() => void applicationQuery.refetch()} />
     );
-  if (!app) {
-    return <Skeleton className="h-96" />;
   }
+
+  const application = applicationQuery.data;
+  const vacancy = application.vacancy;
+  const employer = vacancy?.employer;
+  const title = vacancy?.title ?? "Job unavailable";
+  const history = [...application.statusHistory].sort(
+    (a, b) => Date.parse(b.date) - Date.parse(a.date),
+  );
+  const accommodation = vacancy ? accommodationRows(vacancy.accommodation) : [];
+
   return (
-    <div>
-      <p className="label-caps text-accent-text">Application detail</p>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-4xl">{vacancy?.title ?? "Application"}</h1>
-          <p className="mt-2 text-secondary">{vacancy?.location}</p>
+    <div className="grid gap-6">
+      <Breadcrumb
+        items={[{ label: "Applications", href: "/seeker/applications" }, { label: title }]}
+      />
+      <header className="flex flex-wrap items-start justify-between gap-5">
+        <div className="min-w-0">
+          <h1 className="font-display text-[44px] uppercase leading-[.95] sm:text-[56px]">
+            {title}
+          </h1>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-secondary">
+            {employer?.name ?? "Employer unavailable"}
+            {employer?.verificationStatus === "VERIFIED" && <VerifiedMark />}
+            {vacancy?.location && <span>· {vacancy.location}</span>}
+          </p>
         </div>
-        <StatusBadge status={app.status} />
-      </div>
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <Card>
-          <h2 className="text-2xl">Status timeline</h2>
-          <div className="mt-5 grid gap-4">
-            {app.statusHistory.map((event) => (
-              <div key={`${event.status}-${event.date}`} className="flex items-start gap-3">
-                <span className="mt-1 size-3 rounded-full bg-accent" />
-                <div>
-                  <p className="font-semibold">{getStatusLabel(event.status)}</p>
-                  <p className="text-sm text-muted">
-                    <time dateTime={event.date}>{formatDate(event.date)}</time>
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-          {app.interview && (
-            <div className="mt-8 rounded-lg bg-accent-soft p-4 text-accent-soft-text">
-              <h3 className="text-lg">Interview details</h3>
-              <p className="mt-2">
-                <time dateTime={app.interview.date}>{formatDate(app.interview.date)}</time> at{" "}
-                {app.interview.time} · {app.interview.mode}
-              </p>
-              <p className="mt-1 text-sm">{app.interview.notes}</p>
-            </div>
+        <StatusBadge status={application.status} />
+      </header>
+
+      <div className="grid items-start gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_340px]">
+        <main className="grid min-w-0 gap-6">
+          <ApplicationSteps application={application} />
+          {application.interview && <InterviewCard application={application} />}
+          {application.offer && (
+            <section className="grid gap-4">
+              <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">OFFER</h2>
+              <OfferCard application={application} />
+            </section>
           )}
-          {app.offer && (
-            <div className="mt-5 rounded-lg border border-accent p-4">
-              <h3 className="text-lg">Offer</h3>
-              <p className="mt-2">
-                {app.offer.role} · {app.offer.salaryTerms}
-              </p>
-              <p className="mt-1 text-sm">
-                Start date:{" "}
-                <time dateTime={app.offer.startDate}>{formatDate(app.offer.startDate)}</time>
-              </p>
-              <p className="mt-1 text-sm">Accommodation: {app.offer.accommodationTerms}</p>
-            </div>
+          <section className="border-t border-border pt-4">
+            <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
+              STATUS HISTORY
+            </h2>
+            <ol className="mt-4 grid gap-4">
+              {history.map((event) => (
+                <li
+                  key={`${event.status}-${event.date}`}
+                  className="flex flex-wrap justify-between gap-2 border-b border-border pb-3 text-sm"
+                >
+                  <div>
+                    <p className="font-semibold">{event.status.replaceAll("_", " ")}</p>
+                    {event.note && <p className="mt-1 text-secondary">{event.note}</p>}
+                  </div>
+                  <time dateTime={event.date} className="text-secondary">
+                    {formatDate(event.date)}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+          {vacancy && (
+            <section className="border-t border-border pt-4">
+              <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
+                JOB SUMMARY
+              </h2>
+              <dl className="mt-4 divide-y divide-border border-y border-border">
+                <SummaryRow label="Salary terms" value={vacancy.salaryTerms} />
+                <SummaryRow label="Job type" value={vacancy.jobType} />
+                {accommodation.map((row) => (
+                  <SummaryRow key={row.label} label={row.label} value={row.value} />
+                ))}
+                {!vacancy.accommodation.provided && (
+                  <SummaryRow label="Accommodation" value="Not provided" />
+                )}
+              </dl>
+              <Link
+                href={`/seeker/jobs/${vacancy.slug}`}
+                className="mt-4 inline-flex min-h-11 items-center label-caps text-[11px] font-semibold underline"
+              >
+                VIEW JOB →
+              </Link>
+            </section>
           )}
-        </Card>
-        <Card>
-          <h2 className="text-xl">Actions</h2>
-          {canTransition(app.status, "WITHDRAWN") ? (
+        </main>
+
+        <aside className="border border-ink bg-white p-[22px]">
+          <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
+            APPLICATION DETAILS
+          </h2>
+          <dl className="mt-4 grid gap-4 text-sm">
+            <SummaryRow label="Applied" value={formatDate(application.appliedAt)} />
+            <SummaryRow label="Last update" value={formatDate(application.updatedAt)} />
+          </dl>
+          {canTransition(application.status, "WITHDRAWN") && (
             <Button
+              type="button"
               variant="danger"
-              className="mt-4"
-              onClick={async () => {
-                try {
-                  await withdraw(app.id);
-                  setMessage("Application withdrawn.");
-                  await queryClient.invalidateQueries({ queryKey: ["application", app.id] });
-                } catch (error) {
-                  setMessage(error instanceof Error ? error.message : "Unable to withdraw.");
-                }
-              }}
+              className="mt-6 w-full"
+              onClick={() => setWithdrawOpen(true)}
             >
-              Withdraw application
+              WITHDRAW APPLICATION
             </Button>
-          ) : (
-            <p className="mt-3 text-secondary">{unavailableMessage}</p>
           )}
-          {message && (
-            <p className="mt-4 text-sm text-secondary" role="status">
-              {message}
-            </p>
-          )}
-        </Card>
+        </aside>
       </div>
+
+      <Toast message={success} onDismiss={() => setSuccess("")} />
+      <Toast
+        tone="error"
+        message={
+          withdrawMutation.isError
+            ? withdrawMutation.error instanceof Error
+              ? withdrawMutation.error.message
+              : "Unable to withdraw your application."
+            : undefined
+        }
+      />
+      <Modal
+        open={withdrawOpen}
+        title={`Withdraw your application for ${title}?`}
+        onClose={() => setWithdrawOpen(false)}
+        footer={
+          <>
+            <Button type="button" variant="outline" onClick={() => setWithdrawOpen(false)}>
+              KEEP APPLICATION
+            </Button>
+            <Button
+              type="button"
+              variant="danger-solid"
+              loading={withdrawMutation.isPending}
+              onClick={() => withdrawMutation.mutate()}
+            >
+              WITHDRAW
+            </Button>
+          </>
+        }
+      >
+        <p className="m-0 text-sm text-secondary">You can apply again while the job is open.</p>
+      </Modal>
     </div>
   );
 }
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-wrap justify-between gap-2 py-3">
+      <dt className="text-secondary">{label}</dt>
+      <dd className="m-0 text-right font-semibold">{value}</dd>
+    </div>
+  );
+}
+
 export default function ApplicationDetail() {
   return (
     <Suspense fallback={<Skeleton className="h-96" />}>

@@ -1,77 +1,114 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/services/auth";
 
-import { ButtonLink, Card, ErrorState, Skeleton, StatusBadge } from "@/components/ui";
+import { Note, PageHeader, ErrorState, Skeleton } from "@/components/ui";
 import {
-  DashboardMetrics,
+  DashboardStats,
+  MatchCard,
+  NeedsAttention,
   RecentApplications,
-  SavedVacancies,
-} from "@/app/seeker/dashboard/dashboard-sections";
-import { useDashboardData } from "@/app/seeker/dashboard/use-dashboard-data";
+} from "./dashboard-sections";
+import { useDashboardData } from "./use-dashboard-data";
+import { useAuth } from "@/services/auth";
 import { getProfileCompleteness } from "@/services/seeker";
+import { formatDate } from "@/lib/format";
+import type { Application } from "@/types";
+
+function isInterviewSoon(application: Application) {
+  if (!application.interview) return false;
+  const date = new Date(`${application.interview.date}T00:00:00`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weekFromNow = new Date(today);
+  weekFromNow.setDate(weekFromNow.getDate() + 7);
+  return date >= today && date <= weekFromNow;
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { applications, savedVacancies, error } = useDashboardData();
+  const data = useDashboardData(user?.id);
 
-  if (error) {
-    return <ErrorState onRetry={() => location.reload()} />;
+  if (data.error) {
+    return <ErrorState onRetry={() => void data.refetch()} />;
   }
-  if (!applications || !savedVacancies) {
+  if (
+    data.isPending ||
+    !data.applications ||
+    !data.savedVacancies ||
+    data.unreadCount === undefined ||
+    data.matchCount === undefined
+  ) {
     return (
-      <div className="grid gap-5">
-        <Skeleton className="h-36" />
-        <Skeleton className="h-60" />
+      <div className="grid gap-6">
+        <Skeleton className="h-24" />
+        <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+          <Skeleton className="h-64" />
+          <Skeleton className="h-48" />
+        </div>
+        <Skeleton className="h-56" />
       </div>
     );
   }
 
-  const firstName = user?.seekerProfile?.fullName.split(" ")[0] ?? "there";
+  const firstName = user?.seekerProfile?.fullName.split(" ")[0] ?? "THERE";
   const completeness = getProfileCompleteness(user?.seekerProfile);
-  const nextStep = completeness.missing[0];
+  const attention: { label: string; href: string }[] = [];
+
+  data.applications
+    .filter((application) => application.status === "OFFER")
+    .forEach((application) => {
+      attention.push({
+        label: `Offer waiting for your answer: ${application.vacancy?.title ?? "Job"}`,
+        href: `/seeker/applications/${application.id}`,
+      });
+    });
+  data.applications.filter(isInterviewSoon).forEach((application) => {
+    const interview = application.interview!;
+    attention.push({
+      label: `Interview ${formatDate(interview.date)} at ${interview.time}: ${application.vacancy?.title ?? "Job"}`,
+      href: `/seeker/applications/${application.id}`,
+    });
+  });
+  data.applications
+    .filter(
+      (application) => application.status === "PLACEMENT" && !application.placement?.confirmed,
+    )
+    .forEach((application) => {
+      attention.push({
+        label: `Confirm that you started: ${application.vacancy?.title ?? "Job"}`,
+        href: `/seeker/applications/${application.id}`,
+      });
+    });
+  if (completeness.percent < 100) {
+    attention.push({
+      label: `Your profile is ${completeness.percent}% complete: add ${completeness.missing[0]?.label ?? "profile details"}`,
+      href: "/seeker/profile",
+    });
+  }
+  if (data.unreadCount > 0) {
+    attention.push({
+      label: `${data.unreadCount} unread notification${data.unreadCount === 1 ? "" : "s"}`,
+      href: "/seeker/notifications",
+    });
+  }
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div>
-        <div className="rounded-xl border border-accent bg-accent-soft p-5 text-accent-soft-text">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="label-caps">Active dashboard</p>
-            <StatusBadge
-              status={user?.activeRole === "seeker" ? "Job seeker" : (user?.activeRole ?? "Seeker")}
-              tone="gold"
-            />
-          </div>
-          <h1 className="mt-3 text-3xl">Welcome, {firstName}</h1>
-          <p className="mt-2 text-base">
-            {nextStep ? `Next step: ${nextStep.label}` : "Your profile is complete."}
-          </p>
-          <ButtonLink href={nextStep?.href ?? "/seeker/profile"} className="mt-4">
-            {nextStep ? "Complete profile" : "View profile"}
-          </ButtonLink>
-        </div>
-        <DashboardMetrics applications={applications} savedVacancies={savedVacancies} />
-        <RecentApplications applications={applications} />
-        <SavedVacancies vacancies={savedVacancies} />
+    <div className="grid gap-8">
+      <PageHeader eyebrow="WELCOME BACK" title={firstName.toUpperCase()} />
+      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+        <NeedsAttention items={attention} />
+        <MatchCard count={data.matchCount} />
       </div>
-      <Card className="h-fit">
-        <h2 className="text-xl">Stay safe</h2>
-        <p className="mt-3 text-secondary">
-          No upfront fees are ever required. Confirm accommodation terms before moving and report
-          suspicious listings.
-        </p>
-        <div className="mt-5 grid gap-3 text-sm">
-          <Link href="/safety" className="underline">
-            Safety tips
-          </Link>
-          <Link href="/terms" className="underline">
-            Terms
-          </Link>
-          <Link href="/privacy" className="underline">
-            Privacy
-          </Link>
-        </div>
-      </Card>
+      <DashboardStats applications={data.applications} savedVacancies={data.savedVacancies} />
+      <RecentApplications applications={data.applications} />
+      <Note>
+        <strong>Never pay to apply.</strong> No real employer asks for money to apply, train or get
+        a room.{" "}
+        <Link href="/safety" className="label-caps text-[11px] font-semibold underline">
+          SAFETY TIPS
+        </Link>
+      </Note>
     </div>
   );
 }

@@ -304,3 +304,31 @@ This file is updated whenever frontend implementation work is completed. It reco
   sections; city tabs respond to ArrowRight.
 - `npm.cmd run start -- --hostname 127.0.0.1 --port 3004` served `/` with HTTP 200 and without
   the worker-story placeholder.
+
+## 2026-12-09 — Seeker dashboard, applications and offers (P6a)
+
+### Changed
+
+- Embedded the vacancy and employer in `listApplications()` and `getApplication()` responses, so
+  application screens show the job title and employer name instead of the application id.
+- Added shared `ApplicationRow`, `ApplicationSteps`, `InterviewCard`, and `OfferCard` components
+  under `src/components/applications/`, including the client-built `.ics` download and offer
+  accept/decline dialogs.
+- Rebuilt the dashboard with the "needs your attention" list, live match count card, four
+  at-a-glance stat links, four recent applications, and the never-pay-to-apply note.
+- Rebuilt the applications list with status tabs and URL-backed counts, and the application detail
+  with progress steps, interview and offer cards, status history, job summary, and withdraw flow.
+- Rebuilt the offers page with waiting-offer blocks, placement confirmation states and the
+  confirm-started dialog.
+- Moved dashboard, applications, application detail, and offers data loading to TanStack Query,
+  invalidating application queries after withdraw, accept, decline, and placement confirmation.
+- Added matching `loading.tsx` skeletons for the dashboard, applications, and offers routes.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass.
+- The development server returned HTTP 200 for `/seeker/dashboard`, `/seeker/applications`,
+  `/seeker/applications?tab=offers`, `/seeker/offers`, and application detail routes for the
+  submitted, interview, offer, and rejected states, with no terminal errors.
+- Application ids appear only in navigation and query keys, never in visible copy.

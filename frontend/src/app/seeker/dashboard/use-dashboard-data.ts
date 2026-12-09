@@ -1,23 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 
-import { listApplications, listSavedVacancies } from "@/services/seeker";
-import type { Application, Vacancy } from "@/types";
+import {
+  getMatches,
+  getUnreadCount,
+  listApplications,
+  listSavedVacancies,
+} from "@/services/seeker";
 
-export function useDashboardData() {
-  const [applications, setApplications] = useState<Application[]>();
-  const [savedVacancies, setSavedVacancies] = useState<Vacancy[]>();
-  const [error, setError] = useState(false);
+export function useDashboardData(userId?: string) {
+  const applications = useQuery({
+    queryKey: ["applications"],
+    queryFn: listApplications,
+  });
+  const savedVacancies = useQuery({
+    queryKey: ["saved-vacancies"],
+    queryFn: () => listSavedVacancies(),
+  });
+  const unreadCount = useQuery({
+    queryKey: ["unread-count"],
+    queryFn: getUnreadCount,
+  });
+  const matches = useQuery({
+    queryKey: ["seeker-jobs", "matches", {}, false, userId],
+    queryFn: () => getMatches(false),
+  });
 
-  useEffect(() => {
-    Promise.all([listApplications(), listSavedVacancies()])
-      .then(([nextApplications, nextSavedVacancies]) => {
-        setApplications(nextApplications);
-        setSavedVacancies(nextSavedVacancies);
-      })
-      .catch(() => setError(true));
-  }, []);
-
-  return { applications, savedVacancies, error };
+  const queries = [applications, savedVacancies, unreadCount, matches];
+  return {
+    applications: applications.data,
+    savedVacancies: savedVacancies.data,
+    unreadCount: unreadCount.data,
+    matchCount: matches.data?.length,
+    isPending: queries.some((query) => query.isPending),
+    error: queries.find((query) => query.isError)?.error,
+    refetch: () => Promise.all(queries.map((query) => query.refetch())),
+  };
 }

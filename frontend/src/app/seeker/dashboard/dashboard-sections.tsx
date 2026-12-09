@@ -1,95 +1,135 @@
+"use client";
+
 import Link from "next/link";
 
-import { ButtonLink, Card, EmptyState, StatusBadge } from "@/components/ui";
+import { ApplicationRow } from "@/components/applications/application-row";
+import { ButtonLink, EmptyState } from "@/components/ui";
 import type { Application, Vacancy } from "@/types";
 
-export function DashboardMetrics({
+type AttentionItem = { label: string; href: string };
+
+export function NeedsAttention({ items }: { items: AttentionItem[] }) {
+  return (
+    <section className="border border-border bg-white p-5">
+      <h2 className="font-display text-[28px] uppercase leading-none">Needs your attention</h2>
+      {items.length ? (
+        <ul className="mt-4 divide-y divide-border">
+          {items.map((item, index) => (
+            <li key={`${item.href}-${index}`}>
+              <Link
+                href={item.href}
+                className="flex min-h-14 items-center justify-between gap-4 py-3 text-sm hover:bg-surface"
+              >
+                <span>{item.label}</span>
+                <span className="label-caps shrink-0 text-[11px] font-semibold">OPEN →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-sm text-secondary">Nothing needs you right now.</p>
+      )}
+    </section>
+  );
+}
+
+export function MatchCard({ count }: { count: number }) {
+  return (
+    <section className="relative flex min-h-48 flex-col items-start justify-between overflow-hidden bg-card p-6 text-on-dark">
+      <div>
+        <p className="label-caps text-[11px] font-semibold">
+          {count} NEW {count === 1 ? "MATCH" : "MATCHES"}
+        </p>
+        <p aria-hidden="true" className="mt-4 font-script text-3xl text-accent">
+          waiting for you
+        </p>
+      </div>
+      <ButtonLink href="/seeker/jobs" variant="ghost" className="text-accent">
+        SEE MATCHES →
+      </ButtonLink>
+    </section>
+  );
+}
+
+export function DashboardStats({
   applications,
   savedVacancies,
 }: {
   applications: Application[];
   savedVacancies: Vacancy[];
 }) {
-  const metrics = [
+  const activeStatuses = ["REJECTED", "WITHDRAWN", "OFFER_DECLINED", "PLACEMENT"];
+  const stats = [
     {
-      label: "Active",
-      count: applications.filter(
-        (application) => !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(application.status),
+      label: "Active applications",
+      count: applications.filter((application) => !activeStatuses.includes(application.status))
+        .length,
+      href: "/seeker/applications?tab=active",
+    },
+    {
+      label: "Interviews",
+      count: applications.filter((application) =>
+        ["INTERVIEW_SCHEDULED", "INTERVIEW_COMPLETED"].includes(application.status),
       ).length,
+      href: "/seeker/applications?tab=interviews",
     },
     {
       label: "Offers",
       count: applications.filter((application) => application.status === "OFFER").length,
+      href: "/seeker/applications?tab=offers",
     },
-    { label: "Saved", count: savedVacancies.length },
-    {
-      label: "Placed",
-      count: applications.filter((application) => application.status === "PLACEMENT").length,
-    },
+    { label: "Saved jobs", count: savedVacancies.length, href: "/seeker/jobs?tab=saved" },
   ];
 
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {metrics.map(({ label, count }) => (
-        <Card key={label}>
-          <p className="text-sm text-muted">{label}</p>
-          <p className="mt-2 font-display text-3xl">{count}</p>
-        </Card>
-      ))}
-    </div>
+    <section>
+      <h2 className="mb-4 font-body label-caps text-[11px] font-bold tracking-[.14em]">
+        AT A GLANCE
+      </h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map((stat) => (
+          <Link
+            href={stat.href}
+            key={stat.label}
+            className="flex aspect-square flex-col justify-between border border-border bg-white p-4 hover:bg-surface"
+          >
+            <span className="font-display text-[42px] leading-none">{stat.count}</span>
+            <span className="label-caps text-[10px] font-semibold">{stat.label}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
 export function RecentApplications({ applications }: { applications: Application[] }) {
+  const recent = [...applications]
+    .sort((a, b) => Date.parse(b.appliedAt) - Date.parse(a.appliedAt))
+    .slice(0, 4);
+
   return (
-    <Card className="mt-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl">Recent applications</h2>
-        <Link href="/seeker/applications" className="text-sm text-accent-text underline">
-          View all
+    <section>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="font-display text-[28px] uppercase leading-none">Recent applications</h2>
+        <Link
+          href="/seeker/applications"
+          className="label-caps text-[11px] font-semibold hover:underline"
+        >
+          ALL APPLICATIONS →
         </Link>
       </div>
-      <div className="mt-4 grid gap-3">
-        {applications.slice(0, 3).map((application) => (
-          <Link
-            key={application.id}
-            href={`/seeker/applications/${application.id}`}
-            className="flex items-center justify-between rounded-lg border border-border p-3"
-          >
-            <span>Application {application.id}</span>
-            <StatusBadge status={application.status} />
-          </Link>
-        ))}
-      </div>
-    </Card>
-  );
-}
-
-export function SavedVacancies({ vacancies }: { vacancies: Vacancy[] }) {
-  return (
-    <Card className="mt-6">
-      <h2 className="text-xl">Saved vacancies</h2>
-      {vacancies.length ? (
-        <div className="mt-4 grid gap-3">
-          {vacancies.slice(0, 3).map((vacancy) => (
-            <Link
-              href={`/seeker/jobs/${vacancy.slug}`}
-              key={vacancy.id}
-              className="rounded-lg border border-border p-3"
-            >
-              <strong>{vacancy.title}</strong>
-              <p className="text-sm text-secondary">
-                {vacancy.location} · {vacancy.salaryTerms}
-              </p>
-            </Link>
+      {recent.length ? (
+        <div className="border-t border-border">
+          {recent.map((application) => (
+            <ApplicationRow application={application} key={application.id} />
           ))}
         </div>
       ) : (
         <EmptyState
-          title="No saved vacancies yet"
-          action={<ButtonLink href="/seeker/jobs">Find jobs</ButtonLink>}
+          title="No applications yet"
+          action={<ButtonLink href="/seeker/jobs">FIND JOBS</ButtonLink>}
         />
       )}
-    </Card>
+    </section>
   );
 }

@@ -1,9 +1,23 @@
-import { vacancies } from "@/mocks/seeker";
+import { employers, vacancies } from "@/mocks/seeker";
 import { canTransition } from "@/lib/status-transitions";
 import { NotFoundError } from "@/lib/errors";
 import { currentUserId, isClosed, isOwnVacancy, profileFor, store, wait } from "../helpers";
 import type { Application } from "@/types";
 import type { ApplicationService } from "./types";
+
+function withVacancy(application: Application): Application {
+  const vacancy = vacancies.find((item) => item.id === application.vacancyId);
+  if (!vacancy) {
+    throw new NotFoundError("Vacancy not found.");
+  }
+
+  const employer = employers.find((item) => item.id === vacancy.employerId);
+  if (!employer) {
+    throw new NotFoundError("Employer not found.");
+  }
+
+  return { ...application, vacancy: { ...vacancy, employer } };
+}
 
 export const apply: ApplicationService["apply"] = async (vacancyId) => {
   const seekerId = currentUserId();
@@ -47,13 +61,13 @@ export const withdraw: ApplicationService["withdraw"] = async (applicationId) =>
 
 export const listApplications: ApplicationService["listApplications"] = async () => {
   const seekerId = currentUserId();
-  return wait(store.applications.filter((item) => item.seekerId === seekerId));
+  return wait(store.applications.filter((item) => item.seekerId === seekerId).map(withVacancy));
 };
 
 export const getApplication: ApplicationService["getApplication"] = async (id) => {
   const item = store.applications.find((application) => application.id === id);
   if (!item) throw new NotFoundError("Application not found.");
-  return wait(item);
+  return wait(withVacancy(item));
 };
 
 export const acceptOffer: ApplicationService["acceptOffer"] = async (id) => {

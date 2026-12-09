@@ -1,58 +1,90 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import { EmptyState, ErrorState, Skeleton, Tabs } from "@/components/ui";
-import { ApplicationCard } from "@/app/seeker/applications/application-card";
+import { ApplicationRow } from "@/components/applications/application-row";
+import {
+  isApplicationInGroup,
+  type ApplicationStatusGroup,
+} from "@/components/applications/application-status";
+import { ButtonLink, EmptyState, ErrorState, PageHeader, Skeleton, Tabs } from "@/components/ui";
 import { useApplications } from "@/app/seeker/applications/use-applications";
 
-export default function Applications() {
-  const [tab, setTab] = useState("all");
-  const { applications, vacancies, error } = useApplications();
+const groups: ApplicationStatusGroup[] = ["active", "interviews", "offers", "closed"];
+const labels: Record<ApplicationStatusGroup, string> = {
+  active: "ACTIVE",
+  interviews: "INTERVIEWS",
+  offers: "OFFERS",
+  closed: "CLOSED",
+};
 
-  if (error) {
-    return <ErrorState onRetry={() => location.reload()} />;
-  }
-  if (!applications) {
-    return <Skeleton className="h-96" />;
-  }
+function ApplicationsView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const query = useApplications();
+  const selected = searchParams.get("tab");
+  const active = groups.includes(selected as ApplicationStatusGroup)
+    ? (selected as ApplicationStatusGroup)
+    : "active";
 
-  const filtered = applications.filter(
-    (item) =>
-      tab === "all" ||
-      (tab === "active" && !["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)) ||
-      (tab === "offers" && item.status === "OFFER") ||
-      (tab === "closed" && ["REJECTED", "WITHDRAWN", "OFFER_DECLINED"].includes(item.status)),
+  if (query.isPending) return <Skeleton className="h-96" />;
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+  const applications = [...(query.data ?? [])].sort(
+    (a, b) => Date.parse(b.appliedAt) - Date.parse(a.appliedAt),
   );
+  const tabs = groups.map((group) => ({
+    id: group,
+    label: `${labels[group]} (${applications.filter((application) => isApplicationInGroup(application.status, group)).length})`,
+  }));
+  const filtered = applications.filter((application) =>
+    isApplicationInGroup(application.status, active),
+  );
+
+  function changeTab(id: string) {
+    if (!groups.includes(id as ApplicationStatusGroup)) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", id);
+    router.replace(`/seeker/applications?${params.toString()}`, { scroll: false });
+  }
+
+  const emptyMessages: Record<ApplicationStatusGroup, string> = {
+    active: "You have no active applications.",
+    interviews: "You have no interviews scheduled.",
+    offers: "You have no offers to review.",
+    closed: "You have no closed applications.",
+  };
+
   return (
-    <div>
-      <p className="label-caps text-accent-text">Your applications</p>
-      <h1 className="mt-3 text-4xl">Application pipeline</h1>
-      <div className="mt-6">
-        <Tabs
-          tabs={[
-            ["all", "All"],
-            ["active", "Active"],
-            ["offers", "Offers"],
-            ["closed", "Closed"],
-          ].map(([id, label]) => ({ id, label }))}
-          active={tab}
-          onChange={setTab}
+    <div className="grid gap-6">
+      <PageHeader eyebrow="YOUR PROGRESS" title="APPLICATIONS" />
+      <Tabs
+        tabs={tabs}
+        active={active}
+        onChange={changeTab}
+        label="Application status"
+        className="overflow-x-auto"
+      />
+      {filtered.length ? (
+        <div className="border-t border-border">
+          {filtered.map((application) => (
+            <ApplicationRow application={application} key={application.id} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          title={emptyMessages[active]}
+          action={<ButtonLink href="/seeker/jobs">FIND JOBS</ButtonLink>}
         />
-      </div>
-      <div className="mt-6 grid gap-4">
-        {filtered.length ? (
-          filtered.map((application) => (
-            <ApplicationCard
-              key={application.id}
-              application={application}
-              vacancy={vacancies[application.vacancyId]}
-            />
-          ))
-        ) : (
-          <EmptyState title="No applications in this view" />
-        )}
-      </div>
+      )}
     </div>
+  );
+}
+
+export default function Applications() {
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <ApplicationsView />
+    </Suspense>
   );
 }
