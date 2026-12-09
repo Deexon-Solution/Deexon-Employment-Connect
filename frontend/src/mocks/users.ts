@@ -1,8 +1,9 @@
+import { DEMO_PASSWORD } from "@/services/auth/types";
 import type { User } from "@/types";
 
 import { daysFromNow } from "./dates";
 
-export const demoPassword = "Password123!";
+export const demoPassword = DEMO_PASSWORD;
 export const mockUsers: Array<User & { password: string }> = [
   {
     id: "usr-seeker",

@@ -264,7 +264,7 @@ export default function Welcome() {
                 I&apos;LL ADD IT LATER
               </Button>
             )}
-            <Button variant="gold" loading={saving} onClick={() => void next()}>
+            <Button variant="primary" loading={saving} onClick={() => void next()}>
               {step === STEPS.length - 1 ? "FINISH" : "CONTINUE"}
             </Button>
           </div>

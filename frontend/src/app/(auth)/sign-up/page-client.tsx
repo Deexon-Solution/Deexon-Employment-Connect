@@ -1,61 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 
-import { Card } from "@/components/ui";
+import { SectionLabel } from "@/components/ui";
 import { PublicShell } from "@/components/shells";
-import { SignUpForm } from "@/app/(auth)/sign-up/sign-up-form";
-import { SignUpRoleChoice } from "@/app/(auth)/sign-up/sign-up-role-choice";
 import { roleDashboardHref } from "@/lib/auth-redirect";
 import { useAuth } from "@/services/auth";
 
-export default function SignUp() {
-  const [role, setRole] = useState<"choice" | "seeker">("choice");
+import { SignUpForm } from "./sign-up-form";
+import { SignUpRoleChoice } from "./sign-up-role-choice";
+
+function SignUpView() {
+  const params = useSearchParams();
+  const roleParam = params.get("role");
+  const role = roleParam === "seeker" || roleParam === "employer" ? roleParam : null;
   const router = useRouter();
   const { user, isLoading } = useAuth();
 
   useEffect(() => {
-    if (!isLoading && user) {
+    if (!isLoading && user?.emailVerified) {
       router.replace(roleDashboardHref(user.activeRole));
     }
   }, [isLoading, router, user]);
 
-  if (isLoading || user) {
-    return (
-      <PublicShell>
-        <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
-          <p className="text-secondary">Restoring your account...</p>
-        </div>
-      </PublicShell>
-    );
+  if (isLoading) {
+    return <p className="text-secondary">Restoring your account...</p>;
+  }
+  if (user?.emailVerified) {
+    return <p className="text-secondary">Redirecting to your dashboard...</p>;
   }
 
   return (
+    <div>
+      <SectionLabel label="CREATE AN ACCOUNT" />
+      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">JOIN DX CONNECT</h1>
+      {role ? <SignUpForm role={role} /> : <SignUpRoleChoice />}
+      <p className="mt-8 text-sm text-secondary">
+        Already have an account?{" "}
+        <Link href="/sign-in" className="underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+export default function SignUp() {
+  return (
     <PublicShell>
-      <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10 sm:px-6">
-        <Card>
-          <p className="mb-2 label-caps text-accent-text">Create account</p>
-          <h1 className="mb-6 text-3xl">Join DX Connect</h1>
-          {role === "choice" ? (
-            <SignUpRoleChoice onChooseSeeker={() => setRole("seeker")} />
-          ) : (
-            <SignUpForm onChooseRole={() => setRole("choice")} />
-          )}
-          <p className="mt-6 text-sm text-secondary">
-            Already registered?{" "}
-            <Link href="/sign-in" className="underline">
-              Sign in
-            </Link>
-          </p>
-          {process.env.NODE_ENV === "development" && (
-            <p className="mt-4 rounded-lg bg-accent-soft p-3 text-sm text-accent-soft-text">
-              Demo mode: no backend connected. Try seeker@demo.com, both@demo.com,
-              employer@demo.com, or admin@demo.com with Password123!.
-            </p>
-          )}
-        </Card>
+      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
+        <Suspense fallback={<p className="text-secondary">Loading sign up...</p>}>
+          <SignUpView />
+        </Suspense>
       </div>
     </PublicShell>
   );

@@ -4,6 +4,7 @@ import * as mock from "./mock";
 import type { AuthOperations, AuthProviderComponent } from "./types";
 
 export { useAuth } from "./context";
+export { DEMO_PASSWORD, DUPLICATE_EMAIL_MESSAGE } from "./types";
 export type * from "./types";
 
 export const AuthProvider: AuthProviderComponent = USE_MOCKS

@@ -63,6 +63,7 @@ export function AccountMenuDialog({
 }) {
   const groups = accountGroups(user);
   const canSwitchProfile = user.roles.includes("seeker") && user.roles.includes("employer");
+  const switchLabel = user.activeRole === "employer" ? "Switch to seeker" : "Switch to employer";
 
   function closeAfterNavigation() {
     onClose();
@@ -91,7 +92,7 @@ export function AccountMenuDialog({
               : "mt-3 text-[13px] font-semibold text-secondary underline underline-offset-4"
           }
         >
-          Switch profile
+          {switchLabel}
         </button>
       )}
     </div>

@@ -97,6 +97,14 @@
     "actions": []
   },
   {
+    "id": "seeker-welcome",
+    "path": "/seeker/welcome",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
     "id": "seeker-jobs",
     "path": "/seeker/jobs",
     "as": "seeker",
@@ -161,12 +169,28 @@
     "actions": []
   },
   {
+    "id": "seeker-settings-overview",
+    "path": "/seeker/settings",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
     "id": "seeker-settings",
     "path": "/seeker/settings/notifications",
     "as": "seeker",
     "widths": [1440, 390],
     "fullPage": true,
     "actions": []
+  },
+  {
+    "id": "seeker-settings-data-modal",
+    "path": "/seeker/settings",
+    "as": "seeker",
+    "widths": [1440, 390],
+    "fullPage": false,
+    "actions": [{ "click": "role=button[name=\"DOWNLOAD MY DATA\"]" }]
   },
   {
     "id": "seeker-reviews",

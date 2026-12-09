@@ -26,6 +26,7 @@ export type User = {
   emailVerified: boolean;
   seekerProfile?: SeekerProfile;
   employerProfileId?: string;
+  pendingBusinessName?: string;
 };
 
 export type Document = {

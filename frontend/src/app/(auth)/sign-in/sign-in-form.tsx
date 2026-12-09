@@ -6,14 +6,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { signInSchema } from "@/schemas/auth";
-import { useAuth } from "@/services/auth";
-import { Button, Card, Field, Input, PasswordInput } from "@/components/ui";
-import { roleDashboardHref } from "@/lib/auth-redirect";
 
-function safeNextPath(value: string | null) {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : null;
-}
+import { AlertCircle } from "lucide-react";
+
+import { Button, Field, Input, Note, PasswordInput, SectionLabel } from "@/components/ui";
+import { signInSchema } from "@/schemas/auth";
+import { DEMO_PASSWORD, useAuth } from "@/services/auth";
+import { USE_MOCKS } from "@/services/config";
+import { roleDashboardHref, safeNextPath } from "@/lib/auth-redirect";
 
 export function SignInForm() {
   const router = useRouter();
@@ -36,31 +36,22 @@ export function SignInForm() {
     return <p className="text-secondary">Restoring your account...</p>;
   }
 
-  async function submit(v: z.infer<typeof signInSchema>) {
+  async function submit(values: z.infer<typeof signInSchema>) {
     try {
-      const ok = await signIn(v.email, v.password);
+      const ok = await signIn(values.email, values.password);
       if (!ok) {
-        setMessage("Email or password is incorrect.");
-        return;
+        setMessage("That email and password do not match.");
       }
-      const path =
-        next ||
-        (v.email === "admin@demo.com"
-          ? "/admin/approvals"
-          : v.email === "employer@demo.com"
-            ? "/employer"
-            : "/seeker/dashboard");
-      router.push(path);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     }
   }
 
   return (
-    <Card>
-      <p className="mb-2 label-caps text-accent-text">Welcome back</p>
-      <h1 className="mb-6 text-3xl">Sign in</h1>
-      <form className="grid gap-4" onSubmit={handleSubmit(submit)}>
+    <div>
+      <SectionLabel label="WELCOME BACK" />
+      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">SIGN IN</h1>
+      <form className="mt-8 grid gap-5" onSubmit={handleSubmit(submit)}>
         <Field label="Email" error={errors.email?.message}>
           <Input type="email" autoComplete="email" {...register("email")} />
         </Field>
@@ -68,27 +59,31 @@ export function SignInForm() {
           <PasswordInput autoComplete="current-password" {...register("password")} />
         </Field>
         {message && (
-          <p className="text-sm text-danger" role="alert">
-            {message}
+          <p className="flex items-center gap-2 text-sm text-danger" role="alert">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{message}</span>
           </p>
         )}
-        <Button type="submit" loading={isSubmitting}>
-          Sign in
+        <Button type="submit" className="w-full" loading={isSubmitting}>
+          SIGN IN
         </Button>
       </form>
-      <div className="mt-5 flex justify-between text-sm text-secondary">
+      <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-secondary">
         <Link href="/sign-up" className="underline">
-          Create account
+          Create an account
         </Link>
         <Link href="/reset-password" className="underline">
-          Reset password
+          Forgot password?
         </Link>
       </div>
-      {process.env.NODE_ENV === "development" && (
-        <p className="mt-4 rounded-lg bg-accent-soft p-3 text-sm text-accent-soft-text">
-          Demo mode: no backend connected. Password: Password123!
-        </p>
+      {USE_MOCKS && (
+        <div className="mt-6">
+          <Note>
+            <strong>Demo mode.</strong> Use seeker@demo.com, employer@demo.com or both@demo.com with
+            the password {DEMO_PASSWORD}.
+          </Note>
+        </div>
       )}
-    </Card>
+    </div>
   );
 }

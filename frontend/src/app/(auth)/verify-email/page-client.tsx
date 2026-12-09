@@ -1,136 +1,138 @@
 "use client";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { resendVerification, useAuth, verifyEmail } from "@/services/auth";
-import { Button, ButtonLink, Card } from "@/components/ui";
+
+import { Button, Note, SectionLabel } from "@/components/ui";
 import { PublicShell } from "@/components/shells";
-import { roleDashboardHref } from "@/lib/auth-redirect";
+import { resendVerification, useAuth, verifyEmail } from "@/services/auth";
+import { USE_MOCKS } from "@/services/config";
+import { roleDashboardHref, safeNextPath } from "@/lib/auth-redirect";
+
+const RESEND_SECONDS = 30;
 
 function VerifyEmailView() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  const next = safeNextPath(params.get("next"));
+  const router = useRouter();
   const { user, markEmailVerified } = useAuth();
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) {
+      return;
+    }
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  const destination = next || (user ? roleDashboardHref(user.activeRole) : "/sign-in");
+
+  function finish() {
+    markEmailVerified();
+    router.push(destination);
+  }
+
   const verifyMutation = useMutation({
     mutationFn: verifyEmail,
     onSuccess: (result) => {
       if (result.ok) {
-        markEmailVerified();
+        finish();
       }
     },
   });
-  const resendMutation = useMutation({ mutationFn: resendVerification });
-  const dashboardHref = roleDashboardHref(user?.activeRole);
+  const resendMutation = useMutation({
+    mutationFn: resendVerification,
+    onSuccess: () => setCooldown(RESEND_SECONDS),
+  });
+  const demoMutation = useMutation({
+    mutationFn: () => verifyEmail("demo"),
+    onSuccess: (result) => {
+      if (result.ok) {
+        finish();
+      }
+    },
+  });
 
   return (
-    <PublicShell>
-      <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10">
-        <Card>
-          <p className="label-caps text-accent-text">Email verification</p>
-          {token ? (
-            <>
-              <h1 className="my-4 text-3xl">
-                {verifyMutation.isPending
-                  ? "Verifying your email"
-                  : verifyMutation.data?.ok
-                    ? "Email verified"
-                    : verifyMutation.data
-                      ? "Link expired"
-                      : "Verify your email"}
-              </h1>
-              {verifyMutation.isPending ? (
-                <p className="text-secondary">Checking your verification link...</p>
-              ) : verifyMutation.data?.ok ? (
-                <p className="text-secondary">Your account is ready to use.</p>
-              ) : verifyMutation.data ? (
-                <p className="text-secondary">
-                  This verification link has expired. Request a fresh link to continue.
-                </p>
-              ) : (
-                <p className="text-secondary">
-                  Confirm your email address to finish setting up your account.
-                </p>
-              )}
-              {verifyMutation.isError && (
-                <p className="mt-4 text-sm text-danger" role="alert">
-                  We could not verify this link. Try again.
-                </p>
-              )}
-              {resendMutation.isSuccess && (
-                <p className="mt-4 text-sm text-success" role="status">
-                  A fresh verification link has been sent.
-                </p>
-              )}
-              <div className="mt-6 flex flex-wrap gap-3">
-                {verifyMutation.data?.ok ? (
-                  <ButtonLink href={user ? dashboardHref : "/sign-in"}>
-                    {user ? "Go to dashboard" : "Sign in"}
-                  </ButtonLink>
-                ) : verifyMutation.data ? (
-                  <Button
-                    onClick={() => resendMutation.mutate()}
-                    loading={resendMutation.isPending}
-                  >
-                    Send new link
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={() => verifyMutation.mutate(token)}
-                    loading={verifyMutation.isPending}
-                  >
-                    Verify email
-                  </Button>
-                )}
-                {!verifyMutation.data?.ok && (
-                  <ButtonLink href="/sign-in" variant="outline">
-                    Back to sign in
-                  </ButtonLink>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <h1 className="my-4 text-3xl">
-                {resendMutation.isSuccess ? "Verification link sent" : "Check your inbox"}
-              </h1>
-              <p className="text-secondary">
-                {resendMutation.isSuccess
-                  ? "If your email needs verification, a fresh link has been sent."
-                  : "We sent a verification link to your email address."}
-              </p>
-              {resendMutation.isError && (
-                <p className="mt-4 text-sm text-danger" role="alert">
-                  We could not send a new link. Try again.
-                </p>
-              )}
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button onClick={() => resendMutation.mutate()} loading={resendMutation.isPending}>
-                  Resend verification
-                </Button>
-                <ButtonLink href="/sign-in" variant="outline">
-                  Back to sign in
-                </ButtonLink>
-              </div>
-            </>
-          )}
-          <p className="mt-5 text-sm text-muted">Demo mode: no email is sent.</p>
-        </Card>
+    <div>
+      <SectionLabel label="EMAIL VERIFICATION" />
+      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">CHECK YOUR EMAIL</h1>
+      <p className="mt-6 text-secondary">
+        We sent a verification link to{" "}
+        <span className="font-semibold text-ink">{user?.email ?? "your email address"}</span>.
+      </p>
+      <div className="mt-6 grid gap-3">
+        {token && (
+          <Button onClick={() => verifyMutation.mutate(token)} loading={verifyMutation.isPending}>
+            VERIFY EMAIL
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          disabled={cooldown > 0}
+          loading={resendMutation.isPending}
+          onClick={() => resendMutation.mutate()}
+        >
+          {cooldown > 0 ? `RESEND EMAIL IN ${cooldown}S` : "RESEND EMAIL"}
+        </Button>
+        {USE_MOCKS && (
+          <Button
+            variant="ghost"
+            loading={demoMutation.isPending}
+            onClick={() => demoMutation.mutate()}
+          >
+            VERIFY NOW (DEMO)
+          </Button>
+        )}
       </div>
-    </PublicShell>
+      {resendMutation.isSuccess && (
+        <p className="mt-4 text-sm text-success" role="status">
+          A fresh verification link has been sent.
+        </p>
+      )}
+      {resendMutation.isError && (
+        <p className="mt-4 text-sm text-danger" role="alert">
+          We could not send a new link. Try again.
+        </p>
+      )}
+      {verifyMutation.data && !verifyMutation.data.ok && (
+        <p className="mt-4 text-sm text-danger" role="alert">
+          This verification link has expired. Request a fresh link.
+        </p>
+      )}
+      {verifyMutation.isError && (
+        <p className="mt-4 text-sm text-danger" role="alert">
+          We could not verify this link. Try again.
+        </p>
+      )}
+      {USE_MOCKS && (
+        <div className="mt-6">
+          <Note>
+            <strong>Demo mode.</strong> No email is sent; use “Verify now (demo)”.
+          </Note>
+        </div>
+      )}
+      <p className="mt-8 text-sm text-secondary">
+        <Link href="/sign-in" className="underline">
+          Back to sign in
+        </Link>
+      </p>
+    </div>
   );
 }
 
 export default function VerifyEmail() {
   return (
-    <Suspense
-      fallback={
-        <PublicShell>
-          <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4 py-10">
-            <p className="text-secondary">Loading verification...</p>
-          </div>
-        </PublicShell>
-      }
-    >
-      <VerifyEmailView />
-    </Suspense>
+    <PublicShell>
+      <div className="mx-auto w-full max-w-[440px] px-4 py-12 sm:px-6">
+        <Suspense fallback={<p className="text-secondary">Loading verification...</p>}>
+          <VerifyEmailView />
+        </Suspense>
+      </div>
+    </PublicShell>
   );
 }

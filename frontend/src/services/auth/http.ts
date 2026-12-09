@@ -12,6 +12,7 @@ import {
 import { AuthContext } from "./context";
 import type { ActiveRole, User } from "@/types";
 import type { AuthContextValue, AuthOperations, AuthProviderComponent } from "./types";
+import { DUPLICATE_EMAIL_MESSAGE } from "./types";
 
 async function getSession() {
   const data = await apiRequest("/v1/auth/session", undefined, sessionResponseSchema);
@@ -101,17 +102,56 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
           .catch(() => undefined);
       },
       async registerSeeker(input) {
-        const data = await apiRequest(
-          "/v1/auth/register/seeker",
+        try {
+          const data = await apiRequest(
+            "/v1/auth/register/seeker",
+            {
+              method: "POST",
+              body: JSON.stringify({ ...input, acceptTerms: true }),
+            },
+            signInResponseSchema,
+          );
+          setSessionUser(data.user);
+          setToastMessage(`Signed in as ${data.user.email}`);
+          return true;
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 409) {
+            throw new Error(DUPLICATE_EMAIL_MESSAGE);
+          }
+          throw error;
+        }
+      },
+      async registerEmployer(input) {
+        try {
+          const data = await apiRequest(
+            "/v1/auth/register",
+            {
+              method: "POST",
+              body: JSON.stringify({ ...input, role: "employer", acceptTerms: true }),
+            },
+            signInResponseSchema,
+          );
+          setSessionUser(data.user);
+          setToastMessage(`Signed in as ${data.user.email}`);
+          return true;
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 409) {
+            throw new Error(DUPLICATE_EMAIL_MESSAGE);
+          }
+          throw error;
+        }
+      },
+      async addRole(role) {
+        await apiRequest(
+          "/v1/me/roles",
           {
             method: "POST",
-            body: JSON.stringify({ ...input, acceptTerms: true }),
+            body: JSON.stringify({ role }),
           },
-          signInResponseSchema,
+          okResponseSchema,
         );
-        setSessionUser(data.user);
-        setToastMessage(`Signed in as ${data.user.email}`);
-        return true;
+        const sessionUser = await getSession();
+        setSessionUser(sessionUser);
       },
     }),
     [isLoading, setSessionUser, toastMessage, user],

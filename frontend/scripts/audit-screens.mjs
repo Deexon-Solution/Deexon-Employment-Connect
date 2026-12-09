@@ -20,7 +20,7 @@ const PORT = 3100;
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SCREENSHOTS_DIR = path.join(ROOT, "screenshots");
 const PAGES_FILE = path.join(ROOT, "scripts", "audit-pages.json");
-const USERS_FILE = path.join(ROOT, "src", "mocks", "users.ts");
+const TYPES_FILE = path.join(ROOT, "src", "services", "auth", "types.ts");
 
 /**
  * Parse CLI flags into an options object.
@@ -58,10 +58,10 @@ function readShots() {
  * @returns {string}
  */
 function readDemoPassword() {
-  const source = readFileSync(USERS_FILE, "utf8");
-  const match = source.match(/demoPassword\s*=\s*"([^"]+)"/);
+  const source = readFileSync(TYPES_FILE, "utf8");
+  const match = source.match(/DEMO_PASSWORD\s*=\s*"([^"]+)"/);
   if (!match) {
-    throw new Error("Could not find demoPassword in src/mocks/users.ts");
+    throw new Error("Could not find DEMO_PASSWORD in src/services/auth/types.ts");
   }
   return match[1];
 }

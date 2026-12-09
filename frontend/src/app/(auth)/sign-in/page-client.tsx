@@ -2,29 +2,19 @@
 
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
-import { Card } from "@/components/ui";
+
 import { PublicShell } from "@/components/shells";
 
 const SignInForm = dynamic(() => import("./sign-in-form").then((module) => module.SignInForm), {
   ssr: false,
-  loading: () => (
-    <Card>
-      <p>Loading sign in...</p>
-    </Card>
-  ),
+  loading: () => <p className="text-secondary">Loading sign in...</p>,
 });
 
 export default function SignIn() {
   return (
     <PublicShell>
-      <div className="mx-auto grid min-h-[70vh] max-w-lg items-center px-4 py-10 sm:px-6">
-        <Suspense
-          fallback={
-            <Card>
-              <p>Loading sign in...</p>
-            </Card>
-          }
-        >
+      <div className="mx-auto grid min-h-[70vh] w-full max-w-[440px] items-center px-4 py-12 sm:px-6">
+        <Suspense fallback={<p className="text-secondary">Loading sign in...</p>}>
           <SignInForm />
         </Suspense>
       </div>

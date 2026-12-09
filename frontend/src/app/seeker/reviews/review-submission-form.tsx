@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
@@ -24,7 +24,6 @@ export function ReviewSubmissionForm({
   const {
     register,
     handleSubmit,
-    watch,
     control,
     reset,
     formState: { errors },
@@ -32,7 +31,7 @@ export function ReviewSubmissionForm({
     resolver: zodResolver(reviewSchema),
     defaultValues: { rating: 0, comment: "" },
   });
-  const rating = watch("rating") ?? 0;
+  const rating = useWatch({ control, name: "rating" }) ?? 0;
   const mutation = useMutation({
     mutationFn: (values: FormValues) =>
       createReview({

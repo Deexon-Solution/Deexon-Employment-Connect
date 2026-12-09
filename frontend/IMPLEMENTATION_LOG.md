@@ -390,3 +390,55 @@ This file is updated whenever frontend implementation work is completed. It reco
   moved by keyboard, and a review submitted into Written.
 - `both@demo.com` switched to the employer profile, all seeker routes had no horizontal overflow
   at 390px, and the browser reported no console errors.
+
+## 2026-12-09 — Sign-in and sign-up by role, verify email, reset password (P7a)
+
+### Added
+
+- `registerEmployer` in the auth context type, mock provider, and HTTP provider; the mock creates a
+  user with `roles: ["employer"]`, `activeRole: "employer"`, `emailVerified: false`, and
+  `pendingBusinessName` prefilled from `businessName`; HTTP posts to `/v1/auth/register` with
+  `role: "employer"`.
+- `addRole(role)` in the context type, mock provider, and HTTP provider; mock updates the stored
+  user and session, HTTP posts `POST /v1/me/roles` then refreshes the session.
+- Fixed mock `signIn` to search the `storedUsers` map (not only fixed demo users) so registered
+  users can sign in again after signing out.
+- Duplicate-email guard: mock and HTTP reject a registered email with
+  `DUPLICATE_EMAIL_MESSAGE` ("An account with this email already exists. Sign in instead."), shown
+  on the sign-up forms.
+- Role-first sign-up at `/sign-up`: seeker/employer choice cards with `?role=seeker|employer` in
+  the URL, then per-role forms (seeker or employer) with password checklist, terms checkbox, and
+  "Already have an account? Sign in".
+- Sign-in at `/sign-in` with WELCOME BACK / SIGN IN heading, email and password, primary SIGN IN,
+  demo-mode note, error icon on wrong details, and redirect to `next` or `roleDashboardHref()`.
+- Verify email (`/verify-email`) and reset password (`/reset-password`) restyled to the narrow
+  public column, with resend cooldown, demo verify button, and expired-link handling.
+
+### Changed
+
+- Welcome page `/seeker/welcome`: the step CONTINUE/FINISH button is now `primary` (was `gold`);
+  "SAVE AND FINISH LATER" stays `ghost`.
+- Seeker settings: "Add an employer profile" now calls `addRole("employer")` then routes to
+  `/employer/setup`.
+- Account and phone menus: show "Switch to employer" when the user has both roles
+  (`setActiveRole("employer")` then `/employer`).
+- Landing "I AM HIRING" button and the footer "Get verified" / "Post a job" links now point to
+  `/sign-up?role=employer` for guests (signed-in employers keep `/employer`).
+- Replaced React Hook Form `watch` with `useWatch` in sign-up and reset-password forms.
+
+### Note for the employer developer
+
+New employers arrive at `/employer/setup` with `activeRole: "employer"`, no `employerProfileId`
+yet, and `pendingBusinessName` on the user record to prefill the business name. `/employer/setup`
+is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` all pass (34 routes).
+- The `scripts/_walkthrough.mjs` Playwright script (port 3102) covers: seeker sign-up → verify →
+  `/seeker/welcome`; sign out then sign in with the same details; duplicate-email error; employer
+  sign-up → verify → `/employer/setup`; sign in as each demo user landing on the role dashboard;
+  `both@demo.com` switching to employer from the menu; keyboard-only navigation; and no horizontal
+  overflow at 390px on `/sign-in`, `/sign-up`, `/sign-up?role=seeker`, `/verify-email`, and
+  `/reset-password`.

@@ -9,14 +9,25 @@ import { useAuth } from "@/services/auth";
 type DataRequest = "download" | "delete";
 
 export default function Settings() {
-  const { user, setActiveRole } = useAuth();
+  const { user, setActiveRole, addRole } = useAuth();
   const router = useRouter();
   const [dataRequest, setDataRequest] = useState<DataRequest | null>(null);
+  const [addingRole, setAddingRole] = useState(false);
   const isEmployer = Boolean(user?.roles.includes("employer"));
 
   function switchToEmployer() {
     setActiveRole("employer");
     router.push("/employer");
+  }
+
+  async function addEmployerProfile() {
+    setAddingRole(true);
+    try {
+      await addRole("employer");
+      router.push("/employer/setup");
+    } finally {
+      setAddingRole(false);
+    }
   }
 
   return (
@@ -51,9 +62,14 @@ export default function Settings() {
               </Button>
             ) : (
               <div className="grid gap-2">
-                <ButtonLink href="/employer/setup" variant="outline" className="justify-self-start">
+                <Button
+                  variant="outline"
+                  loading={addingRole}
+                  className="justify-self-start"
+                  onClick={() => void addEmployerProfile()}
+                >
                   ADD AN EMPLOYER PROFILE
-                </ButtonLink>
+                </Button>
                 <p className="text-sm text-secondary">
                   Hire people with the same email. Your two profiles stay separate.
                 </p>

@@ -5,19 +5,18 @@ const passwordSchema = z
   .regex(/[A-Z]/, "Include an uppercase letter.")
   .regex(/[a-z]/, "Include a lowercase letter.")
   .regex(/\d/, "Include a number.");
-export const seekerSignUpSchema = z
-  .object({
-    fullName: z.string().min(2, "Enter your full name."),
-    email: z.string().email("Enter a valid email address."),
-    phone: z.string().regex(/^(\+234|0)[789]\d{9}$/, "Enter a valid Nigerian phone number."),
-    password: passwordSchema,
-    confirmPassword: z.string(),
-    terms: z.boolean().refine((value) => value, "You must accept the Terms and Privacy Policy."),
-  })
-  .refine((value) => value.password === value.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match.",
-  });
+const signUpFields = {
+  fullName: z.string().min(2, "Enter your full name."),
+  email: z.string().email("Enter a valid email address."),
+  phone: z.string().regex(/^(\+234|0)[789]\d{9}$/, "Enter a valid Nigerian phone number."),
+  password: passwordSchema,
+  terms: z.boolean().refine((value) => value, "You must accept the Terms and Privacy Policy."),
+};
+export const seekerSignUpSchema = z.object(signUpFields);
+export const employerSignUpSchema = z.object({
+  businessName: z.string().min(2, "Enter your business name."),
+  ...signUpFields,
+});
 export const signInSchema = z.object({
   email: z.string().email("Enter a valid email address."),
   password: z.string().min(1, "Enter your password."),

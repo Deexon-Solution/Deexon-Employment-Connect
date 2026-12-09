@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { Check } from "lucide-react";
 
@@ -11,7 +11,7 @@ export function Checkbox({
   label,
   className,
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label?: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode }) {
   return (
     <label className="relative flex min-h-11 items-center gap-3 text-[15px] text-ink">
       <input {...props} type="checkbox" className={cn("peer sr-only", className)} />

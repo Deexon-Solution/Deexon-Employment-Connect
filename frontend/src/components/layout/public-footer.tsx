@@ -1,37 +1,42 @@
+"use client";
+
 import Link from "next/link";
 
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { social, supportEmail, supportPhone } from "@/lib/site";
+import { useAuth } from "@/services/auth";
 
 const currentYear = new Date().getFullYear();
 
-const columns = [
-  {
-    heading: "For job seekers",
-    links: [
-      ["Find jobs", "/vacancies"],
-      ["How it works", "/#about"],
-      ["Safety tips", "/safety"],
-      ["Create an account", "/sign-up"],
-    ],
-  },
-  {
-    heading: "For employers",
-    links: [
-      ["Post a job", "/employer"],
-      ["Get verified", "/employer"],
-      ["Employer sign in", "/sign-in"],
-    ],
-  },
-  {
-    heading: "Company",
-    links: [
-      ["About Deexon Solutions", "/#about"],
-      ["Help centre", "/help"],
-      ["Contact us", "/contact"],
-    ],
-  },
-];
+function getColumns(employerHref: string) {
+  return [
+    {
+      heading: "For job seekers",
+      links: [
+        ["Find jobs", "/vacancies"],
+        ["How it works", "/#about"],
+        ["Safety tips", "/safety"],
+        ["Create an account", "/sign-up"],
+      ],
+    },
+    {
+      heading: "For employers",
+      links: [
+        ["Post a job", employerHref],
+        ["Get verified", employerHref],
+        ["Employer sign in", "/sign-in"],
+      ],
+    },
+    {
+      heading: "Company",
+      links: [
+        ["About Deexon Solutions", "/#about"],
+        ["Help centre", "/help"],
+        ["Contact us", "/contact"],
+      ],
+    },
+  ];
+}
 
 const socialLinks = [
   {
@@ -171,6 +176,10 @@ function ContactColumn() {
 }
 
 export function Footer() {
+  const { user } = useAuth();
+  const employerHref = user?.roles.includes("employer") ? "/employer" : "/sign-up?role=employer";
+  const columns = getColumns(employerHref);
+
   return (
     <footer className="overflow-hidden bg-ink text-on-dark">
       <div className="container-page flex flex-col gap-14 pt-[72px]">

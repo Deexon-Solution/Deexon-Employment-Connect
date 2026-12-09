@@ -16,30 +16,32 @@ Status: proposal only. No backend exists in this repository yet. This document i
 
 ### 1.1 Auth and shared helpers
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `AuthProvider` | `AuthProvider({ children }: { children: React.ReactNode })` | `app/providers.tsx` | None; owns auth state and session restore. |
-| `useAuth` | `useAuth(): AuthContextValue` | `app/providers.tsx`, `app/vacancies/page.tsx`, `app/seeker/SeekerShell.tsx`, `app/seeker/layout.tsx`, `app/seeker/dashboard/page.tsx`, `app/seeker/profile/page.tsx`, `app/seeker/jobs/page.tsx`, `app/(auth)/sign-in/page.tsx`, `app/(auth)/sign-up/page.tsx`, `app/(auth)/verify-email/page.tsx`, `components/vacancies.tsx`, `components/layout/account-menu.tsx` | None; React context only. |
-| `requestPasswordReset` | `requestPasswordReset(email: string): Promise<{ ok: true }>` | `app/(auth)/reset-password/page.tsx` | None; `useMutation`. |
-| `resetPassword` | `resetPassword(token: string, newPassword: string): Promise<TokenResult>` | `app/(auth)/reset-password/page.tsx` | None; `useMutation`. |
-| `verifyEmail` | `verifyEmail(token: string): Promise<TokenResult>` | `app/(auth)/verify-email/page.tsx` | None; `useMutation`. |
-| `resendVerification` | `resendVerification(): Promise<{ ok: true }>` | `app/(auth)/verify-email/page.tsx` | None; `useMutation`. |
-| `wait` | `wait<T>(value: T): Promise<T>` | `services/seeker/vacancies.ts`, `applications.ts`, `notifications.ts`, `profile.ts`, `reviews.ts` | None; mock-only latency helper. |
-| `isClosed` | `isClosed(vacancy: Vacancy): boolean` | `services/seeker/vacancies.ts`, `applications.ts` | None. |
-| `ownedEmployerId` | `ownedEmployerId(seekerId?: string): string \| undefined` | `services/seeker/vacancies.ts` | None. |
-| `profileFor` | `profileFor(seekerId?: string): SeekerProfile \| undefined` | `services/seeker/vacancies.ts`, `applications.ts` | None. |
-| `isOwnVacancy` | `isOwnVacancy(vacancy: Vacancy, seekerId?: string): boolean` | `services/seeker/applications.ts` | None. |
-| `matchesFilters` | `matchesFilters(vacancy: Vacancy, filters: VacancyFilters): boolean` | `services/seeker/vacancies.ts` | None. |
+| Export                 | Exact signature                                                           | Called from                                                                                                                                                                                                                                                                                                                                                          | Query key / cache behavior                 |
+| ---------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `AuthProvider`         | `AuthProvider({ children }: { children: React.ReactNode })`               | `app/providers.tsx`                                                                                                                                                                                                                                                                                                                                                  | None; owns auth state and session restore. |
+| `useAuth`              | `useAuth(): AuthContextValue`                                             | `app/providers.tsx`, `app/vacancies/page.tsx`, `app/seeker/SeekerShell.tsx`, `app/seeker/layout.tsx`, `app/seeker/dashboard/page.tsx`, `app/seeker/profile/page.tsx`, `app/seeker/jobs/page.tsx`, `app/(auth)/sign-in/page.tsx`, `app/(auth)/sign-up/page.tsx`, `app/(auth)/verify-email/page.tsx`, `components/vacancies.tsx`, `components/layout/account-menu.tsx` | None; React context only.                  |
+| `requestPasswordReset` | `requestPasswordReset(email: string): Promise<{ ok: true }>`              | `app/(auth)/reset-password/page.tsx`                                                                                                                                                                                                                                                                                                                                 | None; `useMutation`.                       |
+| `resetPassword`        | `resetPassword(token: string, newPassword: string): Promise<TokenResult>` | `app/(auth)/reset-password/page.tsx`                                                                                                                                                                                                                                                                                                                                 | None; `useMutation`.                       |
+| `verifyEmail`          | `verifyEmail(token: string): Promise<TokenResult>`                        | `app/(auth)/verify-email/page.tsx`                                                                                                                                                                                                                                                                                                                                   | None; `useMutation`.                       |
+| `resendVerification`   | `resendVerification(): Promise<{ ok: true }>`                             | `app/(auth)/verify-email/page.tsx`                                                                                                                                                                                                                                                                                                                                   | None; `useMutation`.                       |
+| `wait`                 | `wait<T>(value: T): Promise<T>`                                           | `services/seeker/vacancies.ts`, `applications.ts`, `notifications.ts`, `profile.ts`, `reviews.ts`                                                                                                                                                                                                                                                                    | None; mock-only latency helper.            |
+| `isClosed`             | `isClosed(vacancy: Vacancy): boolean`                                     | `services/seeker/vacancies.ts`, `applications.ts`                                                                                                                                                                                                                                                                                                                    | None.                                      |
+| `ownedEmployerId`      | `ownedEmployerId(seekerId?: string): string \| undefined`                 | `services/seeker/vacancies.ts`                                                                                                                                                                                                                                                                                                                                       | None.                                      |
+| `profileFor`           | `profileFor(seekerId?: string): SeekerProfile \| undefined`               | `services/seeker/vacancies.ts`, `applications.ts`                                                                                                                                                                                                                                                                                                                    | None.                                      |
+| `isOwnVacancy`         | `isOwnVacancy(vacancy: Vacancy, seekerId?: string): boolean`              | `services/seeker/applications.ts`                                                                                                                                                                                                                                                                                                                                    | None.                                      |
+| `matchesFilters`       | `matchesFilters(vacancy: Vacancy, filters: VacancyFilters): boolean`      | `services/seeker/vacancies.ts`                                                                                                                                                                                                                                                                                                                                       | None.                                      |
 
 `AuthContextValue` public methods are not module exports, but they are part of the swap surface:
 
-| Context member | Exact signature | Called from | Query key |
-|---|---|---|---|
-| `signIn` | `(email: string, password: string) => Promise<boolean>` | `app/(auth)/sign-in/page.tsx` | None. |
-| `signOut` | `() => void` | `app/seeker/SeekerShell.tsx`, `components/layout/account-menu.tsx` | None; must eventually clear the QueryClient. |
-| `setActiveRole` | `(role: ActiveRole) => void` | `components/layout/account-menu.tsx` | None; active role affects match/own-vacancy data. |
-| `markEmailVerified` | `() => void` | `app/(auth)/verify-email/page.tsx` | None; must refresh the server user, not only local state. |
-| `registerSeeker` | `(input: { fullName: string; email: string; phone: string; password: string }) => Promise<boolean>` | `app/(auth)/sign-up/page.tsx` | None. |
+| Context member      | Exact signature                                                                                                           | Called from                                                          | Query key                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------- |
+| `signIn`            | `(email: string, password: string) => Promise<boolean>`                                                                   | `app/(auth)/sign-in/page.tsx`                                        | None.                                                     |
+| `signOut`           | `() => void`                                                                                                              | `app/seeker/SeekerShell.tsx`, `components/layout/account-menu.tsx`   | None; must eventually clear the QueryClient.              |
+| `setActiveRole`     | `(role: ActiveRole) => void`                                                                                              | `components/layout/account-menu.tsx`                                 | None; active role affects match/own-vacancy data.         |
+| `markEmailVerified` | `() => void`                                                                                                              | `app/(auth)/verify-email/page.tsx`                                   | None; must refresh the server user, not only local state. |
+| `registerSeeker`    | `(input: { fullName: string; email: string; phone: string; password: string }) => Promise<boolean>`                       | `app/(auth)/sign-up/page.tsx`                                        | None.                                                     |
+| `registerEmployer`  | `(input: { fullName: string; email: string; phone: string; password: string; businessName: string }) => Promise<boolean>` | `app/(auth)/sign-up/page.tsx`                                        | None.                                                     |
+| `addRole`           | `(role: "seeker" \| "employer") => Promise<void>`                                                                         | `app/seeker/settings/page.tsx`, `components/layout/account-menu.tsx` | None; refresh session after the role change.              |
 
 Other auth exports: `TokenResult = { ok: true } | { ok: false; reason: "expired" }` (type).
 
@@ -47,71 +49,71 @@ Other shared exports: `saved: Set<string>` (seeded with `vac-1`, `vac-5`) and `s
 
 ### 1.2 Vacancies
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `listVacancies` | `listVacancies(filters: VacancyFilters = {}, viewerId?: string): Promise<Vacancy[]>` | `app/vacancies/page.tsx`, `app/seeker/jobs/page.tsx` | `["public-vacancies", filters, user?.id]`; `["seeker-jobs", tab, filters, showAll, user?.id]`. |
-| `getVacancy` | `getVacancy(slugOrId: string): Promise<Vacancy \| undefined>` | `app/vacancies/[slug]/page.tsx`, `app/seeker/jobs/[slug]/page.tsx`, `app/seeker/applications/page.tsx`, `app/seeker/applications/[id]/page.tsx` | None; `useEffect` + local state. |
-| `getMatches` | `getMatches(showAll = false, viewerId?: string, filters: VacancyFilters = {}): Promise<Array<{ vacancy: Vacancy; score: number; reasons: string[] }>>` | `app/seeker/jobs/page.tsx` | `["seeker-jobs", tab, filters, showAll, user?.id]`. |
-| `saveVacancy` | `saveVacancy(id: string): Promise<boolean>` | `components/vacancies.tsx` (`VacancyCard`, `VacancyDetail`) | No own key; callers invalidate `["seeker-jobs"]` and `["saved-vacancies"]`. |
-| `listSavedVacancies` | `listSavedVacancies(filters: VacancyFilters = {}): Promise<Vacancy[]>` | `app/seeker/dashboard/page.tsx`, `app/seeker/jobs/page.tsx` (saved tab), `app/seeker/saved/page.tsx` | `["saved-vacancies"]` on the saved page; `["seeker-jobs", ...]` on the jobs page; no key on dashboard. |
-| `getEmployer` | `getEmployer(id: string): Employer \| undefined` | `components/vacancies.tsx` (`VacancyCard`, `VacancyDetail`) | None; synchronous render-time lookup. |
-| `getSavedIds` | `getSavedIds(): Set<string>` | `components/vacancies.tsx` (`VacancyCard`) | None; synchronous render-time lookup. |
+| Export               | Exact signature                                                                                                                                        | Called from                                                                                                                                     | Query key / cache behavior                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `listVacancies`      | `listVacancies(filters: VacancyFilters = {}, viewerId?: string): Promise<Vacancy[]>`                                                                   | `app/vacancies/page.tsx`, `app/seeker/jobs/page.tsx`                                                                                            | `["public-vacancies", filters, user?.id]`; `["seeker-jobs", tab, filters, showAll, user?.id]`.         |
+| `getVacancy`         | `getVacancy(slugOrId: string): Promise<Vacancy \| undefined>`                                                                                          | `app/vacancies/[slug]/page.tsx`, `app/seeker/jobs/[slug]/page.tsx`, `app/seeker/applications/page.tsx`, `app/seeker/applications/[id]/page.tsx` | None; `useEffect` + local state.                                                                       |
+| `getMatches`         | `getMatches(showAll = false, viewerId?: string, filters: VacancyFilters = {}): Promise<Array<{ vacancy: Vacancy; score: number; reasons: string[] }>>` | `app/seeker/jobs/page.tsx`                                                                                                                      | `["seeker-jobs", tab, filters, showAll, user?.id]`.                                                    |
+| `saveVacancy`        | `saveVacancy(id: string): Promise<boolean>`                                                                                                            | `components/vacancies.tsx` (`VacancyCard`, `VacancyDetail`)                                                                                     | No own key; callers invalidate `["seeker-jobs"]` and `["saved-vacancies"]`.                            |
+| `listSavedVacancies` | `listSavedVacancies(filters: VacancyFilters = {}): Promise<Vacancy[]>`                                                                                 | `app/seeker/dashboard/page.tsx`, `app/seeker/jobs/page.tsx` (saved tab), `app/seeker/saved/page.tsx`                                            | `["saved-vacancies"]` on the saved page; `["seeker-jobs", ...]` on the jobs page; no key on dashboard. |
+| `getEmployer`        | `getEmployer(id: string): Employer \| undefined`                                                                                                       | `components/vacancies.tsx` (`VacancyCard`, `VacancyDetail`)                                                                                     | None; synchronous render-time lookup.                                                                  |
+| `getSavedIds`        | `getSavedIds(): Set<string>`                                                                                                                           | `components/vacancies.tsx` (`VacancyCard`)                                                                                                      | None; synchronous render-time lookup.                                                                  |
 
 ### 1.3 Applications and offers
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `apply` | `apply(vacancyId: string, seekerId = store.profile.userId): Promise<Application>` | `components/vacancies.tsx` (`VacancyDetail`) | None; no invalidation after success today. |
-| `withdraw` | `withdraw(applicationId: string): Promise<Application>` | `app/seeker/applications/[id]/page.tsx` | None; page uses local state and reloads manually. |
-| `listApplications` | `listApplications(): Promise<Application[]>` | `app/seeker/dashboard/page.tsx`, `app/seeker/applications/page.tsx`, `app/seeker/offers/page.tsx` | None; each page uses `useEffect` + `useState`. |
-| `getApplication` | `getApplication(id: string): Promise<Application \| undefined>` | `app/seeker/applications/[id]/page.tsx` | None; `useEffect` + local state. |
-| `acceptOffer` | `acceptOffer(id: string): Promise<Application>` | `app/seeker/offers/page.tsx` | None; page calls `load()` after mutation. |
-| `declineOffer` | `declineOffer(id: string): Promise<Application>` | `app/seeker/offers/page.tsx` | None; page calls `load()` after mutation. |
-| `confirmPlacement` | `confirmPlacement(id: string): Promise<Application>` | No current caller | None. |
-| `getApplicationStatusLabel` | `getApplicationStatusLabel(status: ApplicationStatus): string` | No current caller | None; pure formatter. |
+| Export                      | Exact signature                                                                   | Called from                                                                                       | Query key / cache behavior                        |
+| --------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `apply`                     | `apply(vacancyId: string, seekerId = store.profile.userId): Promise<Application>` | `components/vacancies.tsx` (`VacancyDetail`)                                                      | None; no invalidation after success today.        |
+| `withdraw`                  | `withdraw(applicationId: string): Promise<Application>`                           | `app/seeker/applications/[id]/page.tsx`                                                           | None; page uses local state and reloads manually. |
+| `listApplications`          | `listApplications(): Promise<Application[]>`                                      | `app/seeker/dashboard/page.tsx`, `app/seeker/applications/page.tsx`, `app/seeker/offers/page.tsx` | None; each page uses `useEffect` + `useState`.    |
+| `getApplication`            | `getApplication(id: string): Promise<Application \| undefined>`                   | `app/seeker/applications/[id]/page.tsx`                                                           | None; `useEffect` + local state.                  |
+| `acceptOffer`               | `acceptOffer(id: string): Promise<Application>`                                   | `app/seeker/offers/page.tsx`                                                                      | None; page calls `load()` after mutation.         |
+| `declineOffer`              | `declineOffer(id: string): Promise<Application>`                                  | `app/seeker/offers/page.tsx`                                                                      | None; page calls `load()` after mutation.         |
+| `confirmPlacement`          | `confirmPlacement(id: string): Promise<Application>`                              | No current caller                                                                                 | None.                                             |
+| `getApplicationStatusLabel` | `getApplicationStatusLabel(status: ApplicationStatus): string`                    | No current caller                                                                                 | None; pure formatter.                             |
 
 ### 1.4 Profile and skills
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `getProfileCompleteness` | `getProfileCompleteness(input: SeekerProfile = store.profile): { percent: number; missing: Array<{ key: string; label: string; href: string }> }` | `app/seeker/dashboard/page.tsx` (no arg), `app/seeker/profile/page.tsx` (profile arg) | None; synchronous, client-derived. |
-| `getProfile` | `getProfile(): Promise<SeekerProfile>` | `app/seeker/profile/page.tsx` | None; `useEffect` + local state. |
-| `updateProfile` | `updateProfile(input: Partial<SeekerProfile>): Promise<SeekerProfile>` | `app/seeker/profile/page.tsx` | None; autosaves on change/blur. |
-| `searchSkills` | `searchSkills(query: string): Promise<string[]>` | `app/seeker/profile/page.tsx` | None; direct call from an input handler. |
-| `listSkills` | `listSkills(): Promise<string[]>` | `components/job-filters.tsx` | `["skills"]`, `staleTime: Infinity`. |
+| Export                   | Exact signature                                                                                                                                   | Called from                                                                           | Query key / cache behavior               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `getProfileCompleteness` | `getProfileCompleteness(input: SeekerProfile = store.profile): { percent: number; missing: Array<{ key: string; label: string; href: string }> }` | `app/seeker/dashboard/page.tsx` (no arg), `app/seeker/profile/page.tsx` (profile arg) | None; synchronous, client-derived.       |
+| `getProfile`             | `getProfile(): Promise<SeekerProfile>`                                                                                                            | `app/seeker/profile/page.tsx`                                                         | None; `useEffect` + local state.         |
+| `updateProfile`          | `updateProfile(input: Partial<SeekerProfile>): Promise<SeekerProfile>`                                                                            | `app/seeker/profile/page.tsx`                                                         | None; autosaves on change/blur.          |
+| `searchSkills`           | `searchSkills(query: string): Promise<string[]>`                                                                                                  | `app/seeker/profile/page.tsx`                                                         | None; direct call from an input handler. |
+| `listSkills`             | `listSkills(): Promise<string[]>`                                                                                                                 | `components/job-filters.tsx`                                                          | `["skills"]`, `staleTime: Infinity`.     |
 
 ### 1.5 Notifications and preferences
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `reportListing` | `reportListing(id: string, reason: string): Promise<boolean>` | `components/vacancies.tsx` (`VacancyDetail`) | None. |
-| `listNotifications` | `listNotifications(): Promise<Notification[]>` | `app/seeker/notifications/page.tsx` | None; `useEffect` + local state. |
-| `getUnreadCount` | `getUnreadCount(): Promise<number>` | `app/seeker/SeekerShell.tsx` | `["unread-count"]`. |
-| `markRead` | `markRead(id: string): Promise<Notification \| undefined>` | `app/seeker/notifications/page.tsx` | None directly; caller invalidates `["unread-count"]`. |
-| `getNotificationPreferences` | `getNotificationPreferences(): Promise<NotificationPreference[]>` | `app/seeker/settings/notifications/page.tsx` | None; `useEffect` + local state. |
+| Export                          | Exact signature                                                                                     | Called from                                  | Query key / cache behavior                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------- |
+| `reportListing`                 | `reportListing(id: string, reason: string): Promise<boolean>`                                       | `components/vacancies.tsx` (`VacancyDetail`) | None.                                                       |
+| `listNotifications`             | `listNotifications(): Promise<Notification[]>`                                                      | `app/seeker/notifications/page.tsx`          | None; `useEffect` + local state.                            |
+| `getUnreadCount`                | `getUnreadCount(): Promise<number>`                                                                 | `app/seeker/SeekerShell.tsx`                 | `["unread-count"]`.                                         |
+| `markRead`                      | `markRead(id: string): Promise<Notification \| undefined>`                                          | `app/seeker/notifications/page.tsx`          | None directly; caller invalidates `["unread-count"]`.       |
+| `getNotificationPreferences`    | `getNotificationPreferences(): Promise<NotificationPreference[]>`                                   | `app/seeker/settings/notifications/page.tsx` | None; `useEffect` + local state.                            |
 | `updateNotificationPreferences` | `updateNotificationPreferences(input: NotificationPreference[]): Promise<NotificationPreference[]>` | `app/seeker/settings/notifications/page.tsx` | None; optimistic local state, then overwrite from response. |
 
 ### 1.6 Reviews
 
-| Export | Exact signature | Called from | Query key / cache behavior |
-|---|---|---|---|
-| `createReview` | `createReview(input: { placementId: string; employerId: string; rating: number; comment: string }): Promise<Review>` | `app/seeker/reviews/page.tsx` | No own key; caller invalidates `["reviewable-placements"]` and `["my-reviews"]`. |
-| `listReviewablePlacements` | `listReviewablePlacements(): Promise<ReviewablePlacement[]>` | `app/seeker/reviews/page.tsx` | `["reviewable-placements"]`. |
-| `listMyReviews` | `listMyReviews(): Promise<Review[]>` | `app/seeker/reviews/page.tsx` | `["my-reviews"]`. |
+| Export                     | Exact signature                                                                                                      | Called from                   | Query key / cache behavior                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------- |
+| `createReview`             | `createReview(input: { placementId: string; employerId: string; rating: number; comment: string }): Promise<Review>` | `app/seeker/reviews/page.tsx` | No own key; caller invalidates `["reviewable-placements"]` and `["my-reviews"]`. |
+| `listReviewablePlacements` | `listReviewablePlacements(): Promise<ReviewablePlacement[]>`                                                         | `app/seeker/reviews/page.tsx` | `["reviewable-placements"]`.                                                     |
+| `listMyReviews`            | `listMyReviews(): Promise<Review[]>`                                                                                 | `app/seeker/reviews/page.tsx` | `["my-reviews"]`.                                                                |
 
 Other review export: `ReviewablePlacement = { id: string; employerId: string; employerName: string; vacancyTitle: string; confirmedAt?: string }` (type).
 
 ### 1.7 Query-key inventory
 
-| Key | Owner | Notes |
-|---|---|---|
-| `["public-vacancies", filters, user?.id]` | `app/vacancies/page.tsx:35-38` | Public list; viewer id is in the key even for guests. |
+| Key                                                | Owner                            | Notes                                                              |
+| -------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------ |
+| `["public-vacancies", filters, user?.id]`          | `app/vacancies/page.tsx:35-38`   | Public list; viewer id is in the key even for guests.              |
 | `["seeker-jobs", tab, filters, showAll, user?.id]` | `app/seeker/jobs/page.tsx:44-54` | One key covers matches, all, and saved tabs; shape differs by tab. |
-| `["saved-vacancies"]` | `app/seeker/saved/page.tsx:9` | No filters or user id. |
-| `["unread-count"]` | `app/seeker/SeekerShell.tsx:13` | Invalidated by `markRead`. |
-| `["reviewable-placements"]` | `app/seeker/reviews/page.tsx:18` | Invalidated after `createReview`. |
-| `["my-reviews"]` | `app/seeker/reviews/page.tsx:19` | Invalidated after `createReview`. |
-| `["skills"]` | `components/job-filters.tsx:40` | `staleTime: Infinity`. |
+| `["saved-vacancies"]`                              | `app/seeker/saved/page.tsx:9`    | No filters or user id.                                             |
+| `["unread-count"]`                                 | `app/seeker/SeekerShell.tsx:13`  | Invalidated by `markRead`.                                         |
+| `["reviewable-placements"]`                        | `app/seeker/reviews/page.tsx:18` | Invalidated after `createReview`.                                  |
+| `["my-reviews"]`                                   | `app/seeker/reviews/page.tsx:19` | Invalidated after `createReview`.                                  |
+| `["skills"]`                                       | `components/job-filters.tsx:40`  | `staleTime: Infinity`.                                             |
 
 Pages without query keys: dashboard, applications, application detail, notifications, offers, profile, notification settings, auth pages. These use `useEffect`/`useState` and will keep stale data after mutations unless converted.
 
@@ -208,15 +210,15 @@ type ErrorBody = {
 
 Required mappings:
 
-| Status | `code` examples | UI behavior |
-|---|---|---|
-| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `SESSION_EXPIRED` | Sign-in or session-refresh flow. |
-| 403 | `FORBIDDEN`, `EMAIL_NOT_VERIFIED`, `ROLE_NOT_ALLOWED` | Inline message; link to verification/profile. |
-| 404 | `NOT_FOUND` | `ErrorState` or route not-found; do not leak ownership. |
-| 409 | `DUPLICATE_APPLICATION`, `VACANCY_CLOSED`, `OWN_VACANCY`, `INVALID_STATE_TRANSITION`, `ALREADY_REVIEWED` | Inline conflict message; refetch. |
-| 422 | `VALIDATION_ERROR`, `PROFILE_INCOMPLETE` | Map `details` to form fields or a summary. |
-| 429 | `RATE_LIMITED` | Show retry-after copy; disable submit. |
-| 5xx | `INTERNAL`, `UPSTREAM_ERROR` | Generic retry state with request id. |
+| Status | `code` examples                                                                                          | UI behavior                                             |
+| ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 401    | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `SESSION_EXPIRED`                                                | Sign-in or session-refresh flow.                        |
+| 403    | `FORBIDDEN`, `EMAIL_NOT_VERIFIED`, `ROLE_NOT_ALLOWED`                                                    | Inline message; link to verification/profile.           |
+| 404    | `NOT_FOUND`                                                                                              | `ErrorState` or route not-found; do not leak ownership. |
+| 409    | `DUPLICATE_APPLICATION`, `VACANCY_CLOSED`, `OWN_VACANCY`, `INVALID_STATE_TRANSITION`, `ALREADY_REVIEWED` | Inline conflict message; refetch.                       |
+| 422    | `VALIDATION_ERROR`, `PROFILE_INCOMPLETE`                                                                 | Map `details` to form fields or a summary.              |
+| 429    | `RATE_LIMITED`                                                                                           | Show retry-after copy; disable submit.                  |
+| 5xx    | `INTERNAL`, `UPSTREAM_ERROR`                                                                             | Generic retry state with request id.                    |
 
 ### 3.4 Pagination, filtering, and sorting
 
@@ -256,7 +258,8 @@ Add a key factory and use it everywhere:
 
 ```ts
 export const queryKeys = {
-  publicVacancies: (filters: VacancyFilters) => ["public-vacancies", filters] as const,
+  publicVacancies: (filters: VacancyFilters) =>
+    ["public-vacancies", filters] as const,
   seekerJobs: (tab: string, filters: VacancyFilters, showAll: boolean) =>
     ["seeker-jobs", tab, filters, showAll] as const,
   savedVacancies: () => ["saved-vacancies"] as const,
@@ -290,62 +293,72 @@ Rules:
 
 ### 3.7 Endpoint map
 
-| Service function | Method and path | Auth | Success response | Notes |
-|---|---|---|---|---|
-| session restore | `GET /v1/auth/session` | Cookie (optional) | `{ user: User \| null }` | 200 even when signed out. |
-| `signIn` | `POST /v1/auth/sign-in` | Public | `{ user: User }` | Sets session cookie. |
-| `signOut` | `POST /v1/auth/sign-out` | Auth | `204` | Clears cookie. |
-| `registerSeeker` | `POST /v1/auth/register/seeker` | Public | `{ user: User }` | 201; no password in response. |
-| `setActiveRole` | `PATCH /v1/me/active-role` | Auth | `{ user: User }` | Validates role membership. |
-| `requestPasswordReset` | `POST /v1/auth/password-reset/request` | Public | `{ ok: true }` | 202; always generic. |
-| `resetPassword` | `POST /v1/auth/password-reset/confirm` | Public | `{ ok: true }` | 410/`TOKEN_EXPIRED` maps to `reason: "expired"`. |
-| `verifyEmail` | `POST /v1/auth/email-verification/confirm` | Public | `{ ok: true; user?: User }` | 410/`TOKEN_EXPIRED` maps to `reason: "expired"`. |
-| `resendVerification` | `POST /v1/auth/email-verification/resend` | Auth or email | `{ ok: true }` | 202. |
-| `listVacancies` | `GET /v1/vacancies` | Optional | `Page<Vacancy>` | Server adds `ownVacancy`/`saved`; no viewer id. |
-| `getVacancy` | `GET /v1/vacancies/{idOrSlug}` | Optional | `Vacancy` | 404 for absent/closed as policy dictates. |
-| `getMatches` | `GET /v1/me/matches` | Auth | `Page<{ vacancy: Vacancy; score: number; reasons: string[] }>` | Server uses profile. |
-| `listSavedVacancies` | `GET /v1/me/saved-vacancies` | Auth | `Page<Vacancy>` | Filter params supported. |
-| `getSavedIds` | `GET /v1/me/saved-vacancy-ids` | Auth | `{ ids: string[] }` | Async replacement; preferably use `vacancy.saved`. |
-| `saveVacancy` | `PUT /v1/me/saved-vacancies/{vacancyId}` and `DELETE` | Auth | `{ saved: true }` / `{ saved: false }` | Preferred over toggle. |
-| `getEmployer` | `GET /v1/employers/{id}` | Public | `Employer` | Prefer embedding `employer` in vacancy responses. |
-| `listSkills` | `GET /v1/skills` | Public | `{ items: string[] }` | Sorted taxonomy. |
-| `searchSkills` | `GET /v1/skills?q={query}&limit=10` | Public | `{ items: string[] }` | Same endpoint. |
-| `getProfile` | `GET /v1/me/seeker-profile` | Auth | `SeekerProfile` | Never expose another seeker's profile. |
-| `updateProfile` | `PATCH /v1/me/seeker-profile` | Auth | `SeekerProfile` | Partial body; optional version/If-Match. |
-| `getProfileCompleteness` | None | n/a | n/a | Keep pure client function; optional server metrics endpoint later. |
-| `apply` | `POST /v1/applications` | Auth | `Application` | Body `{ vacancyId }`; Idempotency-Key. |
-| `listApplications` | `GET /v1/me/applications` | Auth | `Page<Application>` | Optional status filter. |
-| `getApplication` | `GET /v1/me/applications/{id}` | Auth | `Application` | Ownership enforced. |
-| `withdraw` | `POST /v1/me/applications/{id}/withdraw` | Auth | `Application` | State transition; Idempotency-Key. |
-| `acceptOffer` | `POST /v1/me/applications/{id}/offer/accept` | Auth | `Application` | State transition. |
-| `declineOffer` | `POST /v1/me/applications/{id}/offer/decline` | Auth | `Application` | State transition. |
-| `confirmPlacement` | `POST /v1/me/applications/{id}/placement/confirm` | Auth | `Application` | Future UI; state transition. |
-| `getApplicationStatusLabel` | None | n/a | n/a | Keep pure formatter or remove. |
-| `listNotifications` | `GET /v1/me/notifications` | Auth | `Page<Notification> & { unreadCount: number }` | Server-scoped. |
-| `getUnreadCount` | `GET /v1/me/notifications/unread-count` | Auth | `{ count: number }` | Service unwraps to number. |
-| `markRead` | `PATCH /v1/me/notifications/{id}` | Auth | `Notification` | Body `{ read: true }`; idempotent. |
-| `getNotificationPreferences` | `GET /v1/me/notification-preferences` | Auth | `{ items: NotificationPreference[] }` | Locked flags server-owned. |
-| `updateNotificationPreferences` | `PATCH /v1/me/notification-preferences` | Auth | `{ items: NotificationPreference[] }` | Body only mutable `{ event, enabled }` entries. |
-| `reportListing` | `POST /v1/vacancies/{id}/reports` | Auth | `{ id: string; status: "RECEIVED" }` | 202; service maps to `true`. |
-| `listReviewablePlacements` | `GET /v1/me/reviewable-placements` | Auth | `{ items: ReviewablePlacement[] }` | Only confirmed, unreviewed placements. |
-| `listMyReviews` | `GET /v1/me/reviews` | Auth | `{ items: Review[] }` | Reviewer-scoped. |
-| `createReview` | `POST /v1/me/reviews` | Auth | `Review` | Body `{ placementId, rating, comment }`; employer derived. |
+| Service function                | Method and path                                       | Auth              | Success response                                               | Notes                                                                              |
+| ------------------------------- | ----------------------------------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| session restore                 | `GET /v1/auth/session`                                | Cookie (optional) | `{ user: User \| null }`                                       | 200 even when signed out.                                                          |
+| `signIn`                        | `POST /v1/auth/sign-in`                               | Public            | `{ user: User }`                                               | Sets session cookie.                                                               |
+| `signOut`                       | `POST /v1/auth/sign-out`                              | Auth              | `204`                                                          | Clears cookie.                                                                     |
+| `registerSeeker`                | `POST /v1/auth/register/seeker`                       | Public            | `{ user: User }`                                               | 201; `409 EMAIL_TAKEN` for a registered email; no password in response.            |
+| `registerEmployer`              | `POST /v1/auth/register`                              | Public            | `{ user: User }`                                               | 201; body includes `role: "employer"`; `409 EMAIL_TAKEN`; no password in response. |
+| `addRole`                       | `POST /v1/me/roles`                                   | Auth              | `{ ok: true }`                                                 | Adds role membership; client refreshes `GET /v1/auth/session`.                     |
+| `setActiveRole`                 | `PATCH /v1/me/active-role`                            | Auth              | `{ user: User }`                                               | Validates role membership.                                                         |
+| `requestPasswordReset`          | `POST /v1/auth/password-reset/request`                | Public            | `{ ok: true }`                                                 | 202; always generic.                                                               |
+| `resetPassword`                 | `POST /v1/auth/password-reset/confirm`                | Public            | `{ ok: true }`                                                 | 410/`TOKEN_EXPIRED` maps to `reason: "expired"`.                                   |
+| `verifyEmail`                   | `POST /v1/auth/email-verification/confirm`            | Public            | `{ ok: true; user?: User }`                                    | 410/`TOKEN_EXPIRED` maps to `reason: "expired"`.                                   |
+| `resendVerification`            | `POST /v1/auth/email-verification/resend`             | Auth or email     | `{ ok: true }`                                                 | 202.                                                                               |
+| `listVacancies`                 | `GET /v1/vacancies`                                   | Optional          | `Page<Vacancy>`                                                | Server adds `ownVacancy`/`saved`; no viewer id.                                    |
+| `getVacancy`                    | `GET /v1/vacancies/{idOrSlug}`                        | Optional          | `Vacancy`                                                      | 404 for absent/closed as policy dictates.                                          |
+| `getMatches`                    | `GET /v1/me/matches`                                  | Auth              | `Page<{ vacancy: Vacancy; score: number; reasons: string[] }>` | Server uses profile.                                                               |
+| `listSavedVacancies`            | `GET /v1/me/saved-vacancies`                          | Auth              | `Page<Vacancy>`                                                | Filter params supported.                                                           |
+| `getSavedIds`                   | `GET /v1/me/saved-vacancy-ids`                        | Auth              | `{ ids: string[] }`                                            | Async replacement; preferably use `vacancy.saved`.                                 |
+| `saveVacancy`                   | `PUT /v1/me/saved-vacancies/{vacancyId}` and `DELETE` | Auth              | `{ saved: true }` / `{ saved: false }`                         | Preferred over toggle.                                                             |
+| `getEmployer`                   | `GET /v1/employers/{id}`                              | Public            | `Employer`                                                     | Prefer embedding `employer` in vacancy responses.                                  |
+| `listSkills`                    | `GET /v1/skills`                                      | Public            | `{ items: string[] }`                                          | Sorted taxonomy.                                                                   |
+| `searchSkills`                  | `GET /v1/skills?q={query}&limit=10`                   | Public            | `{ items: string[] }`                                          | Same endpoint.                                                                     |
+| `getProfile`                    | `GET /v1/me/seeker-profile`                           | Auth              | `SeekerProfile`                                                | Never expose another seeker's profile.                                             |
+| `updateProfile`                 | `PATCH /v1/me/seeker-profile`                         | Auth              | `SeekerProfile`                                                | Partial body; optional version/If-Match.                                           |
+| `getProfileCompleteness`        | None                                                  | n/a               | n/a                                                            | Keep pure client function; optional server metrics endpoint later.                 |
+| `apply`                         | `POST /v1/applications`                               | Auth              | `Application`                                                  | Body `{ vacancyId }`; Idempotency-Key.                                             |
+| `listApplications`              | `GET /v1/me/applications`                             | Auth              | `Page<Application>`                                            | Optional status filter.                                                            |
+| `getApplication`                | `GET /v1/me/applications/{id}`                        | Auth              | `Application`                                                  | Ownership enforced.                                                                |
+| `withdraw`                      | `POST /v1/me/applications/{id}/withdraw`              | Auth              | `Application`                                                  | State transition; Idempotency-Key.                                                 |
+| `acceptOffer`                   | `POST /v1/me/applications/{id}/offer/accept`          | Auth              | `Application`                                                  | State transition.                                                                  |
+| `declineOffer`                  | `POST /v1/me/applications/{id}/offer/decline`         | Auth              | `Application`                                                  | State transition.                                                                  |
+| `confirmPlacement`              | `POST /v1/me/applications/{id}/placement/confirm`     | Auth              | `Application`                                                  | Future UI; state transition.                                                       |
+| `getApplicationStatusLabel`     | None                                                  | n/a               | n/a                                                            | Keep pure formatter or remove.                                                     |
+| `listNotifications`             | `GET /v1/me/notifications`                            | Auth              | `Page<Notification> & { unreadCount: number }`                 | Server-scoped.                                                                     |
+| `getUnreadCount`                | `GET /v1/me/notifications/unread-count`               | Auth              | `{ count: number }`                                            | Service unwraps to number.                                                         |
+| `markRead`                      | `PATCH /v1/me/notifications/{id}`                     | Auth              | `Notification`                                                 | Body `{ read: true }`; idempotent.                                                 |
+| `getNotificationPreferences`    | `GET /v1/me/notification-preferences`                 | Auth              | `{ items: NotificationPreference[] }`                          | Locked flags server-owned.                                                         |
+| `updateNotificationPreferences` | `PATCH /v1/me/notification-preferences`               | Auth              | `{ items: NotificationPreference[] }`                          | Body only mutable `{ event, enabled }` entries.                                    |
+| `reportListing`                 | `POST /v1/vacancies/{id}/reports`                     | Auth              | `{ id: string; status: "RECEIVED" }`                           | 202; service maps to `true`.                                                       |
+| `listReviewablePlacements`      | `GET /v1/me/reviewable-placements`                    | Auth              | `{ items: ReviewablePlacement[] }`                             | Only confirmed, unreviewed placements.                                             |
+| `listMyReviews`                 | `GET /v1/me/reviews`                                  | Auth              | `{ items: Review[] }`                                          | Reviewer-scoped.                                                                   |
+| `createReview`                  | `POST /v1/me/reviews`                                 | Auth              | `Review`                                                       | Body `{ placementId, rating, comment }`; employer derived.                         |
 
 Upload support not currently in `services/`:
 
-| Feature | Method and path | Auth | Success response |
-|---|---|---|---|
-| Upload CV/certificate | `POST /v1/me/documents` (multipart) | Auth | `Document` |
-| Delete document | `DELETE /v1/me/documents/{id}` | Auth | `204` |
-| Retry failed upload | Re-POST the file; no separate endpoint | Auth | `Document` |
+| Feature               | Method and path                        | Auth | Success response |
+| --------------------- | -------------------------------------- | ---- | ---------------- |
+| Upload CV/certificate | `POST /v1/me/documents` (multipart)    | Auth | `Document`       |
+| Delete document       | `DELETE /v1/me/documents/{id}`         | Auth | `204`            |
+| Retry failed upload   | Re-POST the file; no separate endpoint | Auth | `Document`       |
 
 ### 3.8 Request and response schemas
 
 Shared:
 
 ```ts
-type Page<T> = { items: T[]; pageInfo: { nextCursor: string | null; hasMore: boolean; total?: number } };
-type ErrorBody = { code: string; message: string; requestId: string; details?: Record<string, string[]> };
+type Page<T> = {
+  items: T[];
+  pageInfo: { nextCursor: string | null; hasMore: boolean; total?: number };
+};
+type ErrorBody = {
+  code: string;
+  message: string;
+  requestId: string;
+  details?: Record<string, string[]>;
+};
 ```
 
 Auth:
@@ -399,21 +412,21 @@ type Vacancy = {
   jobType: "Full-time" | "Part-time" | "Contract" | "Internship";
   salaryTerms: string;
   skills: string[];
-  postedDate: string;              // ISO timestamp
-  closingDate: string;             // ISO timestamp
+  postedDate: string; // ISO timestamp
+  closingDate: string; // ISO timestamp
   status: "OPEN" | "CLOSED" | "DRAFT";
   accommodation: Accommodation;
   description: string;
-  ownVacancy?: boolean;            // server-derived
-  saved?: boolean;                 // server-derived
-  employer?: Employer;             // avoids sync getEmployer()
+  ownVacancy?: boolean; // server-derived
+  saved?: boolean; // server-derived
+  employer?: Employer; // avoids sync getEmployer()
 };
 
 type Accommodation = {
   provided: boolean;
   sharing: "shared" | "private";
   cost: "free" | "deducted";
-  deductionAmount?: number;        // NGN
+  deductionAmount?: number; // NGN
   distance: "on_site" | "walking" | "km";
   distanceKm?: number;
   meals: boolean;
@@ -431,15 +444,39 @@ type Application = {
   id: string;
   vacancyId: string;
   seekerId: string;
-  status: "SUBMITTED" | "UNDER_REVIEW" | "SHORTLISTED" | "INTERVIEW_SCHEDULED" |
-    "INTERVIEW_COMPLETED" | "OFFER" | "PLACEMENT" | "WITHDRAWN" | "REJECTED" | "OFFER_DECLINED";
+  status:
+    | "SUBMITTED"
+    | "UNDER_REVIEW"
+    | "SHORTLISTED"
+    | "INTERVIEW_SCHEDULED"
+    | "INTERVIEW_COMPLETED"
+    | "OFFER"
+    | "PLACEMENT"
+    | "WITHDRAWN"
+    | "REJECTED"
+    | "OFFER_DECLINED";
   appliedAt: string;
   updatedAt: string;
-  statusHistory: Array<{ status: Application["status"]; date: string; note?: string }>;
-  interview?: { date: string; time: string; mode: "VIDEO" | "PHONE" | "IN_PERSON"; notes: string };
-  offer?: { id: string; role: string; salaryTerms: string; startDate: string; accommodationTerms: string };
+  statusHistory: Array<{
+    status: Application["status"];
+    date: string;
+    note?: string;
+  }>;
+  interview?: {
+    date: string;
+    time: string;
+    mode: "VIDEO" | "PHONE" | "IN_PERSON";
+    notes: string;
+  };
+  offer?: {
+    id: string;
+    role: string;
+    salaryTerms: string;
+    startDate: string;
+    accommodationTerms: string;
+  };
   placement?: { id: string; confirmed: boolean; confirmedAt?: string };
-  vacancy?: Vacancy;               // optional summary to avoid N+1 getVacancy calls
+  vacancy?: Vacancy; // optional summary to avoid N+1 getVacancy calls
 };
 
 type ApplyRequest = { vacancyId: string };
@@ -460,7 +497,7 @@ type SeekerProfile = {
   accommodationSharing: "shared_ok" | "private_only" | "either";
   maxDistanceKind: "on_site" | "walking" | "km";
   maxDistanceKm: number;
-  availableFrom: string;            // YYYY-MM-DD
+  availableFrom: string; // YYYY-MM-DD
   education: string;
   experience: string;
   skills: string[];
@@ -476,11 +513,24 @@ type Document = {
   status: "READY" | "UPLOADING" | "FAILED";
 };
 
-type ProfilePatch = Partial<Pick<SeekerProfile,
-  "fullName" | "phone" | "location" | "needsAccommodation" | "accommodationSharing" |
-  "maxDistanceKind" | "maxDistanceKm" | "availableFrom" | "education" | "experience" |
-  "skills" | "preferredCategories" | "documents"
->>;
+type ProfilePatch = Partial<
+  Pick<
+    SeekerProfile,
+    | "fullName"
+    | "phone"
+    | "location"
+    | "needsAccommodation"
+    | "accommodationSharing"
+    | "maxDistanceKind"
+    | "maxDistanceKm"
+    | "availableFrom"
+    | "education"
+    | "experience"
+    | "skills"
+    | "preferredCategories"
+    | "documents"
+  >
+>;
 
 type SkillsResponse = { items: string[] };
 ```
@@ -508,7 +558,9 @@ type NotificationPreference = {
 type NotificationListResponse = Page<Notification> & { unreadCount: number };
 type UnreadCountResponse = { count: number };
 type NotificationPreferencesResponse = { items: NotificationPreference[] };
-type NotificationPreferencesPatch = { preferences: Array<{ event: string; enabled: boolean }> };
+type NotificationPreferencesPatch = {
+  preferences: Array<{ event: string; enabled: boolean }>;
+};
 
 type ReportRequest = { reason: string; details?: string };
 type ReportResponse = { id: string; status: "RECEIVED" };
@@ -522,8 +574,8 @@ type Review = {
   placementId: string;
   reviewerId: string;
   employerId: string;
-  rating: number;                   // 1..5
-  comment: string;                  // 10..1000
+  rating: number; // 1..5
+  comment: string; // 10..1000
   status: "VISIBLE" | "REPORTED" | "HIDDEN" | "REMOVED";
   createdAt: string;
 };
@@ -536,7 +588,11 @@ type ReviewablePlacement = {
   confirmedAt?: string;
 };
 
-type CreateReviewRequest = { placementId: string; rating: number; comment: string };
+type CreateReviewRequest = {
+  placementId: string;
+  rating: number;
+  comment: string;
+};
 type ReviewListResponse = { items: Review[] };
 type ReviewablePlacementListResponse = { items: ReviewablePlacement[] };
 ```

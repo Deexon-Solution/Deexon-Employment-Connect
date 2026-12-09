@@ -1,8 +1,14 @@
+"use client";
+
 import { ButtonLink } from "@/components/ui";
+import { useAuth } from "@/services/auth";
 
 import { landingContent } from "./landing-content";
 
 export function CtaSection() {
+  const { user } = useAuth();
+  const employerHref = user?.roles.includes("employer") ? "/employer" : "/sign-up?role=employer";
+
   return (
     <section>
       <div className="container-page flex flex-wrap items-end gap-x-10 gap-y-12 pt-[88px] pb-24">
@@ -29,7 +35,7 @@ export function CtaSection() {
             <ButtonLink href="/sign-up" variant="primary" className="px-[22px] py-4">
               CREATE AN ACCOUNT →
             </ButtonLink>
-            <ButtonLink href="/employer" variant="outline" className="px-[22px] py-4">
+            <ButtonLink href={employerHref} variant="outline" className="px-[22px] py-4">
               I AM HIRING
             </ButtonLink>
           </div>

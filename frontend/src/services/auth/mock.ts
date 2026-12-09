@@ -7,10 +7,25 @@ import { readMockSession, setMockSession } from "@/services/mock-session";
 import { AuthContext } from "./context";
 import type { ActiveRole, User } from "@/types";
 import type { AuthContextValue, AuthOperations, AuthProviderComponent } from "./types";
+import { DUPLICATE_EMAIL_MESSAGE } from "./types";
 
-const storedUsers = new Map(mockUsers.map((user) => [user.id, user]));
+const storedUsers = new Map<string, User & { password: string }>(
+  mockUsers.map((user) => [user.id, user]),
+);
 const wait = <T>(value: T) =>
   new Promise<T>((resolve) => setTimeout(() => resolve(value), AUTH_DELAY_MS));
+
+function findByEmail(email: string) {
+  return Array.from(storedUsers.values()).find(
+    (item) => item.email.toLowerCase() === email.toLowerCase(),
+  );
+}
+
+function ensureEmailAvailable(email: string) {
+  if (findByEmail(email)) {
+    throw new Error(DUPLICATE_EMAIL_MESSAGE);
+  }
+}
 
 export const MockAuthProvider: AuthProviderComponent = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -48,10 +63,8 @@ export const MockAuthProvider: AuthProviderComponent = ({ children }) => {
       isLoading,
       toastMessage,
       async signIn(email, password) {
-        const found = mockUsers.find(
-          (item) => item.email.toLowerCase() === email.toLowerCase() && item.password === password,
-        );
-        if (!found) return false;
+        const found = findByEmail(email);
+        if (!found || found.password !== password) return false;
         persist({ ...found });
         setToastMessage(`Signed in as ${found.email}`);
         return true;
@@ -70,6 +83,7 @@ export const MockAuthProvider: AuthProviderComponent = ({ children }) => {
         }
       },
       async registerSeeker(input) {
+        ensureEmailAvailable(input.email);
         const id = `usr-${Date.now()}`;
         const next: User = {
           id,
@@ -100,6 +114,31 @@ export const MockAuthProvider: AuthProviderComponent = ({ children }) => {
         persist(next);
         setToastMessage(`Signed in as ${next.email}`);
         return true;
+      },
+      async registerEmployer(input) {
+        ensureEmailAvailable(input.email);
+        const id = `usr-${Date.now()}`;
+        const next: User = {
+          id,
+          email: input.email,
+          roles: ["employer"],
+          activeRole: "employer",
+          emailVerified: false,
+          pendingBusinessName: input.businessName,
+        };
+        storedUsers.set(id, { ...next, password: input.password });
+        persist(next);
+        setToastMessage(`Signed in as ${next.email}`);
+        return true;
+      },
+      async addRole(role) {
+        if (!user) return;
+        const roles = user.roles.includes(role) ? user.roles : [...user.roles, role];
+        const stored = storedUsers.get(user.id);
+        if (stored) {
+          storedUsers.set(user.id, { ...stored, roles, activeRole: role });
+        }
+        persist({ ...user, roles, activeRole: role });
       },
     }),
     [isLoading, toastMessage, user],
