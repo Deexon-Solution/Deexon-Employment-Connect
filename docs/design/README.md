@@ -9,6 +9,7 @@ These files are the approved design from the DX Connect design canvas. They are 
 | `boards/FindJobs.dc.html` | Find jobs for a signed-in job seeker, with the job detail side panel |
 | `boards/FindJobsPhone.dc.html`, `boards/JobSheetPhone.dc.html` | Find jobs and the job detail bottom sheet at 390px |
 | `boards/Components.dc.html` | UI kit sheet 1: colours, type, buttons, fields, choices, tabs, chips, status, icons |
+| `boards/EmployerSetup.dc.html`, `EmployerDashboard.dc.html` (+ `EmployerDashboardPhone`), `EmployerJobs.dc.html`, `PostJob.dc.html`, `Applicants.dc.html` (+ `ApplicantSheetPhone`) | Employer screens: business setup, dashboard, my jobs, post a job (accommodation step with the live card preview), applicants with the applicant panel open |
 | `boards/Patterns.dc.html` | UI kit sheet 2: headers, section openers, job card, detail panel and sheet, feedback, dialog, table, steps, footer |
 
 How to read them: each file is HTML with inline styles. Values in `style="…"` are exact (colours, sizes, spacing).

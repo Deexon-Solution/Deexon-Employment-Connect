@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Employer business setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEAE4}
+a{color:#0B0B0D;text-decoration:none}a:hover{color:#5E5E63}
+.pg{container-type:inline-size;container-name:pg}
+.nl{font-size:12px;font-weight:600;letter-spacing:.12em;padding:0 16px;border-left:1px solid #C9C6BC;min-height:44px;display:flex;align-items:center}
+.lc{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.menubtn{display:none}
+
+@container pg (max-width: 960px){
+.navlinks,.navpost,.navacct{display:none!important}
+.menubtn{display:flex!important}
+
+}
+@container pg (max-width: 640px){
+.wrap{padding-left:16px!important;padding-right:16px!important}
+.pmain{padding-top:28px!important}
+.ptitle{font-size:56px!important}
+.tbl-head{display:none!important}
+.row{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+.g2{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #0B0B0D; background: #ECEAE4; min-height: 100%">
+<header style="border-bottom: 1px solid #C9C6BC">
+<nav aria-label="Employer" class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 16px">
+<a href="EmployerDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px"><img src="/_blob/c86e3e49a297e6b2ae0c91481848c92b" alt="" style="width: 30px; height: 29px"><span style="font-family: Anton, sans-serif; font-size: 21px">DX CONNECT</span></a>
+<span style="font-size: 10px; letter-spacing: .14em; color: #3A3A3E; border-left: 1px solid #C9C6BC; padding-left: 12px" class="navpost">EMPLOYER</span>
+<div class="navlinks" style="display: flex; flex-grow: 1; justify-content: flex-end">
+<a class="nl" href="EmployerDashboard.dc.html">DASHBOARD</a><a class="nl" href="EmployerJobs.dc.html">JOBS</a><a class="nl" href="Applicants.dc.html">APPLICANTS</a><a class="nl" href="#">COMPANY</a>
+</div>
+<a class="navpost" href="PostJob.dc.html" style="background: #0B0B0D; color: #FFFFFF; padding: 0 18px; min-height: 44px; display: flex; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: .12em">POST A JOB</a>
+<span class="navacct" style="display: flex; align-items: center; gap: 10px; border-left: 1px solid #C9C6BC; padding-left: 16px"><span style="width: 34px; height: 34px; border-radius: 17px; background: #0B0B0D; color: #D4AF37; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AC</span><span style="font-size: 11px; letter-spacing: .12em; font-weight: 600">ABUJA CARE</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+<button class="menubtn" aria-label="Open menu" style="margin-left: auto; width: 44px; height: 44px; border: 1px solid #0B0B0D; background: transparent; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+</header>
+<main class="wrap pmain" style="max-width: 1280px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 14px"><p style="margin: 0; font-size: 12px; letter-spacing: .14em; display: flex; align-items: center; gap: 14px"><strong>GET VERIFIED</strong></p><h1 class="ptitle" style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 72px; line-height: .95">SET UP YOUR BUSINESS</h1></div></div>
+<div style="max-width: 760px; display: flex; flex-direction: column; gap: 28px">
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px"><li aria-current="step" style="display: flex; flex-direction: column; gap: 10px; color: #0B0B0D"><span style="height: 4px; background: #D4AF37"></span><span class="lc">1. BUSINESS</span></li><li style="display: flex; flex-direction: column; gap: 10px; color: #5E5E63"><span style="height: 4px; background: #C9C6BC"></span><span class="lc">2. CONTACT</span></li><li style="display: flex; flex-direction: column; gap: 10px; color: #5E5E63"><span style="height: 4px; background: #C9C6BC"></span><span class="lc">3. DOCUMENTS</span></li></ol>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3A3A3E">We check every business before its jobs go live. It keeps job seekers safe and takes about two working days.</p>
+<div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px 28px">
+<div style="grid-column: 1 / -1"><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Business name</span><input value="Abuja Care Network" placeholder="" style="height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; font: inherit; font-size: 15px; outline: 0; width: 100%"></label></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Industry</span><span style="display: flex; align-items: center; height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; justify-content: space-between; font-size: 15px">Healthcare and care homes<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Registration number <span style="font-weight: 400; color: #5E5E63">(optional)</span></span><input value="" placeholder="RC 1234567" style="height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; font: inherit; font-size: 15px; outline: 0; width: 100%"><span style="font-size: 13px; color: #5E5E63">Your CAC number, if registered</span></label>
+<div style="grid-column: 1 / -1"><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">What does your business do?</span><textarea rows="4" style="box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 12px 14px; font: inherit; font-size: 15px; line-height: 1.6; resize: vertical">Residential care for older people in Wuse II and Maitama, with day and night shifts.</textarea><span style="font-size: 13px; color: #5E5E63">86 / 600</span></label></div>
+<div style="grid-column: 1 / -1"><label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Address</span><input value="14 Aminu Kano Crescent, Wuse II" placeholder="" style="height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; font: inherit; font-size: 15px; outline: 0; width: 100%"></label></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">City</span><input value="Abuja" placeholder="" style="height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; font: inherit; font-size: 15px; outline: 0; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">State</span><span style="display: flex; align-items: center; height: 50px; box-sizing: border-box; border: 1px solid #0B0B0D; background: #F7F6F2; padding: 0 14px; justify-content: space-between; font-size: 15px">Federal Capital Territory<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span></label>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #C9C6BC; padding-top: 22px; flex-wrap: wrap">
+<button style="background: transparent; border: 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 5px">SAVE AND FINISH LATER</button>
+<button style="background: #0B0B0D; color: #FFFFFF; border: 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; height: 50px; padding: 0 22px; display: inline-flex; align-items: center">NEXT: CONTACT →</button>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

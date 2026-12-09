@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post a job: accommodation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;family=Mrs+Saint+Delafield&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ECEAE4}
+a{color:#0B0B0D;text-decoration:none}a:hover{color:#5E5E63}
+.pg{container-type:inline-size;container-name:pg}
+.nl{font-size:12px;font-weight:600;letter-spacing:.12em;padding:0 16px;border-left:1px solid #C9C6BC;min-height:44px;display:flex;align-items:center}
+.lc{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.menubtn{display:none}
+
+@container pg (max-width: 960px){
+.navlinks,.navpost,.navacct{display:none!important}
+.menubtn{display:flex!important}
+.pgrid{grid-template-columns:minmax(0,1fr)!important}.pprev{position:static!important}
+}
+@container pg (max-width: 640px){
+.wrap{padding-left:16px!important;padding-right:16px!important}
+.pmain{padding-top:28px!important}
+.ptitle{font-size:56px!important}
+.tbl-head{display:none!important}
+.row{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+.g3{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
+</helmet>
+<div class="pg" style="font-family: Inter, system-ui, sans-serif; color: #0B0B0D; background: #ECEAE4; min-height: 100%">
+<header style="border-bottom: 1px solid #C9C6BC">
+<nav aria-label="Employer" class="wrap" style="max-width: 1280px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; gap: 16px">
+<a href="EmployerDashboard.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px"><img src="/_blob/c86e3e49a297e6b2ae0c91481848c92b" alt="" style="width: 30px; height: 29px"><span style="font-family: Anton, sans-serif; font-size: 21px">DX CONNECT</span></a>
+<span style="font-size: 10px; letter-spacing: .14em; color: #3A3A3E; border-left: 1px solid #C9C6BC; padding-left: 12px" class="navpost">EMPLOYER</span>
+<div class="navlinks" style="display: flex; flex-grow: 1; justify-content: flex-end">
+<a class="nl" href="EmployerDashboard.dc.html">DASHBOARD</a><a class="nl" href="EmployerJobs.dc.html">JOBS</a><a class="nl" href="Applicants.dc.html">APPLICANTS</a><a class="nl" href="#">COMPANY</a>
+</div>
+<a class="navpost" href="PostJob.dc.html" style="background: #0B0B0D; color: #FFFFFF; padding: 0 18px; min-height: 44px; display: flex; align-items: center; font-size: 12px; font-weight: 600; letter-spacing: .12em">POST A JOB</a>
+<span class="navacct" style="display: flex; align-items: center; gap: 10px; border-left: 1px solid #C9C6BC; padding-left: 16px"><span style="width: 34px; height: 34px; border-radius: 17px; background: #0B0B0D; color: #D4AF37; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AC</span><span style="font-size: 11px; letter-spacing: .12em; font-weight: 600">ABUJA CARE</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+<button class="menubtn" aria-label="Open menu" style="margin-left: auto; width: 44px; height: 44px; border: 1px solid #0B0B0D; background: transparent; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0B0D" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+</header>
+<main class="wrap pmain" style="max-width: 1280px; margin: 0 auto; padding: 44px 32px 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 14px"><p style="margin: 0; font-size: 12px; letter-spacing: .14em; display: flex; align-items: center; gap: 14px"><strong>NEW LISTING</strong></p><h1 class="ptitle" style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 72px; line-height: .95">POST A JOB</h1></div></div>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px"><li style="display: flex; flex-direction: column; gap: 10px; color: #0B0B0D"><span style="height: 4px; background: #0B0B0D"></span><span class="lc">1. ROLE</span></li><li style="display: flex; flex-direction: column; gap: 10px; color: #0B0B0D"><span style="height: 4px; background: #0B0B0D"></span><span class="lc">2. REQUIREMENTS AND PAY</span></li><li aria-current="step" style="display: flex; flex-direction: column; gap: 10px; color: #0B0B0D"><span style="height: 4px; background: #D4AF37"></span><span class="lc">3. ACCOMMODATION</span></li><li style="display: flex; flex-direction: column; gap: 10px; color: #5E5E63"><span style="height: 4px; background: #C9C6BC"></span><span class="lc">4. REVIEW</span></li></ol>
+<div class="pgrid" style="display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 56px; align-items: start">
+<form style="display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 36px; line-height: 1">ACCOMMODATION</h2><p style="margin: 0; font-size: 14px; color: #3A3A3E; line-height: 1.6">Required for every job. Seekers filter by it, so answer each question.</p></div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 13px; font-weight: 600; margin-bottom: 10px">Does this job include accommodation?</legend><div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #0B0B0D; background: #FFFFFF; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0B0B0D"></span></span>Yes</label><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #C9C6BC; background: transparent; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"></span>No</label></div></fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 13px; font-weight: 600; margin-bottom: 10px">Room type</legend><div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #0B0B0D; background: #FFFFFF; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0B0B0D"></span></span>Shared room</label><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #C9C6BC; background: transparent; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"></span>Private room</label></div></fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 13px; font-weight: 600; margin-bottom: 10px">Cost to the worker</legend><div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #C9C6BC; background: transparent; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"></span>Free</label><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #0B0B0D; background: #FFFFFF; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0B0B0D"></span></span>Deducted from salary</label></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600">Amount deducted each month</span><span style="display: flex; height: 50px; border: 1px solid #0B0B0D; background: #F7F6F2"><span style="display: flex; align-items: center; padding: 0 12px; border-right: 1px solid #C9C6BC; font-size: 15px">₦</span><input value="15,000" style="flex-grow: 1; min-width: 0; border: 0; background: transparent; padding: 0 12px; font: inherit; font-size: 15px; outline: 0"></span></label></fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><legend style="font-size: 13px; font-weight: 600; margin-bottom: 10px">Distance to work</legend><div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #0B0B0D; background: #FFFFFF; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #0B0B0D"></span></span>On site</label><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #C9C6BC; background: transparent; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"></span>Walking distance</label><label style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px; border: 1px solid #C9C6BC; background: transparent; padding: 0 14px"><span style="width: 18px; height: 18px; border: 1px solid #0B0B0D; border-radius: 10px; display: flex; align-items: center; justify-content: center"></span>A distance in km</label></div></fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px"><legend style="font-size: 13px; font-weight: 600; margin-bottom: 6px">What is included</legend><span role="switch" aria-checked="true" style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px"><span style="width: 44px; height: 24px; border-radius: 12px; background: #0B0B0D; position: relative; box-sizing: border-box"><span style="position: absolute; top: 3px; right: 3px; background: #D4AF37; width: 18px; height: 18px; border-radius: 9px"></span></span>Meals</span><span role="switch" aria-checked="true" style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px"><span style="width: 44px; height: 24px; border-radius: 12px; background: #0B0B0D; position: relative; box-sizing: border-box"><span style="position: absolute; top: 3px; right: 3px; background: #D4AF37; width: 18px; height: 18px; border-radius: 9px"></span></span>Utilities (power, water)</span><span role="switch" aria-checked="false" style="display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 44px"><span style="width: 44px; height: 24px; border-radius: 12px; border: 1px solid #0B0B0D; position: relative; box-sizing: border-box"><span style="position: absolute; top: 3px; left: 3px; background: #5E5E63; width: 18px; height: 18px; border-radius: 9px"></span></span>Transport</span></fieldset>
+<div style="display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #C9C6BC; padding-top: 22px; flex-wrap: wrap">
+<button type="button" style="background: transparent; border: 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 5px">SAVE DRAFT</button>
+<span style="display: flex; gap: 10px"><button type="button" style="background: transparent; color: #0B0B0D; border: 1px solid #0B0B0D; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; height: 50px; padding: 0 22px; display: inline-flex; align-items: center">BACK</button><button type="button" style="background: #0B0B0D; color: #FFFFFF; border: 0; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .12em; height: 50px; padding: 0 22px; display: inline-flex; align-items: center">NEXT: REVIEW →</button></span>
+</div>
+</form>
+<aside class="pprev" style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px">
+<p class="lc" style="margin: 0; color: #3A3A3E">HOW SEEKERS SEE YOUR JOB</p>
+<div style="background: #141416; color: #F2F0EA; aspect-ratio: 1.6; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 34px rgba(11,11,13,.22)">
+<span style="display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .16em; color: #A2A2A0"><span>ABUJA · FULL-TIME</span><span>DRAFT PREVIEW</span></span>
+<span style="display: flex; flex-direction: column"><span style="font-family: Anton, sans-serif; font-size: 34px; line-height: 1">NIGHT SHIFT CAREGIVER</span><span style="align-self: flex-end; margin: -2px 4px 0 0; font-family: 'Mrs Saint Delafield', cursive; font-size: 38px; line-height: 1; color: #D4AF37; transform: rotate(-6deg)">Abuja Care Network</span></span>
+<span style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #2E2E31; padding-top: 12px; gap: 10px"><span style="font-size: 15px; font-weight: 600">₦140,000 monthly</span><span style="font-size: 11px; letter-spacing: .14em; color: #D4AF37">ROOM INCLUDED</span></span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #C9C6BC; padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); font-size: 13px; gap: 0">
+<span style="padding: 8px; border-bottom: 1px solid #E2DED2"><span style="color: #5E5E63">Room</span><br><strong>Shared room</strong></span><span style="padding: 8px; border-bottom: 1px solid #E2DED2"><span style="color: #5E5E63">Cost</span><br><strong>₦15,000 deducted each month</strong></span>
+<span style="padding: 8px"><span style="color: #5E5E63">Distance</span><br><strong>On site</strong></span><span style="padding: 8px"><span style="color: #5E5E63">Included</span><br><strong>Meals, utilities</strong></span>
+</div>
+<div style="background: #F7F6F2; border-top: 3px solid #0B0B0D; padding: 14px 16px; font-size: 14px; line-height: 1.6"><strong>DX Connect never charges job seekers.</strong> Jobs that ask for fees are removed.</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
