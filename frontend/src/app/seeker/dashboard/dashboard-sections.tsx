@@ -37,16 +37,17 @@ export function MatchCard({ count }: { count: number }) {
   return (
     <section className="relative flex min-h-48 flex-col items-start justify-between overflow-hidden bg-card p-6 text-on-dark">
       <div>
-        <p className="label-caps text-[11px] font-semibold">
+        <p className="label-caps text-[11px] font-semibold text-accent">YOUR MATCHES</p>
+        <p className="mt-2 font-display text-[40px] leading-none text-on-dark">
           {count} NEW {count === 1 ? "MATCH" : "MATCHES"}
         </p>
-        <p aria-hidden="true" className="mt-4 font-script text-3xl text-accent">
+        <p aria-hidden="true" className="mt-3 font-script text-3xl text-accent">
           waiting for you
         </p>
       </div>
-      <ButtonLink href="/seeker/jobs" variant="ghost" className="text-accent">
+      <Link href="/seeker/jobs" className="text-[12px] font-semibold tracking-[.12em] text-accent">
         SEE MATCHES →
-      </ButtonLink>
+      </Link>
     </section>
   );
 }
@@ -91,9 +92,9 @@ export function DashboardStats({
           <Link
             href={stat.href}
             key={stat.label}
-            className="flex aspect-square flex-col justify-between border border-border bg-white p-4 hover:bg-surface"
+            className="flex flex-col justify-between gap-4 border border-border bg-white px-[22px] py-5 hover:bg-surface"
           >
-            <span className="font-display text-[42px] leading-none">{stat.count}</span>
+            <span className="font-display text-[48px] leading-none">{stat.count}</span>
             <span className="label-caps text-[10px] font-semibold">{stat.label}</span>
           </Link>
         ))}

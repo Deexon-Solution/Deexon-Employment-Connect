@@ -84,27 +84,29 @@ export function HeroSection() {
           </form>
         </div>
 
-        <div className="relative grid min-h-[460px] min-w-0 flex-[1_1_400px] grid-cols-5 grid-rows-6 gap-3 max-[639px]:min-h-[300px]">
-          <span
-            aria-hidden="true"
-            className="absolute top-[-14px] right-[-10px] z-0 size-[360px] rounded-full bg-accent max-[639px]:h-auto max-[639px]:w-[64%] max-[639px]:aspect-square"
-          />
-          <PhotoBlock
-            image={landingImages.heroMain}
-            tone="bg-[#1C1C1E]"
-            className="z-10 col-start-1 col-end-4 row-start-1 row-end-7"
-          />
-          <PhotoBlock
-            image={landingImages.heroWorkplace}
-            tone="bg-[#1C1C1E]"
-            className="z-10 col-start-4 col-end-6 row-start-2 row-end-4"
-          />
-          <PhotoBlock
-            image={landingImages.heroStaffRoom}
-            tone="bg-[#2A2A2D]"
-            className="z-10 col-start-4 col-end-6 row-start-4 row-end-7"
-          />
-          <p className="absolute right-0 bottom-[-44px] m-0 text-right text-[11px] leading-[1.6] tracking-[.14em]">
+        <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-4">
+          <div className="relative grid min-h-[460px] grid-cols-5 grid-rows-6 gap-3 max-[639px]:min-h-[300px]">
+            <span
+              aria-hidden="true"
+              className="absolute top-[-14px] right-[-10px] z-0 size-[360px] rounded-full bg-accent max-[639px]:h-auto max-[639px]:w-[64%] max-[639px]:aspect-square"
+            />
+            <PhotoBlock
+              image={landingImages.heroMain}
+              tone="bg-[#1C1C1E]"
+              className="z-10 col-start-1 col-end-4 row-start-1 row-end-7"
+            />
+            <PhotoBlock
+              image={landingImages.heroWorkplace}
+              tone="bg-[#1C1C1E]"
+              className="z-10 col-start-4 col-end-6 row-start-2 row-end-4"
+            />
+            <PhotoBlock
+              image={landingImages.heroStaffRoom}
+              tone="bg-[#2A2A2D]"
+              className="z-10 col-start-4 col-end-6 row-start-4 row-end-7"
+            />
+          </div>
+          <p className="m-0 text-right text-[11px] leading-[1.6] tracking-[.14em]">
             VERIFIED
             <br />
             EMPLOYERS

@@ -1,119 +1,111 @@
 "use client";
 
-import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { Button, Card, EmptyState, Field, Select, Textarea } from "@/components/ui";
+import { Button, Field, Textarea } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 import { reviewSchema } from "@/schemas/seeker";
 import { createReview } from "@/services/seeker";
+import type { ReviewablePlacement } from "@/services/seeker";
 
-const formSchema = reviewSchema.extend({ placementId: z.string().min(1, "Select a placement.") });
-type FormValues = z.infer<typeof formSchema>;
-
-type ReviewablePlacement = {
-  id: string;
-  employerId: string;
-  vacancyTitle: string;
-  employerName: string;
-};
+type FormValues = z.infer<typeof reviewSchema>;
 
 export function ReviewSubmissionForm({
-  placements,
+  placement,
   onSuccess,
 }: {
-  placements: ReviewablePlacement[];
+  placement: ReviewablePlacement;
   onSuccess: () => void;
 }) {
   const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
+    watch,
+    control,
     reset,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { placementId: "", rating: 5, comment: "" },
+    resolver: zodResolver(reviewSchema),
+    defaultValues: { rating: 0, comment: "" },
   });
+  const rating = watch("rating") ?? 0;
   const mutation = useMutation({
-    mutationFn: (values: FormValues) => {
-      const placement = placements.find((item) => item.id === values.placementId);
-      if (!placement) {
-        throw new Error("Select a placement to review.");
-      }
-      return createReview({
+    mutationFn: (values: FormValues) =>
+      createReview({
         placementId: placement.id,
         employerId: placement.employerId,
         rating: values.rating,
         comment: values.comment,
-      });
-    },
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reviewable-placements"] });
       queryClient.invalidateQueries({ queryKey: ["my-reviews"] });
-      reset({ placementId: "", rating: 5, comment: "" });
+      reset({ rating: 0, comment: "" });
       onSuccess();
     },
   });
 
   return (
-    <Card className="mt-8 max-w-2xl">
-      <h2 className="text-xl">Review a confirmed placement</h2>
-      <p className="mt-2 text-secondary">
-        Reviews are available only after both sides confirm placement.
-      </p>
-      {placements.length ? (
-        <form
-          className="mt-5 grid gap-4"
-          onSubmit={handleSubmit((values) => mutation.mutate(values))}
-        >
-          <Field label="Placement" error={errors.placementId?.message}>
-            <Select {...register("placementId")}>
-              <option value="">Select a confirmed placement</option>
-              {placements.map((placement) => (
-                <option key={placement.id} value={placement.id}>
-                  {placement.vacancyTitle} · {placement.employerName}
-                </option>
+    <form className="grid gap-5" onSubmit={handleSubmit((values) => mutation.mutate(values))}>
+      <div>
+        <p className="text-sm font-semibold">{placement.vacancyTitle}</p>
+        <p className="text-sm text-secondary">{placement.employerName}</p>
+      </div>
+      <Field label="Rating" error={errors.rating?.message}>
+        <Controller
+          control={control}
+          name="rating"
+          render={({ field }) => (
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <label key={value} className="relative">
+                  <input
+                    type="radio"
+                    value={value}
+                    checked={field.value === value}
+                    onChange={() => field.onChange(value)}
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block size-10 border border-ink transition-colors",
+                      value <= rating ? "bg-accent" : "bg-surface",
+                      "peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring",
+                      "peer-focus-visible:outline-offset-2",
+                    )}
+                  />
+                  <span className="sr-only">{value} of 5</span>
+                </label>
               ))}
-            </Select>
-          </Field>
-          <Field label="Rating from 1 to 5" error={errors.rating?.message}>
-            <Select {...register("rating", { valueAsNumber: true })}>
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <option key={rating} value={rating}>
-                  {rating}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Comment" error={errors.comment?.message}>
-            <Textarea {...register("comment")} placeholder="What stood out about this placement?" />
-          </Field>
-          {mutation.isError && (
-            <p className="text-sm text-danger" role="alert">
-              {mutation.error instanceof Error
-                ? mutation.error.message
-                : "Unable to submit review."}
-            </p>
+            </div>
           )}
-          <Button type="submit" loading={mutation.isPending}>
-            Submit review
-          </Button>
-        </form>
-      ) : (
-        <div className="mt-5">
-          <EmptyState
-            title="No placements to review yet"
-            action={
-              <Link className="text-sm text-accent-text underline" href="/seeker/applications">
-                Go to Applications
-              </Link>
-            }
-          />
-        </div>
+        />
+      </Field>
+      <Field label="Comment" error={errors.comment?.message}>
+        <Textarea
+          showCount
+          maxLength={1000}
+          placeholder="What stood out about this placement?"
+          {...register("comment")}
+        />
+      </Field>
+      {mutation.isError && (
+        <p className="text-sm text-danger" role="alert">
+          {mutation.error instanceof Error ? mutation.error.message : "Unable to submit review."}
+        </p>
       )}
-    </Card>
+      <div className="flex justify-end">
+        <Button type="submit" loading={mutation.isPending}>
+          SUBMIT REVIEW
+        </Button>
+      </div>
+    </form>
   );
 }

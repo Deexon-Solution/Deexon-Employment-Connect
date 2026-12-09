@@ -47,10 +47,10 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
   const content = (
     <div className={cardClassName}>
       <div className="flex min-w-0 justify-between gap-3 text-[11px] font-semibold uppercase tracking-[.16em] text-on-dark-muted">
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 leading-snug">
           {vacancy.location} · {vacancy.jobType}
         </span>
-        <span className={cn("shrink-0", closing?.tone === "soon" && "text-accent")}>
+        <span className={cn("shrink-0 leading-snug", closing?.tone === "soon" && "text-accent")}>
           {topRightLabel}
         </span>
       </div>
@@ -77,7 +77,7 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
         )}
       >
         <span
-          className="min-w-0 flex-1 truncate text-base font-semibold"
+          className="line-clamp-2 min-w-0 flex-1 text-base font-semibold"
           title={vacancy.salaryTerms}
         >
           {vacancy.salaryTerms}

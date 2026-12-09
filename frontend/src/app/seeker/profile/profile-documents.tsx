@@ -1,6 +1,11 @@
-import { Button, Card, EmptyState } from "@/components/ui";
-import { cn } from "@/components/ui/cn";
-import type { Document } from "@/types";
+"use client";
+
+import { useState } from "react";
+
+import { Button, FileDrop, UploadedFile } from "@/components/ui";
+import type { Document, SeekerProfile } from "@/types";
+
+import { ProfileSection } from "./profile-section";
 
 export function ProfileDocuments({
   documents,
@@ -9,6 +14,7 @@ export function ProfileDocuments({
   retryFiles,
   onUpload,
   setUploadError,
+  saveDraft,
 }: {
   documents: Document[];
   uploading: boolean;
@@ -16,86 +22,72 @@ export function ProfileDocuments({
   retryFiles: Record<string, File>;
   onUpload: (file: File, retryOf?: string) => void;
   setUploadError: (message: string) => void;
+  saveDraft: (input: Partial<SeekerProfile>) => Promise<void>;
 }) {
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    await saveDraft({ documents });
+    setSaving(false);
+  }
+
   return (
-    <Card className="lg:col-span-2">
-      <details open>
-        <summary className="cursor-pointer text-lg font-semibold">Documents</summary>
-        <p className="mt-3 text-secondary">
-          Upload a CV or certificate as PDF, DOC, or DOCX under 5 MB.
+    <ProfileSection id="documents" title="Documents" saving={saving} onSave={() => void save()}>
+      <FileDrop
+        label={uploading ? "Uploading..." : "Upload a document"}
+        hint="PDF, DOC, or DOCX under 5 MB"
+        accept=".pdf,.doc,.docx"
+        disabled={uploading}
+        onFile={onUpload}
+      />
+      {uploadError && (
+        <p role="alert" className="text-sm text-danger">
+          {uploadError}
         </p>
-        <label
-          className={cn(
-            "mt-4 inline-flex cursor-pointer rounded-lg border border-border px-4 py-3",
-            "text-sm font-semibold",
-          )}
-        >
-          <span>{uploading ? "Uploading..." : "Upload document"}</span>
-          <input
-            className="sr-only"
-            type="file"
-            accept=".pdf,.doc,.docx"
-            disabled={uploading}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) {
-                onUpload(file);
-              }
-            }}
-          />
-        </label>
-        {uploadError && (
-          <p className="mt-3 text-sm text-danger" role="alert">
-            {uploadError}
-          </p>
-        )}
-        <div className="mt-4 grid gap-3">
-          {documents.length ? (
-            documents.map((document) => (
-              <div
-                key={document.id}
-                className={cn(
-                  "flex flex-wrap items-center justify-between gap-3 rounded-lg",
-                  "border border-border p-3",
-                )}
-              >
-                <span>
-                  {document.name}{" "}
-                  <span className="text-sm text-muted">({Math.ceil(document.size / 1024)} KB)</span>
-                </span>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "text-xs font-semibold",
-                      document.status === "FAILED" ? "text-danger" : "text-success",
-                    )}
-                  >
-                    {document.status}
-                  </span>
-                  {document.status === "FAILED" && (
-                    <Button
-                      variant="outline"
-                      disabled={uploading}
-                      onClick={() => {
-                        const file = retryFiles[document.id];
-                        if (file) {
-                          void onUpload(file, document.id);
-                        } else {
-                          setUploadError("Choose the file again to retry.");
-                        }
-                      }}
-                    >
-                      Retry
-                    </Button>
-                  )}
-                </div>
+      )}
+      {documents.length ? (
+        documents.map((document) =>
+          document.status === "FAILED" ? (
+            <div
+              key={document.id}
+              className="flex min-h-14 items-center justify-between gap-3 border border-border bg-white px-3 py-2"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{document.name}</p>
+                <p className="text-xs text-danger">Upload failed</p>
               </div>
-            ))
+              <Button
+                variant="outline"
+                disabled={uploading}
+                onClick={() => {
+                  const file = retryFiles[document.id];
+                  if (file) {
+                    onUpload(file, document.id);
+                  } else {
+                    setUploadError("Choose the file again to retry.");
+                  }
+                }}
+              >
+                Retry
+              </Button>
+            </div>
           ) : (
-            <EmptyState title="No documents uploaded" />
-          )}
-        </div>
-      </details>
-    </Card>
+            <UploadedFile
+              key={document.id}
+              name={document.name}
+              size={document.size}
+              onRemove={() =>
+                void saveDraft({
+                  documents: documents.filter((item) => item.id !== document.id),
+                })
+              }
+            />
+          ),
+        )
+      ) : (
+        <p className="text-sm text-secondary">No documents yet. Add your CV.</p>
+      )}
+    </ProfileSection>
   );
 }

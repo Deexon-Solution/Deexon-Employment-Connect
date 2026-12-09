@@ -47,7 +47,11 @@ export function Tabs({
     <div
       role="tablist"
       aria-label={label}
-      className={cn("flex gap-6 border-b border-border", className)}
+      className={cn(
+        "flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]",
+        "[&::-webkit-scrollbar]:hidden",
+        className,
+      )}
     >
       {tabs.map((tab, index) => (
         <button
@@ -64,7 +68,7 @@ export function Tabs({
           onKeyDown={onKeyDown}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "min-h-11 border-b-2 px-1 pb-2 pt-3 label-caps",
+            "min-h-11 shrink-0 whitespace-nowrap border-b-2 px-1 pb-2 pt-3 label-caps",
             active === tab.id ? "border-ink font-bold text-ink" : "border-transparent text-muted",
           )}
         >

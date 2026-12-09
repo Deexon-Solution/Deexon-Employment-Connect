@@ -113,7 +113,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
     applied,
     closed,
     now,
-    isSaved: savedIds.has(vacancy.id),
+    isSaved: Boolean(user) && savedIds.has(vacancy.id),
     isCheckingApplication: Boolean(user && applicationsQuery.isLoading),
     showApply,
     showReport,

@@ -1,5 +1,7 @@
 import type { User } from "@/types";
 
+import { daysFromNow } from "./dates";
+
 export const demoPassword = "Password123!";
 export const mockUsers: Array<User & { password: string }> = [
   {
@@ -20,7 +22,7 @@ export const mockUsers: Array<User & { password: string }> = [
       accommodationSharing: "shared_ok",
       maxDistanceKind: "km",
       maxDistanceKm: 5,
-      availableFrom: "2026-02-01",
+      availableFrom: daysFromNow(14).slice(0, 10),
       education: "B.Sc. Computer Science",
       experience: "Two years building web interfaces.",
       skills: ["React", "TypeScript"],
@@ -49,7 +51,7 @@ export const mockUsers: Array<User & { password: string }> = [
       accommodationSharing: "either",
       maxDistanceKind: "km",
       maxDistanceKm: 10,
-      availableFrom: "2026-02-01",
+      availableFrom: daysFromNow(14).slice(0, 10),
       education: "B.Sc. Business Administration",
       experience: "Three years in operations.",
       skills: ["Communication", "Project management"],

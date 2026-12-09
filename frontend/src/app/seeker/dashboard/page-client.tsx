@@ -83,7 +83,7 @@ export default function Dashboard() {
   if (completeness.percent < 100) {
     attention.push({
       label: `Your profile is ${completeness.percent}% complete: add ${completeness.missing[0]?.label ?? "profile details"}`,
-      href: "/seeker/profile",
+      href: completeness.percent < 60 ? "/seeker/welcome" : "/seeker/profile",
     });
   }
   if (data.unreadCount > 0) {

@@ -1,13 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+
+import { Button, Card, ErrorState, PageHeader, Skeleton, Switch, Toast } from "@/components/ui";
 import { getNotificationPreferences, updateNotificationPreferences } from "@/services/seeker";
-import { Card, Checkbox, ErrorState, Skeleton } from "@/components/ui";
 import type { NotificationPreference } from "@/types";
 
 export default function NotificationSettings() {
   const [items, setItems] = useState<NotificationPreference[]>();
   const [loadError, setLoadError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState("");
   const [saveError, setSaveError] = useState("");
 
   const load = useCallback(() => {
@@ -23,20 +26,28 @@ export default function NotificationSettings() {
     load();
   }, [load]);
 
-  async function update(event: NotificationPreference, enabled: boolean) {
-    const next = items?.map((current) =>
-      current.event === event.event ? { ...current, enabled } : current,
+  function toggle(target: NotificationPreference, enabled: boolean) {
+    setItems((current) =>
+      current?.map((item) => (item.event === target.event ? { ...item, enabled } : item)),
     );
-    if (!next) {
+  }
+
+  async function save() {
+    if (!items) {
       return;
     }
-    setItems(next);
+    setSaving(true);
     try {
-      await updateNotificationPreferences(next);
+      const next = await updateNotificationPreferences(items);
+      setItems(next);
       setSaveError("");
-    } catch {
-      setSaveError("Unable to save notification preferences.");
-      load();
+      setToast("Saved.");
+    } catch (caught) {
+      setSaveError(
+        caught instanceof Error ? caught.message : "Unable to save notification preferences.",
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -48,32 +59,38 @@ export default function NotificationSettings() {
   }
 
   return (
-    <div>
-      <p className="label-caps text-accent-text">Settings</p>
-      <h1 className="mt-3 text-4xl">Notification preferences</h1>
-      <Card className="mt-8 max-w-2xl">
-        <div className="grid gap-5">
+    <div className="grid gap-8">
+      <PageHeader eyebrow="SETTINGS" title="NOTIFICATIONS" />
+      <Card className="max-w-2xl">
+        <div className="grid divide-y divide-border">
           {items.map((item) => (
-            <div key={item.event} className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-semibold">{item.label}</p>
-                {item.locked && <p className="mt-1 text-sm text-muted">{item.explanation}</p>}
-              </div>
-              <Checkbox
-                aria-label={item.label}
+            <div key={item.event} className="grid gap-1 py-4 first:pt-0 last:pb-0">
+              <Switch
                 checked={item.enabled}
                 disabled={item.locked}
-                onChange={(event) => void update(item, event.target.checked)}
+                label={item.label}
+                onChange={(checked) => toggle(item, checked)}
               />
+              {item.explanation && (
+                <p className="pl-14 text-[13px] text-muted">{item.explanation}</p>
+              )}
             </div>
           ))}
         </div>
+        <div className="mt-6 flex justify-end">
+          <Button loading={saving} onClick={() => void save()}>
+            SAVE
+          </Button>
+        </div>
       </Card>
-      {saveError && (
-        <p className="mt-4 text-sm text-danger" role="alert">
-          {saveError}
-        </p>
-      )}
+      <Toast
+        message={saveError || toast}
+        tone={saveError ? "error" : "status"}
+        onDismiss={() => {
+          setToast("");
+          setSaveError("");
+        }}
+      />
     </div>
   );
 }

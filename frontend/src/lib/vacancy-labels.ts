@@ -84,9 +84,13 @@ export function closingLabel(
 
   if (Number.isFinite(closingTime)) {
     const days = Math.ceil((closingTime - now.getTime()) / DAY_MS);
-    if (days <= 7) {
-      return { text: `CLOSES IN ${days} DAYS`, tone: "soon" };
+    if (days <= 0) {
+      return { text: "CLOSES TODAY", tone: "soon" };
     }
+    if (days === 1) {
+      return { text: "CLOSES TOMORROW", tone: "soon" };
+    }
+    return { text: `CLOSES IN ${days} DAYS`, tone: days <= 7 ? "soon" : "normal" };
   }
 
   return { text: `CLOSES ${formatDate(closingDate)}`, tone: "normal" };

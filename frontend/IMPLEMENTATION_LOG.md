@@ -354,3 +354,39 @@ This file is updated whenever frontend implementation work is completed. It reco
 - `INDEX.txt` reported "No problems found." for console errors, page errors, failed requests, and
   HTTP statuses.
 - `npm.cmd run lint` and `npm.cmd run format:check` pass; `scripts/` needed no ignore entries.
+
+## 2026-12-09 — Seeker setup, profile, notifications, settings and reviews (P6b)
+
+### Added
+
+- Added the four-step first-run flow at `/seeker/welcome` (about, skills, optional CV, stay) with
+  per-step saves, "save and finish later", a ready screen, and a dashboard attention link when the
+  profile is under 60% complete.
+- Added `/seeker/settings` with account, profile shortcuts, notification settings, and data
+  requests, and added a Settings item to the account and phone menus.
+- Added matching `loading.tsx` skeletons for welcome, profile, notifications, settings,
+  notification settings, and reviews.
+
+### Changed
+
+- Restyled the profile into About, Skills, Documents, Stay, and Availability sections with a
+  summary rail, inline "Saved." feedback, and a shared section shell.
+- Grouped notifications by Today, Yesterday, and Earlier with unread markers and a working mark-all
+  action; notification preferences now save through switches with a Saved toast.
+- Rebuilt reviews with To review and Written tabs, a rating modal, and a review list; rating marks
+  are real radio inputs that accept keyboard input and store numeric values.
+- Fixed the dashboard match card and stat blocks, wrapped long vacancy card titles and salaries,
+  made tabs scroll horizontally, fixed closing-date labels, moved the hero label out of absolute
+  positioning, and prevented saved state for signed-out users.
+- Made mock dates relative to today so closing labels and timestamps stay current, and added a
+  second confirmed placement so the review flow can be exercised.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint`, `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` pass (34 routes).
+- A Playwright walkthrough passed as `seeker@demo.com`: invalid phone rejected, CV skipped,
+  every profile section saved, notifications marked read, a preference toggled by keyboard, tabs
+  moved by keyboard, and a review submitted into Written.
+- `both@demo.com` switched to the employer profile, all seeker routes had no horizontal overflow
+  at 390px, and the browser reported no console errors.

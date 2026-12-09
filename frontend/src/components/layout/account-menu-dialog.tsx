@@ -21,6 +21,7 @@ function accountGroups(user: User) {
         { label: "Reviews", href: "/seeker/reviews" },
         { label: "Notifications", href: "/seeker/notifications" },
         { label: "Notification settings", href: "/seeker/settings/notifications" },
+        { label: "Settings", href: "/seeker/settings" },
       ],
       [
         { label: "Safety tips", href: "/safety" },

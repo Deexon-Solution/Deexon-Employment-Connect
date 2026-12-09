@@ -34,7 +34,7 @@ export function useProfile() {
       const next = await updateProfile(input);
       setProfile(next);
       setSaveError("");
-      setMessage("Draft saved.");
+      setMessage("Saved.");
       window.setTimeout(() => setMessage(""), 2200);
     } catch (caught) {
       setSaveError(caught instanceof Error ? caught.message : "Unable to save changes.");
@@ -100,5 +100,7 @@ export function useProfile() {
     saveDraft,
     uploadDocument,
     setUploadError,
+    setMessage,
+    setSaveError,
   };
 }

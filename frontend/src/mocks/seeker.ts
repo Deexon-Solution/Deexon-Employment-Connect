@@ -7,6 +7,8 @@ import type {
   SeekerProfile,
   Vacancy,
 } from "@/types";
+
+import { daysFromNow } from "./dates";
 const accommodation = (
   provided: boolean,
   sharing: "shared" | "private" = "shared",
@@ -130,14 +132,11 @@ const titles = [
   "Teacher",
   "Electrician",
 ];
-const FIXTURE_NOW = Date.parse("2026-11-24T08:00:00.000Z");
-import { DAY_MS } from "@/lib/constants";
-const fixtureDate = (offsetDays: number) =>
-  new Date(FIXTURE_NOW + offsetDays * DAY_MS).toISOString();
+const closedVacancyIndexes = new Set([2, 11]);
 export const vacancies: Vacancy[] = titles.map((title, index) => {
   const city = cities[index % cities.length];
   const employer = employers[index % employers.length];
-  const closing = fixtureDate(index === 2 ? 2 : index === 11 ? -2 : 8 + index);
+  const closed = closedVacancyIndexes.has(index);
   return {
     id: `vac-${index + 1}`,
     slug: title.toLowerCase().replaceAll(" ", "-") + `-${index + 1}`,
@@ -152,9 +151,9 @@ export const vacancies: Vacancy[] = titles.map((title, index) => {
       skills[(index + 1) % skills.length],
       skills[(index + 8) % skills.length],
     ],
-    postedDate: fixtureDate(-index),
-    closingDate: closing,
-    status: index === 11 ? "CLOSED" : "OPEN",
+    postedDate: daysFromNow(-(1 + index)),
+    closingDate: daysFromNow(closed ? -3 : 2 + index * 2),
+    status: closed ? "CLOSED" : "OPEN",
     accommodation:
       index % 4 === 0
         ? accommodation(true, "shared", "free")
@@ -177,7 +176,7 @@ export const demoSeeker: SeekerProfile = {
   accommodationSharing: "shared_ok",
   maxDistanceKind: "km",
   maxDistanceKm: 5,
-  availableFrom: fixtureDate(14).slice(0, 10),
+  availableFrom: daysFromNow(14).slice(0, 10),
   education: "B.Sc. Computer Science",
   experience: "Two years building web interfaces.",
   skills: ["React", "TypeScript", "JavaScript"],
@@ -186,19 +185,30 @@ export const demoSeeker: SeekerProfile = {
     { id: "doc-cv", name: "amara-okafor-cv.pdf", type: "CV", size: 420000, status: "READY" },
   ],
 };
-const histories = (status: Application["status"]) => [
-  { status: "SUBMITTED" as const, date: "2026-01-03" },
-  ...(status !== "SUBMITTED" ? [{ status: "UNDER_REVIEW" as const, date: "2026-01-05" }] : []),
-  ...(status === "OFFER" || status === "PLACEMENT"
-    ? [
-        { status: "SHORTLISTED" as const, date: "2026-01-08" },
-        { status: "INTERVIEW_SCHEDULED" as const, date: "2026-01-10" },
-        { status: "INTERVIEW_COMPLETED" as const, date: "2026-01-12" },
-        { status: "OFFER" as const, date: "2026-01-14" },
-      ]
-    : []),
-];
-export const applications: Application[] = [
+function applicationHistory(index: number, status: Application["status"]) {
+  const appliedOffset = -(1 + index * 2);
+  const history: Array<{ status: Application["status"]; offset: number }> = [
+    { status: "SUBMITTED", offset: appliedOffset },
+  ];
+  if (status !== "SUBMITTED") {
+    history.push({ status: "UNDER_REVIEW", offset: appliedOffset + 1 });
+  }
+  if (status === "OFFER" || status === "PLACEMENT") {
+    history.push({ status: "SHORTLISTED", offset: appliedOffset + 3 });
+    history.push({ status: "INTERVIEW_SCHEDULED", offset: appliedOffset + 4 });
+    history.push({ status: "INTERVIEW_COMPLETED", offset: appliedOffset + 6 });
+    history.push({ status: "OFFER", offset: appliedOffset + 8 });
+  }
+  return {
+    appliedAt: daysFromNow(appliedOffset),
+    updatedAt: daysFromNow(history[history.length - 1].offset),
+    statusHistory: history.map((entry) => ({
+      status: entry.status,
+      date: daysFromNow(entry.offset),
+    })),
+  };
+}
+const seededApplications: Application[] = [
   "SUBMITTED",
   "UNDER_REVIEW",
   "SHORTLISTED",
@@ -207,38 +217,68 @@ export const applications: Application[] = [
   "OFFER",
   "PLACEMENT",
   "REJECTED",
-].map((status, index) => ({
-  id: `app-${index + 1}`,
-  vacancyId: vacancies[index].id,
-  seekerId: "usr-seeker",
-  status: status as Application["status"],
-  appliedAt: "2026-01-03",
-  updatedAt: "2026-01-14",
-  statusHistory: histories(status as Application["status"]),
-  interview:
-    status === "INTERVIEW_SCHEDULED" || status === "INTERVIEW_COMPLETED"
-      ? {
-          date: "2026-01-20",
-          time: "10:00",
-          mode: "VIDEO",
-          notes: "Bring examples of recent work.",
-        }
-      : undefined,
-  offer:
-    status === "OFFER" || status === "PLACEMENT"
-      ? {
-          id: "offer-1",
-          role: vacancies[index].title,
-          salaryTerms: "₦250,000 monthly agreed terms",
-          startDate: "2026-02-01",
-          accommodationTerms: "Shared accommodation provided free on site.",
-        }
-      : undefined,
-  placement:
-    status === "PLACEMENT"
-      ? { id: "placement-1", confirmed: true, confirmedAt: "2026-01-16" }
-      : undefined,
-}));
+].map((status, index) => {
+  const dates = applicationHistory(index, status as Application["status"]);
+  return {
+    id: `app-${index + 1}`,
+    vacancyId: vacancies[index].id,
+    seekerId: "usr-seeker",
+    status: status as Application["status"],
+    appliedAt: dates.appliedAt,
+    updatedAt: dates.updatedAt,
+    statusHistory: dates.statusHistory,
+    interview:
+      status === "INTERVIEW_SCHEDULED" || status === "INTERVIEW_COMPLETED"
+        ? {
+            date: daysFromNow(status === "INTERVIEW_SCHEDULED" ? 3 : -2),
+            time: "10:00",
+            mode: "VIDEO",
+            notes: "Bring examples of recent work.",
+          }
+        : undefined,
+    offer:
+      status === "OFFER" || status === "PLACEMENT"
+        ? {
+            id: "offer-1",
+            role: vacancies[index].title,
+            salaryTerms: "₦250,000 monthly agreed terms",
+            startDate: daysFromNow(7 + (index % 3) * 7),
+            accommodationTerms: "Shared accommodation provided free on site.",
+          }
+        : undefined,
+    placement:
+      status === "PLACEMENT"
+        ? { id: "placement-1", confirmed: true, confirmedAt: daysFromNow(-3) }
+        : undefined,
+  };
+});
+export const applications: Application[] = [
+  ...seededApplications,
+  {
+    id: "app-9",
+    vacancyId: "vac-9",
+    seekerId: "usr-seeker",
+    status: "PLACEMENT",
+    appliedAt: daysFromNow(-20),
+    updatedAt: daysFromNow(-6),
+    statusHistory: [
+      { status: "SUBMITTED", date: daysFromNow(-20) },
+      { status: "UNDER_REVIEW", date: daysFromNow(-19) },
+      { status: "SHORTLISTED", date: daysFromNow(-16) },
+      { status: "INTERVIEW_SCHEDULED", date: daysFromNow(-14) },
+      { status: "INTERVIEW_COMPLETED", date: daysFromNow(-12) },
+      { status: "OFFER", date: daysFromNow(-9) },
+    ],
+    offer: {
+      id: "offer-2",
+      role: "Graphic Designer",
+      salaryTerms: "₦300,000 monthly agreed terms",
+      startDate: daysFromNow(-6),
+      accommodationTerms: "Shared accommodation provided free on site.",
+    },
+    placement: { id: "placement-2", confirmed: true, confirmedAt: daysFromNow(-6) },
+  },
+];
 export const reviews: Review[] = [
   {
     id: "review-1",
@@ -248,7 +288,7 @@ export const reviews: Review[] = [
     rating: 5,
     comment: "Clear communication and a smooth start.",
     status: "VISIBLE",
-    createdAt: "2026-02-10",
+    createdAt: daysFromNow(-3),
   },
 ];
 export const notifications: Notification[] = [
@@ -257,7 +297,7 @@ export const notifications: Notification[] = [
     title: "Application shortlisted",
     message: "Your application has moved to the shortlist.",
     read: false,
-    createdAt: "2026-01-08",
+    createdAt: daysFromNow(0),
     href: "/seeker/applications/app-3",
   },
   {
@@ -265,7 +305,7 @@ export const notifications: Notification[] = [
     title: "Stay safe",
     message: "No upfront fees are ever required.",
     read: true,
-    createdAt: "2026-01-05",
+    createdAt: daysFromNow(-1),
     href: "/safety",
   },
 ];
@@ -298,6 +338,16 @@ export const notificationPreferences: NotificationPreference[] = [
     locked: true,
     explanation: "Offer notifications cannot be disabled.",
   },
-  { event: "application_updates", label: "Application updates", enabled: true },
-  { event: "saved_searches", label: "Saved search updates", enabled: false },
+  {
+    event: "application_updates",
+    label: "Application updates",
+    enabled: true,
+    explanation: "Get told when an employer moves your application.",
+  },
+  {
+    event: "saved_searches",
+    label: "Saved search updates",
+    enabled: false,
+    explanation: "Occasional updates when new jobs match your saved searches.",
+  },
 ];

@@ -1,0 +1,275 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import {
+  Button,
+  ButtonLink,
+  ErrorState,
+  PageHeader,
+  SectionLabel,
+  Skeleton,
+  Stepper,
+} from "@/components/ui";
+import { getProfile, getProfileCompleteness, updateProfile } from "@/services/seeker";
+import type { Document, SeekerProfile } from "@/types";
+
+import { AboutStep } from "./about-step";
+import { CvStep } from "./cv-step";
+import { SkillsStep } from "./skills-step";
+import { StayStep } from "./stay-step";
+import type { StepErrors } from "./types";
+
+const STEPS = ["ABOUT YOU", "SKILLS AND WORK", "YOUR CV", "A PLACE TO STAY"];
+const PHONE_PATTERN = /^(\+234|0)[789]\d{9}$/;
+
+function validate(step: number, draft: SeekerProfile): StepErrors {
+  const errors: StepErrors = {};
+  if (step === 0) {
+    if (draft.fullName.trim().length < 2) {
+      errors.fullName = "Enter your full name.";
+    }
+    if (!PHONE_PATTERN.test(draft.phone)) {
+      errors.phone = "Enter a valid Nigerian phone number.";
+    }
+    if (!draft.location.trim()) {
+      errors.location = "Add the city you live in.";
+    }
+    if (!draft.availableFrom || Number.isNaN(Date.parse(draft.availableFrom))) {
+      errors.availableFrom = "Choose when you can start.";
+    }
+  }
+  if (step === 1) {
+    if (!draft.skills.length) {
+      errors.skills = "Add at least one skill.";
+    }
+    if (!draft.preferredCategories.length) {
+      errors.preferredCategories = "Choose at least one job field.";
+    }
+  }
+  if (
+    step === 3 &&
+    draft.needsAccommodation &&
+    draft.maxDistanceKind === "km" &&
+    draft.maxDistanceKm <= 0
+  ) {
+    errors.maxDistanceKm = "Enter how far you can travel.";
+  }
+  return errors;
+}
+
+function fieldsForStep(step: number, draft: SeekerProfile): Partial<SeekerProfile> {
+  if (step === 0) {
+    return {
+      fullName: draft.fullName.trim(),
+      phone: draft.phone,
+      location: draft.location.trim(),
+      availableFrom: draft.availableFrom,
+    };
+  }
+  if (step === 1) {
+    return {
+      skills: draft.skills,
+      preferredCategories: draft.preferredCategories,
+      experience: draft.experience,
+      education: draft.education,
+    };
+  }
+  if (step === 2) {
+    return { documents: draft.documents };
+  }
+  return {
+    needsAccommodation: draft.needsAccommodation,
+    accommodationSharing: draft.accommodationSharing,
+    maxDistanceKind: draft.maxDistanceKind,
+    maxDistanceKm: draft.maxDistanceKm,
+  };
+}
+
+export default function Welcome() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<SeekerProfile>();
+  const [draft, setDraft] = useState<SeekerProfile>();
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState<StepErrors>({});
+  const [summary, setSummary] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+
+  const load = useCallback(() => {
+    getProfile()
+      .then((next) => {
+        setProfile(next);
+        setDraft(next);
+        setLoadError(false);
+      })
+      .catch(() => setLoadError(true));
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function update(patch: Partial<SeekerProfile>) {
+    setDraft((current) => (current ? { ...current, ...patch } : current));
+  }
+
+  async function persist(partial: Partial<SeekerProfile>) {
+    const saved = await updateProfile(partial);
+    setProfile(saved);
+    setDraft(saved);
+  }
+
+  async function next() {
+    if (!draft) {
+      return;
+    }
+    const found = validate(step, draft);
+    setErrors(found);
+    setSummary(Object.values(found));
+    if (Object.keys(found).length) {
+      return;
+    }
+    setSaving(true);
+    try {
+      await persist(fieldsForStep(step, draft));
+      if (step < STEPS.length - 1) {
+        setStep(step + 1);
+      } else {
+        setDone(true);
+      }
+    } catch (caught) {
+      setSummary([caught instanceof Error ? caught.message : "Unable to save this step."]);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function finishLater() {
+    if (!draft) {
+      return;
+    }
+    setSaving(true);
+    try {
+      await persist(fieldsForStep(step, draft));
+      router.push("/seeker/dashboard");
+    } catch (caught) {
+      setSummary([caught instanceof Error ? caught.message : "Unable to save your profile."]);
+      setSaving(false);
+    }
+  }
+
+  async function uploadCv(file: File) {
+    if (!draft) {
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024 || !/\.(pdf|doc|docx)$/i.test(file.name)) {
+      setErrors((current) => ({ ...current, cv: "Upload a PDF, DOC, or DOCX file under 5 MB." }));
+      return;
+    }
+    setErrors((current) => ({ ...current, cv: "" }));
+    setUploading(true);
+    try {
+      const document: Document = {
+        id: `doc-${Date.now()}`,
+        name: file.name,
+        type: "CV",
+        size: file.size,
+        status: "READY",
+      };
+      const documents = [...draft.documents.filter((item) => item.type !== "CV"), document];
+      await persist({ documents });
+    } catch (caught) {
+      setSummary([caught instanceof Error ? caught.message : "Unable to upload your CV."]);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  if (loadError) {
+    return <ErrorState onRetry={load} />;
+  }
+  if (!draft || !profile) {
+    return <Skeleton className="h-[560px]" />;
+  }
+
+  if (done) {
+    const completeness = getProfileCompleteness(draft);
+    return (
+      <div className="grid gap-6">
+        <SectionLabel label="PROFILE COMPLETE" />
+        <h1 className="font-display text-[56px] uppercase leading-[0.9]">YOU&apos;RE READY</h1>
+        <p className="max-w-xl text-secondary">
+          Your profile is {completeness.percent}% complete. Employers see it when you apply.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/seeker/jobs" variant="gold">
+            SEE YOUR MATCHES
+          </ButtonLink>
+          <ButtonLink href="/seeker/dashboard" variant="outline">
+            GO TO DASHBOARD
+          </ButtonLink>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-8">
+      <div>
+        <PageHeader eyebrow="WELCOME TO DX CONNECT" title="LET'S SET UP YOUR PROFILE" />
+        <p className="mt-4 max-w-2xl text-sm text-secondary">
+          It takes about three minutes. Employers see this when you apply.
+        </p>
+      </div>
+      <Stepper steps={STEPS.map((label) => ({ label }))} current={step + 1} />
+      {summary.length > 0 && (
+        <div role="alert" className="border border-danger bg-white p-4 text-sm text-danger">
+          <p className="font-semibold">Please fix the following:</p>
+          <ul className="mt-2 list-disc pl-5">
+            {summary.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <section className="grid gap-6 border border-border bg-surface-raised p-6">
+        {step === 0 && <AboutStep draft={draft} onChange={update} errors={errors} />}
+        {step === 1 && <SkillsStep draft={draft} onChange={update} errors={errors} />}
+        {step === 2 && (
+          <CvStep
+            draft={draft}
+            onChange={update}
+            onUpload={uploadCv}
+            uploading={uploading}
+            errors={errors}
+          />
+        )}
+        {step === 3 && <StayStep draft={draft} onChange={update} errors={errors} />}
+        {step === 2 && (
+          <p className="text-sm text-secondary">
+            Employers expect a CV. You can add it later from your profile.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          <Button variant="ghost" disabled={saving} onClick={() => void finishLater()}>
+            SAVE AND FINISH LATER
+          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {step === 2 && (
+              <Button variant="ghost" disabled={saving} onClick={() => setStep(3)}>
+                I&apos;LL ADD IT LATER
+              </Button>
+            )}
+            <Button variant="gold" loading={saving} onClick={() => void next()}>
+              {step === STEPS.length - 1 ? "FINISH" : "CONTINUE"}
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
