@@ -4,8 +4,9 @@ The DX Connect backend is a Node.js REST API for the DX Connect job platform. Th
 `../frontend/` expects JSON over `/v1`, cookie-based sessions and one consistent error shape (see
 `../docs/API_CONTRACT.md`).
 
-This is B1: project setup, settings, errors, logging, a health check, the Prisma schema, an initial
-migration and rerunnable demo seed data. Authentication and domain routes arrive in later blocks.
+This is B2: the B0/B1 foundation (settings, errors, logging, health check, Prisma schema, migration
+and demo seed) plus accounts and sessions — sign-up by role, sign-in and sign-out, cookie sessions
+with CSRF, email verification, password reset, rate limiting and their tests.
 
 ## Requirements
 
@@ -26,14 +27,22 @@ migration and rerunnable demo seed data. Authentication and domain routes arrive
    DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/dxconnect
    ```
 
-3. Install dependencies and generate the Prisma client:
+3. Create a separate test database and add `TEST_DATABASE_URL` to `.env`:
+
+   ```sql
+   CREATE DATABASE dxconnect_test;
+   ```
+
+   Tests stop unless this points to a database other than `DATABASE_URL`.
+
+4. Install dependencies and generate the Prisma client:
 
    ```bash
    npm install
    npm run db:generate
    ```
 
-4. Start the development server:
+5. Start the development server:
 
    ```bash
    npm run dev
@@ -83,6 +92,21 @@ The seed is idempotent: it clears the domain tables and reloads the fixtures fro
 `prisma/seed-data/`. It creates the demo accounts `seeker@demo.com`, `employer@demo.com`,
 `both@demo.com` and `admin@demo.com`; they all use the same password as the frontend demo
 (`Password123!`). To rebuild from scratch, run `npx prisma migrate reset` (destructive).
+
+## Auth
+
+Accounts live under `/v1/auth` and the signed-in profile under `/v1/me`; the canonical list is in
+[`docs/API.md`](docs/API.md). Sign-up creates a seeker profile or a draft employer, sends a
+verification email and starts a session. Sessions use the HttpOnly `dx_session` cookie
+(`SameSite=Lax`, 30 days, `Secure` in production). `GET /v1/auth/csrf` sets the readable `dx_csrf`
+cookie; clients that hold it must echo it in `X-CSRF-Token` on mutating requests, and requests with
+an `Origin` header must come from `FRONTEND_ORIGIN`.
+
+Verification links last 24 hours and reset links 1 hour; both are single use and stored hashed.
+Resetting a password or changing it revokes other sessions. In development, emails are written to
+`backend/.mail/` (git-ignored) and tokens are redacted from logs. Set `SMTP_URL` and `MAIL_FROM`
+later for real delivery. Sign-in, registration, resend and reset requests are capped at 10 per
+minute with `429 RATE_LIMITED`.
 
 ## Deployment note
 

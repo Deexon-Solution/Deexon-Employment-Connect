@@ -113,6 +113,11 @@ enum ReviewStatus {
   REMOVED
 }
 
+enum ReviewAuthorSide {
+  SEEKER
+  EMPLOYER
+}
+
 enum ReportStatus {
   OPEN
   RESOLVED
@@ -457,22 +462,24 @@ model Placement {
 }
 
 model Review {
-  id           String       @id @default(cuid())
+  id           String           @id @default(cuid())
   placementId  String
   reviewerId   String
   employerId   String
+  authorSide   ReviewAuthorSide
   role         String?
   rating       Int
   comment      String
-  status       ReviewStatus @default(VISIBLE)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  status       ReviewStatus     @default(VISIBLE)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   placement Placement      @relation(fields: [placementId], references: [id], onDelete: Cascade)
   reviewer  User           @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
   employer  Employer       @relation(fields: [employerId], references: [id], onDelete: Cascade)
   reports   ReviewReport[]
 
+  @@unique([placementId, authorSide])
   @@index([reviewerId])
   @@index([employerId])
   @@index([status])

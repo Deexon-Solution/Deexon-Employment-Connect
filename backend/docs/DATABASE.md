@@ -27,7 +27,7 @@ recognisable. Foreign keys and common filter/sort columns are indexed.
 | `Interview`              | Optional one-to-one interview schedule, mode, notes and status.                           |
 | `Offer`                  | Optional one-to-one offer with role, salary terms, start date and response.               |
 | `Placement`              | One-to-one confirmed placement created from an accepted offer.                            |
-| `Review`                 | Placement review by a seeker with rating, comment and moderation status.                  |
+| `Review`                 | Placement review by a seeker or employer; unique per placement + author side.             |
 | `ReviewReport`           | Report against a review with reporter, reason and resolution.                             |
 | `ListingReport`          | Report against a job listing with reporter, reason and resolution.                        |
 | `SavedJob`               | Seeker-saved job; unique per seeker + job.                                                |
@@ -47,6 +47,7 @@ values described in `docs/API_CONTRACT.md`.
 | `JobStatus.IN_REVIEW`, `CHANGES_REQUESTED`       | Moderation states with no public vacancy status      |
 | `ApplicationStatus.*`                            | Same uppercase values                                |
 | `ReviewStatus.*`                                 | Same uppercase values                                |
+| `ReviewAuthorSide.*`                             | Same uppercase values                                |
 | `AccommodationSharing.SHARED`, `PRIVATE`         | `shared`, `private`                                  |
 | `AccommodationCost.FREE`, `DEDUCTED`             | `free`, `deducted`                                   |
 | `AccommodationDistance.ON_SITE`, `WALKING`, `KM` | `on_site`, `walking`, `km`                           |
@@ -58,5 +59,5 @@ profile-specific `shared_ok | private_only | either` and `on_site | walking | km
 
 `npm run db:seed` clears the domain tables in foreign-key order and reloads fixtures from
 `prisma/seed-data/`. The fixtures mirror the frontend mocks: 5 employers, 14 jobs, 9 applications
-with status history, 2 interviews, 3 offers, 2 placements, 13 reviews, 2 notifications and 6
-notification preferences. All demo accounts share the frontend demo password.
+with status history, 2 interviews, 3 offers, 2 placements, 2 reviews (one seeker review per placement), 2 notifications
+and 6 notification preferences. All demo accounts share the frontend demo password.

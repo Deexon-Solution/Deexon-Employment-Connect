@@ -2,6 +2,7 @@ import process from "node:process";
 
 import { prisma } from "../src/lib/prisma.js";
 import { hashPassword } from "../src/lib/password.js";
+import { clearDatabase } from "./clear.js";
 import {
   applications,
   applicationEvents,
@@ -22,38 +23,8 @@ import {
   users,
 } from "./seed-data/users.js";
 
-async function clearDatabase() {
-  await prisma.$transaction([
-    prisma.adminAction.deleteMany(),
-    prisma.notificationPreference.deleteMany(),
-    prisma.notification.deleteMany(),
-    prisma.savedJob.deleteMany(),
-    prisma.listingReport.deleteMany(),
-    prisma.reviewReport.deleteMany(),
-    prisma.review.deleteMany(),
-    prisma.placement.deleteMany(),
-    prisma.offer.deleteMany(),
-    prisma.interview.deleteMany(),
-    prisma.applicationStatusEvent.deleteMany(),
-    prisma.application.deleteMany(),
-    prisma.jobSkill.deleteMany(),
-    prisma.seekerSkill.deleteMany(),
-    prisma.jobAccommodation.deleteMany(),
-    prisma.job.deleteMany(),
-    prisma.employer.deleteMany(),
-    prisma.document.deleteMany(),
-    prisma.seekerProfile.deleteMany(),
-    prisma.skill.deleteMany(),
-    prisma.category.deleteMany(),
-    prisma.emailToken.deleteMany(),
-    prisma.session.deleteMany(),
-    prisma.userRole.deleteMany(),
-    prisma.user.deleteMany(),
-  ]);
-}
-
 async function seed() {
-  await clearDatabase();
+  await clearDatabase(prisma);
 
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const verifiedAt = new Date();

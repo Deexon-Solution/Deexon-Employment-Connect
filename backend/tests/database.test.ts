@@ -109,4 +109,83 @@ describe("database schema", () => {
       prisma.applicationStatusEvent.count({ where: { applicationId: application.id } }),
     ).resolves.toBe(0);
   });
+
+  it("enforces one application and one review per side for a placement", async () => {
+    const suffix = randomUUID();
+    const owner = await prisma.user.create({
+      data: {
+        id: `usr-owner-${suffix}`,
+        email: `owner-unique-${suffix}@example.com`,
+        passwordHash: "not-a-real-hash",
+        activeRole: "EMPLOYER",
+        roles: { create: [{ role: "EMPLOYER" }] },
+      },
+    });
+    const employer = await prisma.employer.create({
+      data: {
+        slug: `emp-unique-${suffix}`,
+        ownerUserId: owner.id,
+        name: "Unique Employer",
+        verificationStatus: "VERIFIED",
+      },
+    });
+    const category = await prisma.category.create({
+      data: { name: `Unique Category ${suffix}`, slug: `cat-unique-${suffix}` },
+    });
+    const job = await prisma.job.create({
+      data: {
+        employerId: employer.id,
+        slug: `job-unique-${suffix}`,
+        title: "Unique Job",
+        categoryId: category.id,
+        jobType: "FULL_TIME",
+        location: "Lagos",
+        description: "A job created by the uniqueness test.",
+        salaryTerms: "₦100,000 monthly agreed terms",
+        postedDate: new Date(),
+        closingDate: new Date(Date.now() + 86_400_000),
+        status: "LIVE",
+      },
+    });
+    const seeker = await prisma.user.create({
+      data: {
+        id: `usr-seeker-unique-${suffix}`,
+        email: `seeker-unique-${suffix}@example.com`,
+        passwordHash: "not-a-real-hash",
+        activeRole: "SEEKER",
+      },
+    });
+    const application = await prisma.application.create({
+      data: { jobId: job.id, seekerId: seeker.id, status: "SUBMITTED" },
+    });
+
+    await expect(
+      prisma.application.create({
+        data: { jobId: job.id, seekerId: seeker.id, status: "SUBMITTED" },
+      }),
+    ).rejects.toThrow();
+
+    const offer = await prisma.offer.create({
+      data: {
+        applicationId: application.id,
+        role: "Unique Job",
+        salaryTerms: "₦100,000 monthly agreed terms",
+        startDate: new Date(),
+        accommodationTermsText: "Shared accommodation provided free on site.",
+        status: "ACCEPTED",
+      },
+    });
+    const placement = await prisma.placement.create({ data: { offerId: offer.id } });
+    const review = {
+      placementId: placement.id,
+      reviewerId: seeker.id,
+      employerId: employer.id,
+      authorSide: "SEEKER" as const,
+      rating: 5,
+      comment: "A clear and fair placement.",
+    };
+
+    await prisma.review.create({ data: review });
+    await expect(prisma.review.create({ data: review })).rejects.toThrow();
+  });
 });

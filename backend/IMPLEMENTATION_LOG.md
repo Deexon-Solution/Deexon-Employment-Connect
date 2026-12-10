@@ -72,3 +72,49 @@
   display values (`LIVE` → `OPEN`, `FULL_TIME` → `Full-time`) for the HTTP adapter in later blocks.
 - The seed uses readable ids (`usr-seeker`, `emp-lagos-works`, `vac-1`, `app-1`) so the demo stays
   aligned with the frontend mocks.
+
+## 2026-12-10 — Accounts and sessions (B2)
+
+### Added
+
+- Auth module under `src/modules/auth/`: seeker and employer registration, sign-in/out, session
+  lookup, active-role switching, adding roles, email verification and password reset, with Zod
+  schemas and a single `user` serializer matching the frontend contract.
+- `src/middleware/auth.ts` (session loading, `requireAuth`, `requireVerifiedEmail`, `requireRole`),
+  `src/middleware/csrf.ts` (double-submit cookie plus Origin check) and
+  `src/middleware/rate-limit.ts` (10/minute for sign-in, registration, resend and reset).
+- `src/lib/tokens.ts` (hashed single-use tokens), `src/lib/mailer.ts` (local `.mail/` preview with
+  tokens redacted from logs) and `src/lib/slug.ts`. Added `express-rate-limit`.
+- Canonical routes from `docs/API_CONTRACT.md` (`/v1/auth/session`, `sign-in`, `sign-out`,
+  `register/seeker`, `register`, `email-verification/*`, `password-reset/*`, `/v1/me/active-role`,
+  `/v1/me/roles`) plus the prompt aliases (`login`, `logout`, `verify-email`, `forgot-password`,
+  `reset-password`, `change-password`, `switch-role`, `roles`).
+- HttpOnly `dx_session` cookie (30 days, `SameSite=Lax`, `Secure` in production) and readable
+  `dx_csrf` cookie. Session `lastSeenAt`/expiry refresh at most once a day; sign-out, reset and
+  password change revoke sessions.
+- Review uniqueness: added `ReviewAuthorSide`, `Review.authorSide` and
+  `@@unique([placementId, authorSide])` via migration `20261210084449_review_author_side`. Existing
+  duplicate reviews were cleared and the seed now loads 2 compliant seeker reviews.
+- Test database flow: `TEST_DATABASE_URL` in `env.ts`/`.env.example`, `tests/global-setup.ts` runs
+  `prisma migrate deploy` against it, `tests/setup.ts` clears tables through `prisma/clear.ts`, and
+  Vitest runs files serially. Tests stop if the test URL is missing or equals `DATABASE_URL`.
+- `tests/auth.test.ts` and `tests/auth-flows.test.ts` covering registration, duplicate email, admin
+  rejection, sign-in, `/me`, sign-out, role switching, verification, reset, change-password, CSRF
+  and Origin checks. `tests/database.test.ts` now also checks the application and review uniques.
+- `docs/API.md`, README Auth/test-database sections and `.mail/` in `.gitignore`.
+
+### Validation
+
+- `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format:check` and `npm.cmd run build`
+  pass.
+- `npm.cmd test` passes 5 files and 19 tests against `dxconnect_test`.
+- `npm.cmd run db:seed` reloads 19 users, 5 employers, 14 jobs, 9 applications and 2 reviews.
+
+### Notes
+
+- The B2 prompt and `docs/API_CONTRACT.md` disagree on some auth paths; the contract paths are
+  canonical and the prompt paths are mounted as aliases so the frontend and checklist both work.
+- `SMTP_URL` and `MAIL_FROM` are placeholders; development mail is written to `backend/.mail/`.
+- CSRF is enforced when a `dx_csrf` cookie or `X-CSRF-Token` header is present, with an Origin
+  check on every unsafe request. The frontend does not call `/csrf`, so it keeps working without
+  the header.

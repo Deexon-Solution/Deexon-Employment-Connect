@@ -1,0 +1,127 @@
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+
+import { app } from "../src/app.js";
+
+const PASSWORD = "Password123!";
+
+function seekerBody(email: string) {
+  return { fullName: "Test Seeker", email, password: PASSWORD };
+}
+
+describe("accounts and sessions", () => {
+  it("registers a seeker, signs in and exposes the session", async () => {
+    const agent = request.agent(app);
+    const response = await agent
+      .post("/v1/auth/register/seeker")
+      .send(seekerBody("seeker-one@example.com"))
+      .expect(201);
+
+    expect(response.body.user).toMatchObject({
+      email: "seeker-one@example.com",
+      roles: ["seeker"],
+      activeRole: "seeker",
+      emailVerified: false,
+    });
+    expect(response.body.user.seekerProfile.fullName).toBe("Test Seeker");
+    expect(response.headers["set-cookie"]?.[0]).toContain("dx_session=");
+    expect(response.headers["set-cookie"]?.[0]).toContain("HttpOnly");
+
+    const session = await agent.get("/v1/auth/session").expect(200);
+    expect(session.body.user.email).toBe("seeker-one@example.com");
+  });
+
+  it("registers an employer with a draft profile and rejects duplicate email", async () => {
+    const agent = request.agent(app);
+    const response = await agent
+      .post("/v1/auth/register")
+      .send({
+        role: "employer",
+        businessName: "Acme Care",
+        email: "employer-one@example.com",
+        password: PASSWORD,
+      })
+      .expect(201);
+
+    expect(response.body.user).toMatchObject({
+      roles: ["employer"],
+      activeRole: "employer",
+      pendingBusinessName: "Acme Care",
+    });
+    expect(response.body.user.employerProfileId).toBeTruthy();
+
+    const duplicate = await request(app)
+      .post("/v1/auth/register/seeker")
+      .send(seekerBody("employer-one@example.com"))
+      .expect(409);
+    expect(duplicate.body.code).toBe("EMAIL_TAKEN");
+  });
+
+  it("rejects admin self-registration", async () => {
+    const response = await request(app)
+      .post("/v1/auth/register")
+      .send({ role: "admin", email: "admin@example.com", password: PASSWORD })
+      .expect(400);
+
+    expect(response.body.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("signs in with correct credentials and rejects bad ones", async () => {
+    const agent = request.agent(app);
+    await agent.post("/v1/auth/register/seeker").send(seekerBody("login@example.com")).expect(201);
+    await agent.post("/v1/auth/sign-out").expect(200);
+
+    const bad = await request(app)
+      .post("/v1/auth/sign-in")
+      .send({ email: "login@example.com", password: "WrongPass1" })
+      .expect(401);
+    expect(bad.body.code).toBe("INVALID_CREDENTIALS");
+
+    const good = await request(app)
+      .post("/v1/auth/login")
+      .send({ email: "login@example.com", password: PASSWORD })
+      .expect(200);
+    expect(good.body.user.email).toBe("login@example.com");
+  });
+
+  it("requires a session for /me and revokes it on sign-out", async () => {
+    const anonymous = await request(app).get("/v1/auth/me").expect(401);
+    expect(anonymous.body.code).toBe("UNAUTHENTICATED");
+
+    const agent = request.agent(app);
+    await agent
+      .post("/v1/auth/register/seeker")
+      .send(seekerBody("signed-out@example.com"))
+      .expect(201);
+    await agent
+      .get("/v1/me")
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.user.email).toBe("signed-out@example.com");
+      });
+
+    await agent.post("/v1/auth/logout").expect(200);
+    await agent
+      .get("/v1/auth/session")
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.user).toBeNull();
+      });
+  });
+
+  it("only switches to roles the account owns", async () => {
+    const agent = request.agent(app);
+    await agent.post("/v1/auth/register/seeker").send(seekerBody("switch@example.com")).expect(201);
+
+    const denied = await agent.patch("/v1/me/active-role").send({ role: "employer" }).expect(403);
+    expect(denied.body.code).toBe("FORBIDDEN");
+
+    await agent.post("/v1/me/roles").send({ role: "employer" }).expect(200);
+    const switched = await agent.patch("/v1/me/active-role").send({ role: "employer" }).expect(200);
+    expect(switched.body.user).toMatchObject({
+      activeRole: "employer",
+      roles: ["seeker", "employer"],
+    });
+    expect(switched.body.user.pendingBusinessName).toBeTruthy();
+  });
+});

@@ -4,6 +4,8 @@ import express from "express";
 import helmet from "helmet";
 
 import { env } from "./config/env.js";
+import { loadSession } from "./middleware/auth.js";
+import { csrfProtection } from "./middleware/csrf.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
@@ -20,6 +22,8 @@ export function createApp() {
   app.use(requestLogger);
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  app.use(loadSession);
+  app.use(csrfProtection);
 
   app.use("/v1", v1Router);
 

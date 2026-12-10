@@ -1,0 +1,13 @@
+import { Router } from "express";
+
+import { requireAuth } from "../../middleware/auth.js";
+import { validate } from "../../middleware/validate.js";
+import { addRole, getSession, setActiveRole } from "../auth/auth.controller.js";
+import { activeRoleSchema, addRoleSchema } from "../auth/auth.schemas.js";
+
+export const meRouter = Router();
+
+meRouter.get("/", requireAuth, getSession);
+meRouter.patch("/active-role", requireAuth, validate(activeRoleSchema), setActiveRole);
+meRouter.post("/switch-role", requireAuth, validate(activeRoleSchema), setActiveRole);
+meRouter.post("/roles", requireAuth, validate(addRoleSchema), addRole);
