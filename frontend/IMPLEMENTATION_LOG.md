@@ -575,3 +575,34 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
 - `/`, `/vacancies`, `/vacancies/frontend-developer-1`, `/employers`, `/employers/emp-lagos-works`
   and `/seeker/dashboard` return 200; `/this-page-does-not-exist` returns 404; and
   `/employers/does-not-exist` renders the EMPLOYER NOT FOUND page with a noindex tag.
+
+## 2026-12-10 — Employer data and services (E0)
+
+### Added
+
+- Employer types, pipeline stage mapping, and Zod schemas for business setup, drafts, required
+  accommodation on submission, interviews, offers, and worker reviews.
+- Two verified demo employers based on the existing seeker fixtures. Moderation examples stay out
+  of the public store until approval. Approved jobs use the shared vacancy list.
+- Employer-scoped mock and HTTP services for profiles, jobs, applicants, reviews, and dashboard
+  counts. Added account-scoped query keys and documented 26 endpoints in the employer contract.
+- Shared mock store support for applicant-specific notifications and two-sided placement
+  confirmations on new employer offers. Worker reviews require both confirmations and are limited
+  to one per placement. Legacy seeker fixtures and action implementations remain unchanged.
+
+### Validation
+
+- Next route type generation, lint, typecheck after steps 0–7, Prettier check, and production build
+  pass. Chromium confirmed that `/vacancies`, `/seeker/jobs`, and `/seeker/applications` still
+  show the same data as the pre-E0 baseline.
+- Service smoke checks cover approval and publication, applicant ownership, interview rescheduling,
+  both orders of placement confirmation, review eligibility, and development-only moderation.
+  HTTP smoke checks verified all 26 adapters against stubbed responses; no backend was contacted.
+- The existing `check:mocks` script cannot resolve `./dates` under native Node 26. Running the
+  same checker with a local resolver validated all 36 records without changing the script.
+
+### Follow-up
+
+- No employer screens, admin code, or backend code were added. The lead's shared auth integration
+  still needs to expose `employerProfileId` for newly created profiles; E0 stores that association
+  in the employer mock for the current session.
