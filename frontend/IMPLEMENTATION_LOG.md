@@ -545,3 +545,33 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   `npm.cmd run format:check`, and `npm.cmd run build` pass.
 - `/`, `/employers`, `/employers/emp-lagos-works`, `/help`, and `/seeker/dashboard` return HTTP
   200 with no terminal errors; `/jobs` returns 404 because no such route exists on this branch.
+
+## 2026-12-10 — Full audit fixes (P8b)
+
+### Changed
+
+- Review counts: added `formatReviewCount` in `src/lib/format.ts` so the employer line reads
+  "1 review" or "4 reviews" and is hidden when there are none; fixed the broken "review$s"
+  template in the job detail panel, `/vacancies/[slug]`, `/seeker/jobs/[slug]` and the employer
+  profile.
+- `/employers`: the title wrapper is now `self-start`, so at 1440px the "and settle in" script sits
+  under the right end of the 326px title instead of the page edge; the script is positioned
+  absolutely under the last line with 44px of bottom margin, so it clears the paragraph below at
+  390px too.
+- Dark job cards: the pay amount and period stay on one line (`whitespace-nowrap`) and the
+  "Agreed terms" note is no longer shown on cards at any width; the accommodation tag stays at the
+  right of the same row.
+- Job detail panel footer: both buttons are `whitespace-nowrap`; below 640px "Closes in …" takes
+  its own line above the buttons and Save and Apply now split the row equally.
+- Not-found texts: the general 404 now reads "PAGE NOT FOUND" with "The link may be wrong or the
+  page may have moved." and "GO HOME"; a new `employers/[id]/not-found.tsx` reads "EMPLOYER NOT
+  FOUND" with "This employer profile is not available." and "FIND JOBS"; the missing-vacancy
+  wording is unchanged.
+
+### Validation
+
+- `npx.cmd next typegen`, `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`,
+  `npm.cmd run format:check`, and `npm.cmd run build` all pass.
+- `/`, `/vacancies`, `/vacancies/frontend-developer-1`, `/employers`, `/employers/emp-lagos-works`
+  and `/seeker/dashboard` return 200; `/this-page-does-not-exist` returns 404; and
+  `/employers/does-not-exist` renders the EMPLOYER NOT FOUND page with a noindex tag.

@@ -10,7 +10,7 @@ import { ReportDialog } from "@/components/vacancies/report-dialog";
 import { VacancySections } from "@/components/vacancies/vacancy-sections";
 import { Avatar, Button, Toast, VerifiedMark } from "@/components/ui";
 import { useDialog } from "@/hooks/use-dialog";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatReviewCount } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
 import { getEmployer } from "@/services/seeker";
@@ -127,8 +127,8 @@ export function JobDetailPanel({
               </p>
               {employer.reviewCount > 0 && (
                 <p className="mt-1 text-[13px] text-secondary">
-                  {employer.averageRating.toFixed(1)} ★ from {employer.reviewCount} review$
-                  {employer.reviewCount === 1 ? "" : "s"}
+                  {employer.averageRating.toFixed(1)} ★ from{" "}
+                  {formatReviewCount(employer.reviewCount)}
                 </p>
               )}
             </div>
@@ -163,38 +163,41 @@ export function JobDetailPanel({
         </div>
 
         <footer className={footerClassName}>
-          <span className="mr-auto text-[13px] text-secondary">{closing}</span>
-          {vacancy.ownVacancy ? (
-            <span className="text-sm font-semibold">This is your listing</span>
-          ) : (
-            <>
-              <Button
-                variant="pill-outline"
-                aria-pressed={actions.isSaved}
-                onClick={() => void actions.save()}
-              >
-                {actions.isSaved ? "Saved" : "Save"}
-              </Button>
-              {actions.closed ? (
-                <Button variant="pill" disabled>
-                  Closed
-                </Button>
-              ) : actions.applied ? (
-                <Button variant="pill" disabled>
-                  Applied
-                </Button>
-              ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 max-sm:w-full max-sm:flex-col max-sm:items-start max-sm:gap-2">
+            <span className="text-[13px] text-secondary max-sm:w-full max-sm:mb-2">{closing}</span>
+            {vacancy.ownVacancy ? (
+              <span className="text-sm font-semibold">This is your listing</span>
+            ) : (
+              <div className="flex gap-2.5 max-sm:w-full">
                 <Button
-                  variant="pill"
-                  disabled={actions.isCheckingApplication}
-                  className="max-sm:flex-1"
-                  onClick={actions.startApply}
+                  variant="pill-outline"
+                  aria-pressed={actions.isSaved}
+                  onClick={() => void actions.save()}
+                  className="whitespace-nowrap max-sm:flex-1"
                 >
-                  Apply now
+                  {actions.isSaved ? "Saved" : "Save"}
                 </Button>
-              )}
-            </>
-          )}
+                {actions.closed ? (
+                  <Button variant="pill" disabled className="whitespace-nowrap max-sm:flex-1">
+                    Closed
+                  </Button>
+                ) : actions.applied ? (
+                  <Button variant="pill" disabled className="whitespace-nowrap max-sm:flex-1">
+                    Applied
+                  </Button>
+                ) : (
+                  <Button
+                    variant="pill"
+                    disabled={actions.isCheckingApplication}
+                    className="whitespace-nowrap max-sm:flex-1"
+                    onClick={actions.startApply}
+                  >
+                    Apply now
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </footer>
       </aside>
 

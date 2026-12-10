@@ -1,8 +1,10 @@
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PublicShell } from "@/components/shells";
-import { getEmployer } from "@/services/seeker";
+import { isNotFoundError } from "@/lib/errors";
 import { pageMetadata } from "@/lib/metadata";
+import { getEmployer } from "@/services/seeker";
 import type { Metadata } from "next";
 
 import EmployerProfileClient from "./page-client";
@@ -19,8 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `Open jobs and worker reviews for ${employer.name} in ${employer.location}.`,
     );
   } catch (error) {
-    void error;
-    return pageMetadata("Employer not found", "This employer does not exist.", true);
+    if (isNotFoundError(error)) {
+      notFound();
+    }
+    throw error;
   }
 }
 

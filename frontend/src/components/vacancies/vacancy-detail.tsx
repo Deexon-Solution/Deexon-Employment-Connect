@@ -7,7 +7,7 @@ import { ApplyDialog } from "@/components/vacancies/apply-dialog";
 import { ReportDialog } from "@/components/vacancies/report-dialog";
 import { VacancySections } from "@/components/vacancies/vacancy-sections";
 import { Avatar, Breadcrumb, Button, Note, Toast, VerifiedMark } from "@/components/ui";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatReviewCount } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
 import { getEmployer } from "@/services/seeker";
@@ -100,8 +100,8 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
                 </p>
                 {employer.reviewCount > 0 && (
                   <p className="mt-1 text-[13px] text-secondary">
-                    {employer.averageRating.toFixed(1)} ★ from {employer.reviewCount} review$
-                    {employer.reviewCount === 1 ? "" : "s"}
+                    {employer.averageRating.toFixed(1)} ★ from{" "}
+                    {formatReviewCount(employer.reviewCount)}
                   </p>
                 )}
               </div>

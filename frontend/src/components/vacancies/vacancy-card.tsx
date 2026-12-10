@@ -79,14 +79,12 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
           closed && "opacity-70",
         )}
       >
-        <span className="line-clamp-2 min-w-0 flex-1 text-base font-semibold" title={payTitle}>
+        <span
+          className="line-clamp-2 min-w-0 flex-1 whitespace-nowrap text-base font-semibold"
+          title={payTitle}
+        >
           {pay.amount} / {pay.period}
         </span>
-        {pay.note && (
-          <span className="shrink-0 whitespace-nowrap text-base font-semibold text-on-dark-muted max-[639px]:hidden">
-            · {pay.note}
-          </span>
-        )}
         <span
           className={cn(
             "shrink-0 whitespace-nowrap text-[11px] font-semibold tracking-[.14em]",

@@ -7,10 +7,10 @@ export default function NotFound() {
       <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
         <NotFoundState
           code="404"
-          title="THIS PAGE MOVED OR CLOSED"
-          message="The job may have been filled. Search for similar work instead."
-          href="/vacancies"
-          actionLabel="FIND JOBS →"
+          title="PAGE NOT FOUND"
+          message="The link may be wrong or the page may have moved."
+          href="/"
+          actionLabel="GO HOME"
         />
       </div>
     </PublicShell>

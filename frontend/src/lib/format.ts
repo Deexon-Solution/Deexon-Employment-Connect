@@ -48,3 +48,10 @@ export function formatRelativeDays(days: number) {
   }
   return `in ${days} days`;
 }
+
+export function formatReviewCount(reviewCount: number): string | null {
+  if (reviewCount === 0) {
+    return null;
+  }
+  return `${reviewCount} review${reviewCount === 1 ? "" : "s"}`;
+}

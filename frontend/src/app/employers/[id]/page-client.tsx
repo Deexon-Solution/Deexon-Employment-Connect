@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { Avatar, Modal, RatingMarks, VerifiedMark } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancies/vacancy-card";
 import { getEmployer, listEmployerReviews, listVacancies } from "@/services/seeker";
+import { isNotFoundError } from "@/lib/errors";
+import { formatReviewCount } from "@/lib/format";
 import type { Employer, Review, Vacancy } from "@/types";
 
 function initials(name: string) {
@@ -107,6 +109,17 @@ export default function EmployerProfileClient() {
   const [openVacancies, setOpenVacancies] = useState<Vacancy[]>([]);
   const [error, setError] = useState<Error | null>(null);
 
+  // A missing employer must surface as a 404, not an empty page, so guard here
+  // during render (runs on the server as well as the client).
+  try {
+    getEmployer(id);
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      notFound();
+    }
+    throw err;
+  }
+
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -171,9 +184,9 @@ export default function EmployerProfileClient() {
         <p className="mt-2 text-[15px] leading-[1.7] max-w-[68ch]">{employer.description}</p>
         <p className="mt-4 text-[15px] font-semibold">
           {employer.reviewCount > 0
-            ? `${employer.averageRating.toFixed(1)} ★ from ${employer.reviewCount} review${
-                employer.reviewCount === 1 ? "" : "s"
-              }`
+            ? `${employer.averageRating.toFixed(1)} ★ from ${formatReviewCount(
+                employer.reviewCount,
+              )}`
             : "No reviews yet"}
         </p>
       </div>
