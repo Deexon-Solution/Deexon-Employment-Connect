@@ -2,12 +2,10 @@ import process from "node:process";
 
 import { z } from "zod";
 
-if (process.env.NODE_ENV !== "test") {
-  try {
-    process.loadEnvFile();
-  } catch {
-    // The host may provide variables without a .env file; Zod validates them below.
-  }
+try {
+  process.loadEnvFile();
+} catch {
+  // The host may provide variables without a .env file; Zod validates them below.
 }
 
 const envSchema = z.object({

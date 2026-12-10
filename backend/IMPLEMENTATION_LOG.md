@@ -31,5 +31,44 @@
 
 ### Notes
 
-- Prisma 7.10.1 loads `prisma7.config.ts`, so that is the config filename used instead of
-  `prisma.config.ts`. The generated client is git-ignored and must be regenerated after install.
+- Prisma 7.10.1 initially loaded `prisma7.config.ts`, so that was the B0 filename. B1 renamed it to
+  `prisma.config.ts` after confirming this CLI version loads it. The generated client is git-ignored
+  and must be regenerated after install.
+
+## 2026-12-10 — Database design (B1)
+
+### Added
+
+- `prisma/schema.prisma`: 25 models covering users and roles, sessions and email tokens, seeker
+  profiles, employers, documents, categories and skills, jobs and accommodation, applications and
+  status events, interviews, offers, placements, reviews and reports, saved jobs, notifications,
+  notification preferences and admin actions. Every table has `createdAt`/`updatedAt`, foreign keys
+  and common filter/sort indexes.
+- Initial migration `prisma/migrations/20261210072419_init`.
+- `src/lib/password.ts`: argon2id hashing and verification through `@node-rs/argon2`.
+- `prisma/seed.ts` plus `prisma/seed-data/`: rerunnable demo data mirroring the frontend mocks
+  (4 demo accounts, 5 employers, 14 jobs, 9 applications with history, 2 interviews, 3 offers,
+  2 placements, 13 reviews, 2 notifications, 6 preferences). All demo accounts use the frontend
+  demo password. `npm run db:seed` now runs `tsx prisma/seed.ts`.
+- `tests/database.test.ts`: creates a user, employer, category, job with accommodation and an
+  application with a status event against the local database, checks the relations, then verifies
+  that deleting the job cascades the application and its events.
+- `docs/DATABASE.md` with a table-by-table summary and the database-to-API enum mapping.
+- `README.md`: Database section (migrate, seed, studio, reset), updated folder tree and config note.
+
+### Validation
+
+- `npx.cmd prisma validate`, `npm.cmd run db:migrate -- --name init` and `npm.cmd run db:generate`
+  succeed; the migration is applied to the local `dxconnect` database.
+- `npm.cmd run db:seed` run twice in a row succeeds with the same fixture counts.
+- `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format:check`, `npm.cmd run build` and
+  `npm.cmd test` (3 files, 7 tests) all pass.
+- Tests load `.env` through `src/config/env.ts`; `vitest.config.ts` no longer hardcodes a test
+  database URL.
+
+### Notes
+
+- The database stores canonical enum identifiers; `docs/DATABASE.md` maps them to the frontend
+  display values (`LIVE` → `OPEN`, `FULL_TIME` → `Full-time`) for the HTTP adapter in later blocks.
+- The seed uses readable ids (`usr-seeker`, `emp-lagos-works`, `vac-1`, `app-1`) so the demo stays
+  aligned with the frontend mocks.

@@ -4,8 +4,8 @@ The DX Connect backend is a Node.js REST API for the DX Connect job platform. Th
 `../frontend/` expects JSON over `/v1`, cookie-based sessions and one consistent error shape (see
 `../docs/API_CONTRACT.md`).
 
-This is B0: project setup, settings, errors, logging, a health check and tests. There are no domain
-models or authentication yet; B1 adds the Prisma models.
+This is B1: project setup, settings, errors, logging, a health check, the Prisma schema, an initial
+migration and rerunnable demo seed data. Authentication and domain routes arrive in later blocks.
 
 ## Requirements
 
@@ -62,28 +62,49 @@ If `SELECT 1` fails the endpoint returns `503` with `{ "status": "error", "db": 
 | `npm run db:migrate`   | `prisma migrate dev` (needs a reachable database). |
 | `npm run db:generate`  | Generate the Prisma client into `src/generated/`.  |
 | `npm run db:studio`    | Open Prisma Studio.                                |
-| `npm run db:seed`      | Placeholder until B1 adds seed data.               |
+| `npm run db:seed`      | Reset demo data and load the seed fixtures.        |
 
 `npm run build` expects the generated Prisma client, so run `npm run db:generate` first.
 
+## Database
+
+The schema lives in `prisma/schema.prisma` and covers users, roles, sessions, seeker profiles,
+employers, documents, jobs, accommodation, skills, applications and their status changes,
+interviews, offers, placements, reviews, reports, saved jobs, notifications and admin actions.
+Every table has `createdAt` and `updatedAt`, and foreign keys plus common filter/sort columns are
+indexed. See `docs/DATABASE.md` for a table-by-table summary.
+
+1. Create the database (step 1 above) and set `DATABASE_URL` in `.env`.
+2. Apply migrations: `npm run db:migrate`
+3. Load demo data: `npm run db:seed`
+4. Browse data: `npm run db:studio`
+
+The seed is idempotent: it clears the domain tables and reloads the fixtures from
+`prisma/seed-data/`. It creates the demo accounts `seeker@demo.com`, `employer@demo.com`,
+`both@demo.com` and `admin@demo.com`; they all use the same password as the frontend demo
+(`Password123!`). To rebuild from scratch, run `npx prisma migrate reset` (destructive).
+
 ## Deployment note
 
-Prisma 7 uses `prisma7.config.ts` (the filename this CLI version loads) and the
-`@prisma/adapter-pg` driver adapter. The generated client lives in `src/generated/prisma` and is
-git-ignored; regenerate it during install or CI.
+Prisma 7 uses `prisma.config.ts` and the `@prisma/adapter-pg` driver adapter. The generated client
+lives in `src/generated/prisma` and is git-ignored; regenerate it during install or CI.
 
 ## Folder structure
 
 ```text
 backend/
 ├── prisma/
-│   └── schema.prisma          # datasource + generator (no models yet)
-├── prisma7.config.ts          # Prisma 7 CLI config and datasource URL
+│   ├── schema.prisma          # datasource, generator, enums and models
+│   ├── migrations/            # applied SQL migrations
+│   ├── seed.ts                # clears and reloads demo fixtures
+│   └── seed-data/             # users, employers, jobs, applications, reviews
+├── docs/DATABASE.md           # table-by-table summary
+├── prisma.config.ts           # Prisma 7 CLI config and datasource URL
 ├── src/
 │   ├── app.ts                 # Express app: security, CORS, logging, routes
 │   ├── server.ts              # HTTP server and graceful shutdown
 │   ├── config/env.ts          # Zod-validated environment settings
-│   ├── lib/                   # prisma.ts, logger.ts, errors.ts
+│   ├── lib/                   # prisma.ts, password.ts, logger.ts, errors.ts
 │   ├── middleware/            # request id, logger, validate, not-found, errors
 │   ├── modules/<area>/        # routes, controller, service, schemas
 │   ├── routes/v1/index.ts     # mounts the /v1 routers

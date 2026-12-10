@@ -6,3 +6,584 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+enum ActiveRole {
+  SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+enum EmailTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum EmployerVerificationStatus {
+  VERIFIED
+  PENDING
+  REJECTED
+  DRAFT
+  CHANGES_REQUESTED
+}
+
+enum DocumentType {
+  CV
+  CERTIFICATE
+  OTHER
+}
+
+enum DocumentStatus {
+  READY
+  UPLOADING
+  FAILED
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum JobStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGES_REQUESTED
+  LIVE
+  CLOSED
+}
+
+enum AccommodationSharing {
+  SHARED
+  PRIVATE
+}
+
+enum AccommodationCost {
+  FREE
+  DEDUCTED
+}
+
+enum AccommodationDistance {
+  ON_SITE
+  WALKING
+  KM
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_COMPLETED
+  OFFER
+  PLACEMENT
+  WITHDRAWN
+  REJECTED
+  OFFER_DECLINED
+}
+
+enum InterviewMode {
+  VIDEO
+  PHONE
+  IN_PERSON
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum OfferStatus {
+  WAITING
+  ACCEPTED
+  DECLINED
+}
+
+enum ReviewStatus {
+  VISIBLE
+  REPORTED
+  HIDDEN
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  activeRole      ActiveRole @default(SEEKER)
+  disabledAt      DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  roles                   UserRole[]
+  sessions                Session[]
+  emailTokens             EmailToken[]
+  seekerProfile           SeekerProfile?
+  ownedEmployers          Employer[]               @relation("EmployerOwner")
+  documents               Document[]
+  applications            Application[]            @relation("SeekerApplications")
+  applicationEvents       ApplicationStatusEvent[] @relation("ApplicationEventActor")
+  authoredReviews         Review[]                 @relation("ReviewAuthor")
+  reviewReports           ReviewReport[]           @relation("ReviewReporter")
+  resolvedReviewReports   ReviewReport[]           @relation("ReviewReportResolver")
+  listingReports          ListingReport[]          @relation("ListingReporter")
+  resolvedListingReports  ListingReport[]          @relation("ListingReportResolver")
+  savedJobs               SavedJob[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  adminActions            AdminAction[]            @relation("AdminActionActor")
+
+  @@index([activeRole])
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
+}
+
+model Session {
+  id         String     @id @default(cuid())
+  userId     String
+  tokenHash  String     @unique
+  activeRole ActiveRole
+  expiresAt  DateTime
+  lastSeenAt DateTime?
+  userAgent  String?
+  ip         String?
+  revokedAt  DateTime?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailToken {
+  id        String         @id @default(cuid())
+  userId    String
+  type      EmailTokenType
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+model SeekerProfile {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  fullName             String
+  phone                String?
+  location             String?
+  about                String?
+  experience           String?
+  education            String?
+  needsAccommodation   Boolean   @default(false)
+  accommodationSharing String?
+  maxDistanceKind      String?
+  maxDistanceKm        Int?
+  availableFrom        DateTime?
+  preferredCategories  String[]
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills SeekerSkill[]
+
+  @@index([location])
+}
+
+model Employer {
+  id                 String                     @id @default(cuid())
+  slug               String                     @unique
+  ownerUserId        String
+  name               String
+  industry           String?
+  description        String?
+  address            String?
+  location           String?
+  contactPerson      String?
+  phone              String?
+  email              String?
+  logo               String?
+  verificationStatus EmployerVerificationStatus @default(DRAFT)
+  averageRating      Float                      @default(0)
+  reviewCount        Int                        @default(0)
+  adminNote          String?
+  verifiedAt         DateTime?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  owner   User     @relation("EmployerOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  jobs    Job[]
+  reviews Review[]
+
+  @@index([ownerUserId])
+  @@index([verificationStatus])
+  @@index([location])
+}
+
+model Document {
+  id          String         @id @default(cuid())
+  ownerUserId String
+  name        String
+  type        DocumentType
+  size        Int
+  status      DocumentStatus @default(READY)
+  mimeType    String?
+  storageKey  String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  owner        User          @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  applications Application[] @relation("ApplicationCv")
+
+  @@index([ownerUserId])
+  @@index([type])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs Job[]
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs    JobSkill[]
+  seekers SeekerSkill[]
+}
+
+model Job {
+  id             String    @id @default(cuid())
+  employerId     String
+  slug           String    @unique
+  title          String
+  categoryId     String
+  jobType        JobType
+  location       String
+  description    String
+  requirements   String?
+  salaryTerms    String
+  postedDate     DateTime
+  closingDate    DateTime
+  status         JobStatus @default(DRAFT)
+  moderationNote String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  employer       Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  category       Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  accommodation  JobAccommodation?
+  skills         JobSkill[]
+  applications   Application[]
+  savedBy        SavedJob[]
+  listingReports ListingReport[]
+
+  @@index([employerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([closingDate])
+  @@index([location])
+  @@index([postedDate])
+}
+
+model JobAccommodation {
+  id              String                @id @default(cuid())
+  jobId           String                @unique
+  provided        Boolean
+  sharing         AccommodationSharing
+  cost            AccommodationCost
+  deductionAmount Int?
+  distance        AccommodationDistance
+  distanceKm      Int?
+  meals           Boolean               @default(false)
+  utilities       Boolean               @default(false)
+  transport       Boolean               @default(false)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model JobSkill {
+  jobId     String
+  skillId   String
+  createdAt DateTime @default(now())
+
+  job   Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, skillId])
+  @@index([skillId])
+}
+
+model SeekerSkill {
+  seekerProfileId String
+  skillId         String
+  createdAt       DateTime @default(now())
+
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
+  skill         Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([seekerProfileId, skillId])
+  @@index([skillId])
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  jobId        String
+  seekerId     String
+  status       ApplicationStatus @default(SUBMITTED)
+  coverNote    String?
+  cvDocumentId String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  job        Job                      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker     User                     @relation("SeekerApplications", fields: [seekerId], references: [id], onDelete: Cascade)
+  cvDocument Document?                @relation("ApplicationCv", fields: [cvDocumentId], references: [id], onDelete: SetNull)
+  events     ApplicationStatusEvent[]
+  interview  Interview?
+  offer      Offer?
+
+  @@unique([jobId, seekerId])
+  @@index([seekerId])
+  @@index([jobId, status])
+  @@index([status])
+}
+
+model ApplicationStatusEvent {
+  id            String             @id @default(cuid())
+  applicationId String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  actorUserId   String?
+  note          String?
+  createdAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor       User?       @relation("ApplicationEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([actorUserId])
+}
+
+model Interview {
+  id            String          @id @default(cuid())
+  applicationId String          @unique
+  scheduledAt   DateTime
+  mode          InterviewMode
+  notes         String?
+  status        InterviewStatus @default(SCHEDULED)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([scheduledAt])
+  @@index([status])
+}
+
+model Offer {
+  id                     String      @id @default(cuid())
+  applicationId          String      @unique
+  role                   String
+  salaryTerms            String
+  startDate              DateTime
+  accommodationTermsText String
+  status                 OfferStatus @default(WAITING)
+  respondedAt            DateTime?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  placement   Placement?
+
+  @@index([status])
+}
+
+model Placement {
+  id                  String    @id @default(cuid())
+  offerId             String    @unique
+  employerConfirmedAt DateTime?
+  seekerConfirmedAt   DateTime?
+  confirmedAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  offer   Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  reviews Review[]
+
+  @@index([confirmedAt])
+}
+
+model Review {
+  id           String       @id @default(cuid())
+  placementId  String
+  reviewerId   String
+  employerId   String
+  role         String?
+  rating       Int
+  comment      String
+  status       ReviewStatus @default(VISIBLE)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  placement Placement      @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  reviewer  User           @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
+  employer  Employer       @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  reports   ReviewReport[]
+
+  @@index([reviewerId])
+  @@index([employerId])
+  @@index([status])
+  @@index([placementId])
+}
+
+model ReviewReport {
+  id             String       @id @default(cuid())
+  reviewId       String
+  reporterUserId String?
+  reason         String
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?
+  resolutionNote String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  review     Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter   User?  @relation("ReviewReporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
+  resolvedBy User?  @relation("ReviewReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([reviewId])
+  @@index([reporterUserId])
+  @@index([status])
+}
+
+model ListingReport {
+  id             String       @id @default(cuid())
+  jobId          String
+  reporterUserId String?
+  reason         String
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolvedById   String?
+  resolutionNote String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  job        Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  reporter   User? @relation("ListingReporter", fields: [reporterUserId], references: [id], onDelete: SetNull)
+  resolvedBy User? @relation("ListingReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([jobId])
+  @@index([reporterUserId])
+  @@index([status])
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  seekerId  String
+  jobId     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seeker User @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  job    Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([seekerId, jobId])
+  @@index([jobId])
+}
+
+model Notification {
+  id        String      @id @default(cuid())
+  userId    String
+  role      ActiveRole?
+  type      String?
+  title     String
+  message   String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@index([role])
+}
+
+model NotificationPreference {
+  id          String   @id @default(cuid())
+  userId      String
+  event       String
+  label       String
+  enabled     Boolean  @default(true)
+  locked      Boolean  @default(false)
+  explanation String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, event])
+  @@index([userId])
+}
+
+model AdminAction {
+  id          String   @id @default(cuid())
+  adminUserId String
+  action      String
+  targetType  String
+  targetId    String
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  admin User @relation("AdminActionActor", fields: [adminUserId], references: [id], onDelete: Restrict)
+
+  @@index([adminUserId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
