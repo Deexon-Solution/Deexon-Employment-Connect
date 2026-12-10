@@ -6,6 +6,7 @@ import type {
   Application,
   Notification,
   NotificationPreference,
+  PlacementConfirmations,
   SeekerProfile,
   Vacancy,
   VacancyFilters,
@@ -16,16 +17,29 @@ export const wait = <T>(value: T) =>
 
 export const saved = new Set<string>(["vac-1", "vac-5"]);
 
+const demoInbox = [...notifications];
+const seekerInboxes = new Map<string, Notification[]>();
+
 export const store: {
   profile: SeekerProfile;
   applications: Application[];
   notifications: Notification[];
   preferences: NotificationPreference[];
+  notifySeeker: (userId: string, notification: Notification) => void;
+  placementConfirmations: Map<string, Partial<Record<keyof PlacementConfirmations, string>>>;
 } = {
   profile: { ...demoSeeker },
   applications: [...applications],
-  notifications: [...notifications],
+  get notifications() {
+    return seekerInboxes.get(currentUserId()) ?? demoInbox;
+  },
   preferences: notificationPreferences.map((item) => ({ ...item })),
+  notifySeeker(userId, notification) {
+    const inbox = seekerInboxes.get(userId) ?? [...demoInbox];
+    inbox.unshift(notification);
+    seekerInboxes.set(userId, inbox);
+  },
+  placementConfirmations: new Map(),
 };
 
 export function currentUserId() {
