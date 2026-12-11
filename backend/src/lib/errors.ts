@@ -22,19 +22,19 @@ export class NotFoundError extends AppError {
 
 export class ValidationError extends AppError {
   constructor(message = "The request is invalid.", details?: ErrorDetails) {
-    super({ status: 400, code: "VALIDATION_ERROR", message, details });
+    super({ status: 422, code: "VALIDATION_ERROR", message, details });
   }
 }
 
 export class UnauthenticatedError extends AppError {
   constructor(message = "Sign in to continue.") {
-    super({ status: 401, code: "UNAUTHENTICATED", message });
+    super({ status: 401, code: "AUTH_REQUIRED", message });
   }
 }
 
-export class ForbiddenError extends AppError {
-  constructor(message = "You do not have access to this resource.") {
-    super({ status: 403, code: "FORBIDDEN", message });
+export class SessionExpiredError extends AppError {
+  constructor(message = "Your session has expired. Sign in again.") {
+    super({ status: 401, code: "SESSION_EXPIRED", message });
   }
 }
 
@@ -44,13 +44,21 @@ export class InvalidCredentialsError extends AppError {
   }
 }
 
-export class EmailTakenError extends AppError {
-  constructor() {
-    super({
-      status: 409,
-      code: "EMAIL_TAKEN",
-      message: "An account with this email already exists.",
-    });
+export class ForbiddenError extends AppError {
+  constructor(message = "You do not have access to this resource.") {
+    super({ status: 403, code: "FORBIDDEN", message });
+  }
+}
+
+export class RoleNotAllowedError extends AppError {
+  constructor(message = "This action is not allowed for your role.") {
+    super({ status: 403, code: "ROLE_NOT_ALLOWED", message });
+  }
+}
+
+export class EmailNotVerifiedError extends AppError {
+  constructor(message = "Verify your email address to continue.") {
+    super({ status: 403, code: "EMAIL_NOT_VERIFIED", message });
   }
 }
 
@@ -77,5 +85,31 @@ export class TokenExpiredError extends AppError {
 export class RateLimitedError extends AppError {
   constructor() {
     super({ status: 429, code: "RATE_LIMITED", message: "Too many attempts. Try again later." });
+  }
+}
+
+export class EmailTakenError extends AppError {
+  constructor() {
+    super({
+      status: 409,
+      code: "EMAIL_TAKEN",
+      message: "An account with this email already exists.",
+    });
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message = "The request conflicts with the current state.", details?: ErrorDetails) {
+    super({ status: 409, code: "CONFLICT", message, details });
+  }
+}
+
+export class IdempotencyConflictError extends AppError {
+  constructor() {
+    super({
+      status: 409,
+      code: "IDEMPOTENCY_CONFLICT",
+      message: "This key was already used with a different request body.",
+    });
   }
 }

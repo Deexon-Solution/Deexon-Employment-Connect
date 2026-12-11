@@ -118,3 +118,49 @@
 - CSRF is enforced when a `dx_csrf` cookie or `X-CSRF-Token` header is present, with an Origin
   check on every unsafe request. The frontend does not call `/csrf`, so it keeps working without
   the header.
+
+## 2026-12-11 — Contract fixes and employer jobs (B3)
+
+### Added
+
+- `src/modules/employer/`: `employer-context.ts` (session-scoped employer lookup/creation),
+  `employer.schemas.ts` (business setup with the Nigerian phone regex, document metadata),
+  `employer.serializers.ts`, `employer.service.ts` (upsert, verification submit) and
+  `employer-documents.service.ts` (multipart upload with real MIME/size checks plus the contract's
+  JSON metadata fallback).
+- `src/modules/vacancy/`: repository (slugs, category/skill resolution, display ↔ enum maps),
+  serializers for employer and public shapes, `vacancy.service.ts` (draft CRUD, submit, close,
+  duplicate scoped to the session employer), `public-vacancy.service.ts` (search, detail,
+  categories, skills, public employer), status mappings and draft types.
+- `src/modules/dev/`: dev-only verification and moderation routes returning the real profile or
+  employer vacancy. Mounted by `createApp({ nodeEnv })` only outside production.
+- `src/lib/storage.ts` for private uploads and `src/middleware/multer.ts` `uploadSingleFile`
+  (memory storage, 5 MB, Multer errors → 422).
+
+### Changed
+
+- Malformed JSON now returns `422 VALIDATION_ERROR` with `details.body`; `requireAuth`/`requireRole`
+  return `SESSION_EXPIRED` for stale cookies and `AUTH_REQUIRED` when signed out.
+- `Idempotency-Key` handles expiry and 24h TTL, replays stored 2xx responses, returns
+  `409 IDEMPOTENCY_CONFLICT` for a reused key with a different body, and never caches failures.
+- Employment vacancies are mounted at `/v1/employer/vacancies`; public reads at `/v1/vacancies`,
+  `/v1/vacancies/{idOrSlug}`, `/v1/employers/{id}`, `/v1/categories` and `/v1/skills`.
+- Database: `EmployerVerificationStatus` (`NOT_SUBMITTED`, `CHANGES_REQUESTED`) and verification
+  fields, `Document` kinds/statuses, `Job.draftInput` and the `IdempotencyKey` table with three
+  migrations (`20261210100000_employer_verification_status`, `20261210110000_idempotency_key`,
+  `20261210120000_job_draft_input`).
+
+### Validation
+
+- `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format:check` and `npm.cmd run build`
+  pass.
+- `npm.cmd test` passes 10 files covering auth, employer profile/uploads/verification, vacancy
+  workflow, public search, idempotency, dev moderation and the shared error shapes.
+
+### Notes
+
+- Contracts disagree on document upload: `docs/API_CONTRACT_EMPLOYER.md` and the frontend send
+  metadata-only JSON `{ name, kind, size }`, while the B3 prompt requires multipart. Both are
+  supported; multipart is preferred, verifies real type/size, and is covered by tests.
+- Dev moderation routes deliberately skip auth because they simulate the separate admin team. They
+  are absent in production builds.

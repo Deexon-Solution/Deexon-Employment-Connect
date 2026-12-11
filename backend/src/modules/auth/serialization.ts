@@ -97,7 +97,7 @@ export function serializeUser(user: UserInput) {
     emailVerified: user.emailVerifiedAt !== null,
     ...(seekerProfile ? { seekerProfile } : {}),
     ...(employer ? { employerProfileId: employer.id } : {}),
-    ...(employer && employer.verificationStatus === "DRAFT"
+    ...(employer && employer.verificationStatus === "NOT_SUBMITTED"
       ? { pendingBusinessName: employer.name }
       : {}),
   };

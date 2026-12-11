@@ -17,10 +17,11 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   const requestId = typeof res.locals.requestId === "string" ? res.locals.requestId : "unknown";
 
   if (isJsonSyntaxError(error)) {
-    res.status(400).json({
+    res.status(422).json({
       code: "VALIDATION_ERROR",
       message: "The JSON body is malformed.",
       requestId,
+      details: { body: ["The JSON body is malformed."] },
     });
     return;
   }
@@ -47,5 +48,5 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
         ? error.message
         : "Unexpected error.";
 
-  res.status(500).json({ code: "INTERNAL_ERROR", message, requestId });
+  res.status(500).json({ code: "INTERNAL", message, requestId });
 };

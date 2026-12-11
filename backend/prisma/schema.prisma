@@ -28,7 +28,7 @@ enum EmployerVerificationStatus {
   VERIFIED
   PENDING
   REJECTED
-  DRAFT
+  NOT_SUBMITTED
   CHANGES_REQUESTED
 }
 
@@ -36,12 +36,17 @@ enum DocumentType {
   CV
   CERTIFICATE
   OTHER
+  CAC_CERTIFICATE
+  ID
 }
 
 enum DocumentStatus {
   READY
   UPLOADING
   FAILED
+  UPLOADED
+  ACCEPTED
+  REJECTED
 }
 
 enum JobType {
@@ -151,6 +156,7 @@ model User {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   adminActions            AdminAction[]            @relation("AdminActionActor")
+  idempotencyKeys         IdempotencyKey[]
 
   @@index([activeRole])
 }
@@ -232,15 +238,19 @@ model Employer {
   slug               String                     @unique
   ownerUserId        String
   name               String
+  registrationNumber String?
   industry           String?
   description        String?
   address            String?
   location           String?
+  state              String?
   contactPerson      String?
   phone              String?
   email              String?
+  website            String?
   logo               String?
-  verificationStatus EmployerVerificationStatus @default(DRAFT)
+  verificationStatus EmployerVerificationStatus @default(NOT_SUBMITTED)
+  verificationNote   String?
   averageRating      Float                      @default(0)
   reviewCount        Int                        @default(0)
   adminNote          String?
@@ -312,6 +322,7 @@ model Job {
   closingDate    DateTime
   status         JobStatus @default(DRAFT)
   moderationNote String?
+  draftInput     Json?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -593,4 +604,21 @@ model AdminAction {
   @@index([adminUserId])
   @@index([targetType, targetId])
   @@index([createdAt])
+}
+
+model IdempotencyKey {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  userId    String
+  method    String
+  path      String
+  bodyHash  String
+  response  Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }

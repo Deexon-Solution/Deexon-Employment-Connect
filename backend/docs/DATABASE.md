@@ -34,6 +34,7 @@ recognisable. Foreign keys and common filter/sort columns are indexed.
 | `Notification`           | In-app notification for a user with optional href and read time.                          |
 | `NotificationPreference` | Per-user event toggle with server-owned `locked` flag; unique per user + event.           |
 | `AdminAction`            | Audit entry for an admin action against a target.                                         |
+| `IdempotencyKey`         | Stored 2xx responses per `Idempotency-Key` + user, body hash and 24h expiry.              |
 
 ## Enums and API values
 
@@ -54,6 +55,19 @@ values described in `docs/API_CONTRACT.md`.
 
 `SeekerProfile.accommodationSharing` and `maxDistanceKind` stay strings because they hold the
 profile-specific `shared_ok | private_only | either` and `on_site | walking | km` values.
+
+## B3 additions
+
+- `EmployerVerificationStatus` is `NOT_SUBMITTED | PENDING | CHANGES_REQUESTED | VERIFIED |
+REJECTED`; `DocumentType` adds `CAC_CERTIFICATE` and `ID`, and `DocumentStatus` adds `UPLOADED`,
+  `ACCEPTED` and `REJECTED` for verification evidence.
+- `Job.draftInput` is a nullable JSON column holding partial create/edit answers until submission.
+  It is cleared when a vacancy moves to `IN_REVIEW`. `Job.moderationNote` carries a change request.
+- `Category` and `Skill` keep unique slugs; drafts create missing categories/skills so partial
+  saves never fail on taxonomy.
+- Migration `20261210100000_employer_verification_status` adds the verification enum values and
+  columns, `20261210110000_idempotency_key` adds the idempotency table, and
+  `20261210120000_job_draft_input` adds `Job.draftInput`.
 
 ## Seed data
 

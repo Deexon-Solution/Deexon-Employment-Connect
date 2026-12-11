@@ -61,7 +61,7 @@ describe("accounts and sessions", () => {
     const response = await request(app)
       .post("/v1/auth/register")
       .send({ role: "admin", email: "admin@example.com", password: PASSWORD })
-      .expect(400);
+      .expect(422);
 
     expect(response.body.code).toBe("VALIDATION_ERROR");
   });
@@ -86,7 +86,7 @@ describe("accounts and sessions", () => {
 
   it("requires a session for /me and revokes it on sign-out", async () => {
     const anonymous = await request(app).get("/v1/auth/me").expect(401);
-    expect(anonymous.body.code).toBe("UNAUTHENTICATED");
+    expect(anonymous.body.code).toBe("AUTH_REQUIRED");
 
     const agent = request.agent(app);
     await agent
@@ -114,7 +114,7 @@ describe("accounts and sessions", () => {
     await agent.post("/v1/auth/register/seeker").send(seekerBody("switch@example.com")).expect(201);
 
     const denied = await agent.patch("/v1/me/active-role").send({ role: "employer" }).expect(403);
-    expect(denied.body.code).toBe("FORBIDDEN");
+    expect(denied.body.code).toBe("ROLE_NOT_ALLOWED");
 
     await agent.post("/v1/me/roles").send({ role: "employer" }).expect(200);
     const switched = await agent.patch("/v1/me/active-role").send({ role: "employer" }).expect(200);

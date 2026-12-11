@@ -1,7 +1,12 @@
 import type { RequestHandler } from "express";
 
 import type { ActiveRole, Role } from "../generated/prisma/enums.js";
-import { ForbiddenError, UnauthenticatedError } from "../lib/errors.js";
+import {
+  EmailNotVerifiedError,
+  RoleNotAllowedError,
+  SessionExpiredError,
+  UnauthenticatedError,
+} from "../lib/errors.js";
 import {
   SESSION_COOKIE,
   findSessionByToken,
@@ -24,6 +29,8 @@ declare module "express-serve-static-core" {
     user?: SessionRecord["user"];
     session?: SessionRecord;
     activeRole?: ActiveRole;
+    /** True when a session cookie was sent but no longer maps to a valid session. */
+    sessionExpired?: boolean;
   }
 }
 
@@ -43,6 +50,7 @@ export const loadSession: RequestHandler = async (req, res, next) => {
       session.expiresAt <= now ||
       session.user.disabledAt !== null
     ) {
+      req.sessionExpired = true;
       res.clearCookie(SESSION_COOKIE, { path: "/" });
       next();
       return;
@@ -62,9 +70,13 @@ export const loadSession: RequestHandler = async (req, res, next) => {
   }
 };
 
+function rejectMissingSession(req: { sessionExpired?: boolean }, next: (error?: unknown) => void) {
+  next(req.sessionExpired ? new SessionExpiredError() : new UnauthenticatedError());
+}
+
 export const requireAuth: RequestHandler = (req, _res, next) => {
   if (!req.auth) {
-    next(new UnauthenticatedError());
+    rejectMissingSession(req, next);
     return;
   }
   next();
@@ -72,11 +84,11 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 
 export const requireVerifiedEmail: RequestHandler = (req, _res, next) => {
   if (!req.auth) {
-    next(new UnauthenticatedError());
+    rejectMissingSession(req, next);
     return;
   }
   if (req.auth.user.emailVerifiedAt === null) {
-    next(new ForbiddenError("Verify your email address to continue."));
+    next(new EmailNotVerifiedError());
     return;
   }
   next();
@@ -85,12 +97,12 @@ export const requireVerifiedEmail: RequestHandler = (req, _res, next) => {
 export function requireRole(...roles: Role[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.auth) {
-      next(new UnauthenticatedError());
+      rejectMissingSession(req, next);
       return;
     }
     const activeRole = req.auth.activeRole;
     if (!roles.includes(activeRole)) {
-      next(new ForbiddenError());
+      next(new RoleNotAllowedError());
       return;
     }
     next();

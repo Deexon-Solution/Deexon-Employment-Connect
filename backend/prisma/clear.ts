@@ -24,6 +24,7 @@ export async function clearDatabase(prisma: PrismaClient) {
     prisma.skill.deleteMany(),
     prisma.category.deleteMany(),
     prisma.emailToken.deleteMany(),
+    prisma.idempotencyKey.deleteMany(),
     prisma.session.deleteMany(),
     prisma.userRole.deleteMany(),
     prisma.user.deleteMany(),

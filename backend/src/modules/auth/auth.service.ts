@@ -2,9 +2,9 @@ import type { ActiveRole } from "../../generated/prisma/enums.js";
 import {
   AppError,
   EmailTakenError,
-  ForbiddenError,
   InvalidCredentialsError,
   InvalidTokenError,
+  RoleNotAllowedError,
   TokenExpiredError,
 } from "../../lib/errors.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
@@ -205,7 +205,7 @@ export async function switchActiveRole(input: {
     throw new InvalidCredentialsError();
   }
   if (!user.roles.some((entry) => entry.role.toLowerCase() === input.role)) {
-    throw new ForbiddenError("You do not have that role on this account.");
+    throw new RoleNotAllowedError("You do not have that role on this account.");
   }
   const activeRole = input.role.toUpperCase() as ActiveRole;
   await prisma.$transaction([
@@ -248,7 +248,7 @@ export async function addUserRole(input: {
         ownerUserId: user.id,
         name,
         email: user.email,
-        verificationStatus: "DRAFT",
+        verificationStatus: "NOT_SUBMITTED",
       },
     });
   }
