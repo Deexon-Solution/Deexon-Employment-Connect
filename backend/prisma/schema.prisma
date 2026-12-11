@@ -33,6 +33,8 @@ enum EmployerVerificationStatus {
 }
 
 enum DocumentType {
+  // Seeker documents: CV, CERTIFICATE
+  // Employer verification documents: CAC_CERTIFICATE, ID, OTHER
   CV
   CERTIFICATE
   OTHER

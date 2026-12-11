@@ -61,6 +61,8 @@ profile-specific `shared_ok | private_only | either` and `on_site | walking | km
 - `EmployerVerificationStatus` is `NOT_SUBMITTED | PENDING | CHANGES_REQUESTED | VERIFIED |
 REJECTED`; `DocumentType` adds `CAC_CERTIFICATE` and `ID`, and `DocumentStatus` adds `UPLOADED`,
   `ACCEPTED` and `REJECTED` for verification evidence.
+- Document kinds are split by owner: seekers own `CV` and `CERTIFICATE`; employers own
+  `CAC_CERTIFICATE`, `ID` and `OTHER`. Uploads reject a kind owned by the other side with `422`.
 - `Job.draftInput` is a nullable JSON column holding partial create/edit answers until submission.
   It is cleared when a vacancy moves to `IN_REVIEW`. `Job.moderationNote` carries a change request.
 - `Category` and `Skill` keep unique slugs; drafts create missing categories/skills so partial

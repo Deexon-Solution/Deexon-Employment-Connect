@@ -113,3 +113,38 @@ export class IdempotencyConflictError extends AppError {
     });
   }
 }
+
+/** The seeker's profile is missing information required to apply. */
+export class ProfileIncompleteError extends AppError {
+  constructor(message = "Complete your profile before applying.", details?: ErrorDetails) {
+    super({ status: 422, code: "PROFILE_INCOMPLETE", message, details });
+  }
+}
+
+/** The vacancy is not open for applications. */
+export class VacancyClosedError extends AppError {
+  constructor(message = "This vacancy is no longer accepting applications.") {
+    super({ status: 409, code: "VACANCY_CLOSED", message });
+  }
+}
+
+/** The seeker is trying to apply to a vacancy owned by their own employer. */
+export class OwnVacancyError extends AppError {
+  constructor(message = "You cannot apply to your own employer's vacancy.") {
+    super({ status: 409, code: "OWN_VACANCY", message });
+  }
+}
+
+/** The seeker has already applied to this vacancy. */
+export class DuplicateApplicationError extends AppError {
+  constructor(message = "You have already applied to this vacancy.") {
+    super({ status: 409, code: "DUPLICATE_APPLICATION", message });
+  }
+}
+
+/** The requested status move is not allowed from the application's current status. */
+export class InvalidStateTransitionError extends AppError {
+  constructor(message = "This application cannot move to the requested status.") {
+    super({ status: 409, code: "INVALID_STATE_TRANSITION", message });
+  }
+}

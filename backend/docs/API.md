@@ -174,6 +174,71 @@ Writes honour `Idempotency-Key`: a repeated key with the same body replays the s
 the same key with a different body returns `409 IDEMPOTENCY_CONFLICT`; failures are never stored.
 Keys expire after 24 hours and are skipped for anonymous and multipart requests.
 
+## Seeker applications
+
+Signed-in seekers with a verified email. Scope rows to the session's seeker.
+
+| Method | Path                                         | Body / response                                 |
+| ------ | -------------------------------------------- | ----------------------------------------------- |
+| POST   | `/v1/me/applications`                        | `{ vacancyId, coverNote? }` → 201 `Application` |
+| GET    | `/v1/me/applications?status=&limit=&cursor=` | `Page<Application>`, newest first               |
+| GET    | `/v1/me/applications/{id}`                   | `Application`; 404 for another seeker's row     |
+| POST   | `/v1/me/applications/{id}/withdraw`          | `Application`; only from allowed statuses       |
+| POST   | `/v1/me/applications/{id}/offer/accept`      | `Application`; creates the placement record     |
+| POST   | `/v1/me/applications/{id}/offer/decline`     | `Application`; status `OFFER_DECLINED`          |
+| POST   | `/v1/me/applications/{id}/placement/confirm` | `Application`; records the seeker started work  |
+
+`POST /v1/me/applications` returns `403 EMAIL_NOT_VERIFIED` for unverified seekers,
+`422 PROFILE_INCOMPLETE` with `details` for missing profile fields, `409 VACANCY_CLOSED` when the
+vacancy is not `LIVE` or its closing date passed, `409 OWN_VACANCY` for the seeker's own employer's
+vacancy, and `409 DUPLICATE_APPLICATION` when one already exists. It creates the application with
+status `SUBMITTED`, the first status-history row, and a notification plus email to the employer.
+
+The application detail omits the employer's private status-history notes. The seeker types see
+`statusHistory`, `interview`, `offer` and `placement` as expected.
+
+## Employer applicants
+
+Signed-in employers. Scope rows to the employer's own vacancies only.
+
+| Method | Path                                                         | Body / response                                                               |
+| ------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| GET    | `/v1/employer/applications?vacancyId=&stage=&limit=&cursor=` | `Page<Applicant>`, newest first                                               |
+| GET    | `/v1/employer/applications/{id}`                             | `Applicant`; 404 for another employer's applicant                             |
+| PATCH  | `/v1/employer/applications/{id}/status`                      | `{ to, note? }` → `Applicant`; only `UNDER_REVIEW`, `SHORTLISTED`, `REJECTED` |
+| PUT    | `/v1/employer/applications/{id}/interview`                   | `{ date, time, mode, notes }` → interview                                     |
+| POST   | `/v1/employer/applications/{id}/interview/complete`          | `{}` → interview, moves to `INTERVIEW_COMPLETED`                              |
+| POST   | `/v1/employer/applications/{id}/offer`                       | `{ role, salaryTerms, startDate, accommodationTerms }` → offer                |
+| GET    | `/v1/employer/applications/interviews`                       | upcoming and past interviews                                                  |
+| GET    | `/v1/employer/applications/offers`                           | offers, optionally filtered by `stage`/`status`                               |
+| POST   | `/v1/employer/applications/{id}/placement/confirm`           | `{}` → placement, sets the employer confirmation                              |
+| GET    | `/v1/employer/applications/placements`                       | placements with both confirmations                                            |
+
+`stage` uses the frontend pipeline mapping: `NEW` (`SUBMITTED`, `UNDER_REVIEW`), `SHORTLISTED`,
+`INTERVIEW` (`INTERVIEW_SCHEDULED`, `INTERVIEW_COMPLETED`), `OFFER`, `PLACED`, `NOT_SELECTED`
+(`REJECTED`, `WITHDRAWN`, `OFFER_DECLINED`).
+
+The `Applicant` shape nests the seeker summary, CV documents (viewable through a signed
+`/v1/files/{token}` link) and the employer's private status-history notes. Private notes are never
+returned to the seeker.
+
+Every status change writes an `ApplicationStatusEvent` row and a notification for the other side in
+the same database transaction; email is sent after the transaction succeeds and a failed email is
+logged, not fatal. The `Idempotency-Key` header applies to writes: a repeated key replays the stored
+response and never creates a second resource.
+
+## Signed document links
+
+| Method | Path                                 | Body / response                  |
+| ------ | ------------------------------------ | -------------------------------- |
+| GET    | `/v1/me/documents/{id}/url`          | `{ url, expiresAt }` (seeker CV) |
+| GET    | `/v1/employer/me/documents/{id}/url` | `{ url, expiresAt }` (employer)  |
+| GET    | `/v1/files/{token}`                  | streams the file inline          |
+
+`url` points at `GET /v1/files/{token}`. The token is an HMAC-signed, 5-minute link over the
+document id, owner id and expiry (`SESSION_SECRET`, or `FILE_SIGNING_SECRET` when set). Altered or
+expired tokens return `404`. Files stream with their `Content-Type` and `Content-Disposition: inline`.
+
 ## Public reads
 
 Guest-accessible unless noted. Signed-in callers also get `saved`, `applied` and `ownVacancy`.

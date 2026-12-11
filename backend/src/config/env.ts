@@ -15,6 +15,7 @@ const envSchema = z.object({
   TEST_DATABASE_URL: z.string().min(1).optional(),
   FRONTEND_ORIGIN: z.url().default("http://localhost:3000"),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters."),
+  FILE_SIGNING_SECRET: z.string().min(32).optional(),
   SMTP_URL: z.string().min(1).optional(),
   MAIL_FROM: z.string().min(1).optional(),
 });

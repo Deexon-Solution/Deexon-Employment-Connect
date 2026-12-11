@@ -6,6 +6,7 @@ import { ValidationError } from "../../lib/errors.js";
 import {
   addEmployerDocument as addEmployerDocumentService,
   addEmployerDocumentMetadata,
+  getDocumentUrl as getDocumentUrlService,
 } from "./employer-documents.service.js";
 import {
   getMyEmployer as getMyEmployerService,
@@ -89,6 +90,11 @@ export const addEmployerDocument: RequestHandler = async (req, res) => {
 export const removeEmployerDocument: RequestHandler = async (req, res) => {
   const profile = await removeEmployerDocumentService(authUserId(req), String(req.params.id));
   res.status(200).json(profile);
+};
+
+export const getDocumentUrl: RequestHandler = async (req, res) => {
+  const result = await getDocumentUrlService(authUserId(req), String(req.params.id));
+  res.status(200).json(result);
 };
 
 export const submitVerification: RequestHandler = async (req, res) => {

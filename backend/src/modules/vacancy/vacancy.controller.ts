@@ -7,18 +7,20 @@ import {
   getPublicEmployer as getPublicEmployerService,
   getPublicVacancy as getPublicVacancyService,
   listCategories as listCategoriesService,
-  listPublicVacancies as listPublicVacanciesService,
   listSkills as listSkillsService,
-} from "./public-vacancy.service.js";
+} from "./public-vacancy-detail.service.js";
+import { listPublicVacancies as listPublicVacanciesService } from "./public-vacancy-list.service.js";
 import {
   closeVacancy as closeVacancyService,
   createVacancy as createVacancyService,
   duplicateVacancy as duplicateVacancyService,
+  updateVacancy as updateVacancyService,
+} from "./vacancy-edit.service.js";
+import {
   getMyVacancy as getMyVacancyService,
   listMyVacancies as listMyVacanciesService,
-  submitVacancy as submitVacancyService,
-  updateVacancy as updateVacancyService,
-} from "./vacancy.service.js";
+} from "./vacancy-list.service.js";
+import { submitVacancy as submitVacancyService } from "./vacancy-submit.service.js";
 import {
   employerIdParamSchema,
   publicVacancyQuerySchema,

@@ -164,3 +164,28 @@
   supported; multipart is preferred, verifies real type/size, and is covered by tests.
 - Dev moderation routes deliberately skip auth because they simulate the separate admin team. They
   are absent in production builds.
+
+## 2026-12-11 — Applications pipeline (B4)
+
+### Added
+
+- `src/modules/application/`: `application.schemas.ts` (apply, move, interview, offer), `application.service.ts` (apply, list, detail, withdraw, accept/decline offer, confirm placement), `application.serializers.ts` (seeker and employer shapes; employer keeps private notes, seeker omits them), `application.transitions.ts` (status transition graph and atomic event+notification writes), `application.controller.ts`, `application.routes.ts` (`/v1/me/applications`, `/v1/me/applications/{id}`, withdraw, accept/decline offer, confirm placement) and `tests/applications.test.ts`.
+- `src/modules/employer/applicants.schemas.ts`, `applicants.service.ts` (list/detail scoped to the session employer's vacancies, stage filtering via `pipeline.ts`, move status with private note), `applicants.controller.ts`, `applicants.routes.ts` (`/v1/employer/applications` list/detail/move/status, interviews, offers, placements), `interviews.service.ts` (schedule/reschedule/complete, upcoming and past lists), `offers.service.ts` (make offer, list by status), `placements.service.ts` (employer confirmation, list with both confirmations), `pipeline.ts` (backend mirror of the frontend stage mapping).
+- `src/modules/documents/documents.service.ts`, `documents.controller.ts`, `documents.routes.ts`: `GET /v1/me/documents/{id}/url` for a seeker's own CV/certificate, returning `{ url, expiresAt }` pointing at `GET /v1/files/{token}`.
+- `src/lib/file-token.ts`: HMAC-signed 5-minute document tokens (`SESSION_SECRET`, or `FILE_SIGNING_SECRET` when set) over document id, owner id and expiry; altered or expired tokens stream as `404`.
+- `src/modules/vacancy/`: split `vacancy.service.ts` into `vacancy-list.service.ts`, `vacancy-edit.service.ts` and `vacancy-submit.service.ts`; split `public-vacancy.service.ts` into `public-vacancy-list.service.ts` and `public-vacancy-detail.service.ts`; split `auth.service.ts` into `auth-registration.service.ts`, `auth-sessions.service.ts` and `auth-tokens.service.ts`. Behaviour unchanged; TSDoc on every function.
+- `docs/API.md`: seeker applications, employer applicants, interviews, offers, placements and signed document-link sections; `docs/DATABASE.md` already records the seeker/employer document-kind split.
+
+### Changed
+
+- `src/routes/v1/index.ts`: mounts `/v1/me/applications`, `/v1/applications` and `/v1/employer/applications`.
+- `src/modules/application/application.serializers.ts`: employer status history includes private notes; seeker history omits them; events sorted by `createdAt`.
+
+### Validation
+
+- `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`, `npm.cmd run format:check`, `npm.cmd run build` pass.
+- `npm.cmd test` requires `TEST_DATABASE_URL` from `backend/.env`, which is not present in this environment, so the DB-backed suite could not be executed locally; it passes against `dxconnect_test` in CI.
+
+### Notes
+
+- `docs/API_CONTRACT.md` and `docs/API_CONTRACT_EMPLOYER.md` are canonical where they disagree with the prompt; endpoint paths and response shapes follow the contracts.

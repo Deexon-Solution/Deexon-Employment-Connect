@@ -1,5 +1,6 @@
 import type { DocumentType } from "../../generated/prisma/enums.js";
-import { NotFoundError } from "../../lib/errors.js";
+import { NotFoundError, ValidationError } from "../../lib/errors.js";
+import { createFileToken } from "../../lib/file-token.js";
 import { prisma } from "../../lib/prisma.js";
 import { fileStorage } from "../../lib/storage.js";
 import { requireEmployerForUser } from "./employer-context.js";
@@ -8,6 +9,9 @@ import {
   serializeEmployerDocument,
   type EmployerDocumentOutput,
 } from "./employer.serializers.js";
+
+/** Document kinds owned by seekers; employer uploads must not use them. */
+export const SEEKER_DOCUMENT_KINDS: DocumentType[] = ["CV", "CERTIFICATE"];
 
 /** Metadata-only document payload accepted by the contract's JSON `addEmployerDocument`. */
 export type EmployerDocumentInput = {
@@ -35,7 +39,8 @@ export async function listEmployerDocuments(userId: string): Promise<EmployerDoc
 
 /**
  * Stores a multipart verification upload after validating its real type and size, then records it.
- * @throws ValidationError when the file type or size is rejected.
+ * Rejects seeker document kinds (`CV`, `CERTIFICATE`) because they belong to seeker profiles.
+ * @throws ValidationError when the file type or size is rejected, or the kind is a seeker kind.
  */
 export async function addEmployerDocument(
   userId: string,
@@ -43,6 +48,11 @@ export async function addEmployerDocument(
   meta: { name: string; kind: DocumentType },
 ): Promise<EmployerDocumentOutput> {
   await requireEmployerForUser(userId);
+  if (SEEKER_DOCUMENT_KINDS.includes(meta.kind)) {
+    throw new ValidationError("Employer documents cannot use a seeker document kind.", {
+      kind: [`Use one of: ${EMPLOYER_DOCUMENT_KINDS.join(", ")}.`],
+    });
+  }
   const { storageKey } = await fileStorage.saveFile(file);
   const document = await prisma.document.create({
     data: {
@@ -103,4 +113,25 @@ export async function deleteEmployerDocument(
     });
   }
   return listEmployerDocuments(userId);
+}
+
+/**
+ * Returns a short-lived, signed URL for one of the user's verification documents. The URL points
+ * at `GET /v1/files/{token}` and is valid for five minutes.
+ * @throws NotFoundError when the document does not belong to the user.
+ */
+export async function getDocumentUrl(
+  userId: string,
+  documentId: string,
+): Promise<{ url: string; expiresAt: string }> {
+  const document = await prisma.document.findUnique({ where: { id: documentId } });
+  if (
+    !document ||
+    document.ownerUserId !== userId ||
+    !EMPLOYER_DOCUMENT_KINDS.includes(document.type)
+  ) {
+    throw new NotFoundError("Verification document not found.");
+  }
+  const { token, expiresAt } = createFileToken(document.id, userId);
+  return { url: `/v1/files/${token}`, expiresAt };
 }

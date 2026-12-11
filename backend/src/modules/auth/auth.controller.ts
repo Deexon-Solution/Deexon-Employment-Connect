@@ -10,17 +10,15 @@ import { hashToken } from "../../lib/tokens.js";
 import { prisma } from "../../lib/prisma.js";
 import { UnauthenticatedError } from "../../lib/errors.js";
 import { issueCsrfToken } from "../../middleware/csrf.js";
+import { registerUser } from "./auth-registration.service.js";
+import { addUserRole, signInUser, switchActiveRole } from "./auth-sessions.service.js";
 import {
-  addUserRole,
   changeUserPassword,
   confirmEmailVerification,
   confirmPasswordReset,
-  registerUser,
   requestPasswordReset,
   resendVerificationEmail,
-  signInUser,
-  switchActiveRole,
-} from "./auth.service.js";
+} from "./auth-tokens.service.js";
 import { serializeUser } from "./serialization.js";
 
 function authContext(req: Request) {
