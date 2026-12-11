@@ -3,19 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useForm, useWatch } from "react-hook-form";
+import type { z } from "zod";
 
 import { Button, Checkbox, Field, Input, PasswordInput, PrefixInput } from "@/components/ui";
 import { employerSignUpSchema } from "@/schemas/auth";
 import { DUPLICATE_EMAIL_MESSAGE, useAuth } from "@/services/auth";
 
+import { EmployerEmailField } from "./employer-email-field";
 import { PasswordChecklist } from "./password-checklist";
 import { SignUpError } from "./sign-up-error";
 import { normalizePhone } from "./sign-up-utils";
 
-type Values = z.infer<typeof employerSignUpSchema>;
+type EmployerSignUpFields = z.infer<typeof employerSignUpSchema>;
+
+const EMPLOYER_SIGN_UP_DEFAULTS: EmployerSignUpFields = {
+  businessName: "",
+  fullName: "",
+  email: "",
+  phone: "",
+  password: "",
+  terms: false,
+};
 
 const termsLabel = (
   <>
@@ -31,42 +42,38 @@ const termsLabel = (
   </>
 );
 
+/** Registers an employer and sends them to email verification before business setup. */
 export function EmployerSignUpForm() {
   const router = useRouter();
   const { registerEmployer } = useAuth();
   const [message, setMessage] = useState("");
-  const [duplicate, setDuplicate] = useState(false);
+  const [hasDuplicateEmail, setHasDuplicateEmail] = useState(false);
   const {
     register,
     handleSubmit,
     control,
+    setFocus,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({
+  } = useForm<EmployerSignUpFields>({
     resolver: zodResolver(employerSignUpSchema),
-    defaultValues: {
-      businessName: "",
-      fullName: "",
-      email: "",
-      phone: "",
-      password: "",
-      terms: false,
-    },
+    defaultValues: EMPLOYER_SIGN_UP_DEFAULTS,
   });
   const password = useWatch({ control, name: "password" }) ?? "";
 
-  async function submit(values: Values) {
+  /** Preserves the form when registration fails so the employer can correct and retry it. */
+  async function handleSignUp(fields: EmployerSignUpFields) {
     setMessage("");
-    setDuplicate(false);
+    setHasDuplicateEmail(false);
     try {
-      const ok = await registerEmployer(values);
-      if (!ok) {
+      const isRegistered = await registerEmployer(fields);
+      if (!isRegistered) {
         setMessage("Could not create your account. Try again.");
         return;
       }
       router.push("/verify-email?next=/employer/setup");
     } catch (error) {
       if (error instanceof Error && error.message === DUPLICATE_EMAIL_MESSAGE) {
-        setDuplicate(true);
+        setHasDuplicateEmail(true);
         return;
       }
       setMessage(error instanceof Error ? error.message : "Could not create your account.");
@@ -74,7 +81,7 @@ export function EmployerSignUpForm() {
   }
 
   return (
-    <form className="mt-8 grid gap-5" onSubmit={handleSubmit(submit)}>
+    <form className="mt-8 grid gap-5" onSubmit={handleSubmit(handleSignUp)}>
       <Link href="/sign-up" className="w-fit text-sm font-semibold underline underline-offset-4">
         ← Change
       </Link>
@@ -84,9 +91,7 @@ export function EmployerSignUpForm() {
       <Field label="Your full name" error={errors.fullName?.message}>
         <Input autoComplete="name" {...register("fullName")} />
       </Field>
-      <Field label="Work email" error={errors.email?.message}>
-        <Input type="email" autoComplete="email" {...register("email")} />
-      </Field>
+      <EmployerEmailField control={control} onFocusEmail={() => setFocus("email")} />
       <Field label="Phone" hint="Nigerian mobile number" error={errors.phone?.message}>
         <PrefixInput
           prefix="+234"
@@ -109,7 +114,7 @@ export function EmployerSignUpForm() {
           </p>
         )}
       </div>
-      <SignUpError duplicate={duplicate} message={message} />
+      <SignUpError duplicate={hasDuplicateEmail} message={message} />
       <Button type="submit" className="w-full" loading={isSubmitting}>
         CREATE EMPLOYER ACCOUNT
       </Button>
