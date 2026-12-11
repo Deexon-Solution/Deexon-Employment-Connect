@@ -606,3 +606,36 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
 - No employer screens, admin code, or backend code were added. The lead's shared auth integration
   still needs to expose `employerProfileId` for newly created profiles; E0 stores that association
   in the employer mock for the current session.
+
+## 2026-12-11 — Employer shell, setup and dashboard (E1)
+
+### Added
+
+- Guarded employer navigation with desktop and phone menus, keyboard focus handling, and profile
+  switching through existing auth. `/employer` routes new businesses to setup and all others to
+  the dashboard. Back navigation rechecks access after sign-out or a role switch.
+- Three-step business setup with sign-up prefill, per-step validation, and account-scoped drafts
+  that restore in the same tab. Verification sends document metadata only. Employers can
+  address requested changes and see a confirmation after submitting.
+- Verification banners and a mock approval control shown only in development. The dashboard
+  shows service-backed attention items, distinct applicants this week in `Africa/Lagos`, six
+  hiring totals, and the three most recently updated jobs with moderation badges.
+
+### Validation
+
+- Typechecked after each of steps 1–5. Next route type generation, lint, typecheck, formatting,
+  and the production build all pass.
+- Chromium covered sign-in, both profile switches, role redirects, draft restore, keyboard
+  validation, file selection and removal, submission, empty states, and mock approval, with no
+  browser or dev server errors. Setup and dashboard were reviewed at 1440px and 390px.
+- Stubbed HTTP responses covered existing unsubmitted, changes-requested, and rejected
+  profiles, including prefilled resubmission and the metadata-only payload. No backend was
+  contacted. A production run confirmed the pending dashboard has no admin simulator.
+- Verified that the weekly count deduplicates applicants and respects the Lagos week boundary.
+
+### Follow-up
+
+- Employer links for E2–E4 point to the agreed routes; those screens are not implemented in E1.
+  No shared app files or dependencies changed.
+- The HTTP applicant service returns one page. Use a backend aggregate or pagination before
+  relying on the weekly count for larger live datasets.
