@@ -10,7 +10,6 @@ import { Avatar, Breadcrumb, Button, Note, Toast, VerifiedMark } from "@/compone
 import { formatDate, formatReviewCount } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
-import { getEmployer } from "@/services/seeker";
 import { useAuth } from "@/services/auth";
 import type { Vacancy } from "@/types";
 import { useVacancyActions } from "@/components/vacancies/use-vacancy-actions";
@@ -30,7 +29,15 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
   const isSeekerRoute = pathname.startsWith("/seeker/");
   const detailHref = isSeekerRoute ? `/seeker/jobs/${vacancy.slug}` : `/vacancies/${vacancy.slug}`;
   const listHref = isSeekerRoute ? "/seeker/jobs" : "/vacancies";
-  const employer = getEmployer(vacancy.employerId);
+  const employer = vacancy.employer ?? {
+    id: vacancy.employerId,
+    name: "",
+    description: "",
+    location: "",
+    verificationStatus: "PENDING",
+    averageRating: 0,
+    reviewCount: 0,
+  };
   const { user } = useAuth();
   const actions = useVacancyActions(vacancy, detailHref);
   const pay = parsePayTerms(vacancy.salaryTerms);

@@ -1,27 +1,28 @@
-import { USE_MOCKS } from "@/services/config";
+import { apiFor } from "@/services/config";
 import * as http from "./http";
 import * as mock from "./mock";
 import type { ApplicationService } from "./types";
 
 export type * from "./types";
 
-export const apply: ApplicationService["apply"] = USE_MOCKS ? mock.apply : http.apply;
-export const withdraw: ApplicationService["withdraw"] = USE_MOCKS ? mock.withdraw : http.withdraw;
-export const listApplications: ApplicationService["listApplications"] = USE_MOCKS
-  ? mock.listApplications
-  : http.listApplications;
-export const getApplication: ApplicationService["getApplication"] = USE_MOCKS
-  ? mock.getApplication
-  : http.getApplication;
-export const acceptOffer: ApplicationService["acceptOffer"] = USE_MOCKS
-  ? mock.acceptOffer
-  : http.acceptOffer;
-export const declineOffer: ApplicationService["declineOffer"] = USE_MOCKS
-  ? mock.declineOffer
-  : http.declineOffer;
-export const confirmPlacement: ApplicationService["confirmPlacement"] = USE_MOCKS
-  ? mock.confirmPlacement
-  : http.confirmPlacement;
-export const getApplicationStatusLabel: ApplicationService["getApplicationStatusLabel"] = USE_MOCKS
-  ? mock.getApplicationStatusLabel
-  : http.getApplicationStatusLabel;
+const USE_API = apiFor("seeker");
+export const apply: ApplicationService["apply"] = USE_API ? http.apply : mock.apply;
+export const withdraw: ApplicationService["withdraw"] = USE_API ? http.withdraw : mock.withdraw;
+export const listApplications: ApplicationService["listApplications"] = USE_API
+  ? http.listApplications
+  : mock.listApplications;
+export const getApplication: ApplicationService["getApplication"] = USE_API
+  ? http.getApplication
+  : mock.getApplication;
+export const acceptOffer: ApplicationService["acceptOffer"] = USE_API
+  ? http.acceptOffer
+  : mock.acceptOffer;
+export const declineOffer: ApplicationService["declineOffer"] = USE_API
+  ? http.declineOffer
+  : mock.declineOffer;
+export const confirmPlacement: ApplicationService["confirmPlacement"] = USE_API
+  ? http.confirmPlacement
+  : mock.confirmPlacement;
+export const getApplicationStatusLabel: ApplicationService["getApplicationStatusLabel"] = USE_API
+  ? http.getApplicationStatusLabel
+  : mock.getApplicationStatusLabel;

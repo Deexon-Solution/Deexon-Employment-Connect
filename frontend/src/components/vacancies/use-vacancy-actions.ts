@@ -7,13 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { useNow } from "@/hooks/use-now";
 import { useAuth } from "@/services/auth";
-import {
-  apply,
-  getSavedIds,
-  listApplications,
-  reportListing,
-  saveVacancy,
-} from "@/services/seeker";
+import { apply, listApplications, reportListing, saveVacancy } from "@/services/seeker";
 import type { Application, Vacancy } from "@/types";
 
 export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
@@ -21,7 +15,6 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const now = useNow();
-  const [savedIds, setSavedIds] = useState(() => getSavedIds());
   const [appliedVacancyId, setAppliedVacancyId] = useState("");
   const [showApply, setShowApply] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -83,7 +76,6 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
     }
     try {
       await saveVacancy(vacancy.id);
-      setSavedIds(getSavedIds());
       setSaveError("");
       queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
       queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
@@ -113,7 +105,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
     applied,
     closed,
     now,
-    isSaved: Boolean(user) && savedIds.has(vacancy.id),
+    isSaved: Boolean(user) && Boolean(vacancy.saved),
     isCheckingApplication: Boolean(user && applicationsQuery.isLoading),
     showApply,
     showReport,

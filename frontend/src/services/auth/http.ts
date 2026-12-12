@@ -43,6 +43,20 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    function onSessionExpired() {
+      if (!active) return;
+      setUser(null);
+      queryClient.clear();
+    }
+    let active = true;
+    window.addEventListener("auth:session-expired", onSessionExpired);
+    return () => {
+      active = false;
+      window.removeEventListener("auth:session-expired", onSessionExpired);
+    };
+  }, [queryClient]);
+
+  useEffect(() => {
     if (!toastMessage) return;
     const timer = window.setTimeout(() => setToastMessage(""), 3500);
     return () => window.clearTimeout(timer);
@@ -62,17 +76,29 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
       isLoading,
       toastMessage,
       async signIn(email, password) {
-        const data = await apiRequest(
-          "/v1/auth/sign-in",
-          {
-            method: "POST",
-            body: JSON.stringify({ email, password }),
-          },
-          signInResponseSchema,
-        );
-        setSessionUser(data.user);
-        setToastMessage(`Signed in as ${data.user.email}`);
-        return true;
+        try {
+          const data = await apiRequest(
+            "/v1/auth/sign-in",
+            {
+              method: "POST",
+              body: JSON.stringify({ email, password }),
+            },
+            signInResponseSchema,
+          );
+          setSessionUser(data.user);
+          setToastMessage(`Signed in as ${data.user.email}`);
+          return true;
+        } catch (error) {
+          if (error instanceof ApiError) {
+            if (error.code === "INVALID_CREDENTIALS") {
+              throw new Error("Email or password is wrong.");
+            }
+            if (error.code === "EMAIL_TAKEN") {
+              throw new Error("This email already has an account.");
+            }
+          }
+          throw error;
+        }
       },
       signOut: () => {
         setSessionUser(null);
@@ -115,6 +141,9 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
           setToastMessage(`Signed in as ${data.user.email}`);
           return true;
         } catch (error) {
+          if (error instanceof ApiError && error.code === "EMAIL_TAKEN") {
+            throw new Error(DUPLICATE_EMAIL_MESSAGE);
+          }
           if (error instanceof ApiError && error.status === 409) {
             throw new Error(DUPLICATE_EMAIL_MESSAGE);
           }
@@ -135,6 +164,9 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
           setToastMessage(`Signed in as ${data.user.email}`);
           return true;
         } catch (error) {
+          if (error instanceof ApiError && error.code === "EMAIL_TAKEN") {
+            throw new Error(DUPLICATE_EMAIL_MESSAGE);
+          }
           if (error instanceof ApiError && error.status === 409) {
             throw new Error(DUPLICATE_EMAIL_MESSAGE);
           }

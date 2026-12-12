@@ -639,3 +639,50 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   No shared app files or dependencies changed.
 - The HTTP applicant service returns one page. Use a backend aggregate or pagination before
   relying on the weekly count for larger live datasets.
+
+## 2026-12-12 — Connect auth, public pages and seeker area to the API (B7a)
+
+### Added
+
+- `NEXT_PUBLIC_API_AREAS` env var in `.env.example` alongside `NEXT_PUBLIC_USE_MOCKS`, with comments.
+- `apiFor(area)` helper in `src/services/config.ts`: returns true when an area uses the real API
+  (always when mocks are off; only listed areas when mocks are on). No `use` prefix (not a hook).
+- All auth, contact, and seeker service `index.ts` files switched from `USE_MOCKS` to `apiFor("area")`.
+  Employer and admin areas remain on mocks (unchanged).
+- `src/lib/api.ts` hardened: CSRF token fetched once from `GET /v1/auth/csrf`, sent as `X-CSRF-Token`
+  on non-GET requests, invalidated and retried on CSRF 403; 15-second abort timeout; network failures
+  and timeouts become `ApiError` with code `NETWORK_ERROR`; `Idempotency-Key` on every non-GET request;
+  401 `AUTH_REQUIRED`/`SESSION_EXPIRED` dispatches `auth:session-expired` to clear session state.
+- `HttpAuthProvider` listens for `auth:session-expired` and clears the user + QueryClient.
+- Auth error mapping: `INVALID_CREDENTIALS` → "Email or password is wrong.", `EMAIL_TAKEN` →
+  "This email already has an account." (both sign-in and registration).
+
+### Changed
+
+- `vacancy-card.tsx`, `vacancy-detail.tsx`, `job-detail-panel.tsx`: use `vacancy.employer` (embedded in
+  API responses) instead of synchronous `getEmployer()` lookups. Fallback employer stub when missing.
+- `use-vacancy-actions.ts`: uses `vacancy.saved` (embedded server field) instead of `getSavedIds()`;
+  optimistic save with rollback on error via query invalidation.
+- Auth `signIn`, `registerSeeker`, `registerEmployer` catch and re-map specific error codes.
+
+### Differences fixed (frontend vs backend)
+
+- `signIn` previously returned `false` on wrong credentials; now throws `ApiError` with `INVALID_CREDENTIALS`,
+  mapped to "Email or password is wrong."
+- Registration previously threw `DUPLICATE_EMAIL_MESSAGE` only on HTTP 409; now also maps `EMAIL_TAKEN` code.
+- `getEmployer()`/`getSavedIds()` synchronous lookups removed from shared vacancy components; replaced
+  with embedded `vacancy.employer` and `vacancy.saved` fields from the API (contract risks 1 and 9).
+- CSRF token was not sent on non-GET requests; now fetched from `/v1/auth/csrf` and sent as `X-CSRF-Token`.
+- Network failures/timeouts were unhandled fetch rejections; now normalized to `ApiError` with
+  `NETWORK_ERROR` and a user-visible message.
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes (no warnings).
+- `npm.cmd run typecheck` passes.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes in mock mode (default).
+- `npm.cmd run build` passes with `NEXT_PUBLIC_USE_MOCKS=false NEXT_PUBLIC_API_URL=http://localhost:4100`.
+- Backend `npm.cmd test` still passes (18 files, 131 tests).
+

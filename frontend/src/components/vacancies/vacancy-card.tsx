@@ -8,7 +8,6 @@ import { cn } from "@/components/ui/cn";
 import { formatDate } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel, postedLabel, stayTag } from "@/lib/vacancy-labels";
-import { getEmployer } from "@/services/seeker";
 import type { Vacancy } from "@/types";
 import { useNow } from "@/hooks/use-now";
 
@@ -30,7 +29,15 @@ const cardClassName = cn(
 export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
   const pathname = usePathname() ?? "/vacancies";
   const now = useNow();
-  const employer = getEmployer(vacancy.employerId);
+  const employer = vacancy.employer ?? {
+    id: vacancy.employerId,
+    name: "",
+    description: "",
+    location: "",
+    verificationStatus: "PENDING",
+    averageRating: 0,
+    reviewCount: 0,
+  };
   const closing = now === null ? null : closingLabel(vacancy.closingDate, vacancy.status, now);
   const closed = closing?.tone === "closed" || vacancy.status === "CLOSED";
   const topRightLabel = closed

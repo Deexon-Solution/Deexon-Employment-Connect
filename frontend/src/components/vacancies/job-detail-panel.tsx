@@ -13,7 +13,6 @@ import { useDialog } from "@/hooks/use-dialog";
 import { formatDate, formatReviewCount } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
-import { getEmployer } from "@/services/seeker";
 import { useAuth } from "@/services/auth";
 import type { Vacancy } from "@/types";
 import { useVacancyActions } from "@/components/vacancies/use-vacancy-actions";
@@ -49,7 +48,15 @@ export function JobDetailPanel({
   const pathname = usePathname() ?? "/vacancies";
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const employer = getEmployer(vacancy.employerId);
+  const employer = vacancy.employer ?? {
+    id: vacancy.employerId,
+    name: "",
+    description: "",
+    location: "",
+    verificationStatus: "PENDING",
+    averageRating: 0,
+    reviewCount: 0,
+  };
   const params = new URLSearchParams(searchParams.toString());
   params.set("job", vacancy.slug);
   const actions = useVacancyActions(vacancy, `${pathname}?${params.toString()}`);
