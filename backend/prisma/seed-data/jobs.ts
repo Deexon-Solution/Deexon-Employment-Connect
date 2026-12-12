@@ -93,8 +93,42 @@ export const jobs = titles.map((title, index) => {
     postedDate: daysFromNow(-(1 + index)),
     closingDate: daysFromNow(closed ? -3 : 2 + index * 2),
     status: closed ? JobStatus.CLOSED : JobStatus.LIVE,
+    moderationNote: null,
   };
 });
+
+export const pendingReviewJobs = [
+  {
+    id: "vac-pending-review-1",
+    employerId: "emp-abuja-care",
+    slug: "care-assistant-pending-review",
+    title: "Care Assistant (pending review)",
+    categoryId: "cat-operations",
+    jobType: JobType.FULL_TIME,
+    location: "Abuja",
+    description: "Join our care team supporting elderly residents in Abuja.",
+    salaryTerms: "₦140,000 monthly agreed terms",
+    postedDate: daysFromNow(-2),
+    closingDate: daysFromNow(10),
+    status: JobStatus.IN_REVIEW,
+    moderationNote: null,
+  },
+  {
+    id: "vac-pending-review-2",
+    employerId: "emp-ibadan-foods",
+    slug: "kitchen-helper-pending-review",
+    title: "Kitchen Helper (pending review)",
+    categoryId: "cat-operations",
+    jobType: JobType.PART_TIME,
+    location: "Ibadan",
+    description: "Assist the kitchen team with food preparation and cleaning.",
+    salaryTerms: "₦90,000 monthly agreed terms",
+    postedDate: daysFromNow(-1),
+    closingDate: daysFromNow(8),
+    status: JobStatus.IN_REVIEW,
+    moderationNote: null,
+  },
+];
 
 export const jobAccommodations = jobs.map((job, index) => ({
   jobId: job.id,

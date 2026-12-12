@@ -69,6 +69,7 @@ export async function reportListing(
   return serializeReport(report);
 }
 
+/** Serializes a stored report row into the API report shape. */
 function serializeReport(report: {
   id: string;
   status: ReportStatus;

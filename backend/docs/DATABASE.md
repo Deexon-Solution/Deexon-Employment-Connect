@@ -7,35 +7,35 @@ recognisable. Foreign keys and common filter/sort columns are indexed.
 
 ## Tables
 
-| Table                    | Purpose                                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `User`                   | Account, email, password hash, verified time, active role, disabled time.                    |
-| `UserRole`               | One row per granted role (`SEEKER`, `EMPLOYER`, `ADMIN`); unique per user + role.            |
-| `Session`                | Cookie session: token hash, active role, expiry, last seen, optional revoke.                 |
-| `EmailToken`             | Verification and password-reset token hashes with expiry and used time.                      |
-| `SeekerProfile`          | Name, phone, location, accommodation needs, distance, availability, categories and `version` |
-|                          | for optimistic concurrency on profile updates.                                               |
-| `Employer`               | Company profile, verification status, cached rating and review count.                        |
-| `Document`               | CV/certificate metadata owned by a user, with upload status.                                 |
-| `Category`               | Job category (`Technology`, `Operations`, …); unique slug.                                   |
-| `Skill`                  | Skill catalogue shared by jobs and seeker profiles; unique slug.                             |
-| `Job`                    | Vacancy: employer, category, type, location, salary terms, dates, workflow status.           |
-| `JobAccommodation`       | Optional one-to-one accommodation terms for a job.                                           |
-| `JobSkill`               | Job ↔ skill join table.                                                                      |
-| `SeekerSkill`            | Seeker profile ↔ skill join table.                                                           |
-| `Application`            | Seeker application to a job with current status and optional CV; unique per job + seeker.    |
-| `ApplicationStatusEvent` | Immutable status history entry (`fromStatus`, `toStatus`, actor, note).                      |
-| `Interview`              | Optional one-to-one interview schedule, mode, notes and status.                              |
-| `Offer`                  | Optional one-to-one offer with role, salary terms, start date and response.                  |
-| `Placement`              | One-to-one confirmed placement created from an accepted offer.                               |
-| `Review`                 | Placement review by a seeker or employer; unique per placement + author side.                |
-| `ReviewReport`           | Report against a review with reporter, reason and resolution.                                |
-| `ListingReport`          | Report against a job listing with reporter, reason and resolution.                           |
-| `SavedJob`               | Seeker-saved job; unique per seeker + job.                                                   |
-| `Notification`           | In-app notification for a user with optional href and read time.                             |
-| `NotificationPreference` | Per-user event toggle with server-owned `locked` flag; unique per user + event.              |
-| `AdminAction`            | Audit entry for an admin action against a target.                                            |
-| `IdempotencyKey`         | Stored 2xx responses per `Idempotency-Key` + user, body hash and 24h expiry.                 |
+| Table                    | Purpose                                                                                                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `User`                   | Account, email, password hash, verified time, active role, disabled time.                                                                                                                      |
+| `UserRole`               | One row per granted role (`SEEKER`, `EMPLOYER`, `ADMIN`); unique per user + role.                                                                                                              |
+| `Session`                | Cookie session: token hash, active role, expiry, last seen, optional revoke.                                                                                                                   |
+| `EmailToken`             | Verification and password-reset token hashes with expiry and used time.                                                                                                                        |
+| `SeekerProfile`          | Name, phone, location, accommodation needs, distance, availability, categories and `version`                                                                                                   |
+|                          | for optimistic concurrency on profile updates.                                                                                                                                                 |
+| `Employer`               | Company profile, verification status, cached rating and review count; `suspendedAt` and `suspensionNote` track suspension, and `Document.rejectionReason` stores a per-document reject reason. |
+| `Document`               | CV/certificate metadata owned by a user, with upload status; `rejectionReason` holds the admin's reason when an employer document is rejected.                                                 |
+| `Category`               | Job category (`Technology`, `Operations`, …); unique slug.                                                                                                                                     |
+| `Skill`                  | Skill catalogue shared by jobs and seeker profiles; unique slug.                                                                                                                               |
+| `Job`                    | Vacancy: employer, category, type, location, salary terms, dates, workflow status.                                                                                                             |
+| `JobAccommodation`       | Optional one-to-one accommodation terms for a job.                                                                                                                                             |
+| `JobSkill`               | Job ↔ skill join table.                                                                                                                                                                        |
+| `SeekerSkill`            | Seeker profile ↔ skill join table.                                                                                                                                                             |
+| `Application`            | Seeker application to a job with current status and optional CV; unique per job + seeker.                                                                                                      |
+| `ApplicationStatusEvent` | Immutable status history entry (`fromStatus`, `toStatus`, actor, note).                                                                                                                        |
+| `Interview`              | Optional one-to-one interview schedule, mode, notes and status.                                                                                                                                |
+| `Offer`                  | Optional one-to-one offer with role, salary terms, start date and response.                                                                                                                    |
+| `Placement`              | One-to-one confirmed placement created from an accepted offer.                                                                                                                                 |
+| `Review`                 | Placement review by a seeker or employer; unique per placement + author side.                                                                                                                  |
+| `ReviewReport`           | Report against a review with reporter, reason and resolution.                                                                                                                                  |
+| `ListingReport`          | Report against a job listing with reporter, reason and resolution.                                                                                                                             |
+| `SavedJob`               | Seeker-saved job; unique per seeker + job.                                                                                                                                                     |
+| `Notification`           | In-app notification for a user with optional href and read time.                                                                                                                               |
+| `NotificationPreference` | Per-user event toggle with server-owned `locked` flag; unique per user + event.                                                                                                                |
+| `AdminAction`            | Audit entry for an admin action against a target.                                                                                                                                              |
+| `IdempotencyKey`         | Stored 2xx responses per `Idempotency-Key` + user, body hash and 24h expiry.                                                                                                                   |
 
 ## Enums and API values
 
@@ -71,6 +71,18 @@ REJECTED`; `DocumentType` adds `CAC_CERTIFICATE` and `ID`, and `DocumentStatus` 
 - Migration `20261210100000_employer_verification_status` adds the verification enum values and
   columns, `20261210110000_idempotency_key` adds the idempotency table, and
   `20261210120000_job_draft_input` adds `Job.draftInput`.
+
+## B6 additions
+
+- `Employer` gains `suspendedAt DateTime?` and `suspensionNote String?` for suspending/reinstating verified
+  employers; migration `20261212095445_admin_suspension_and_document_rejection`.
+- `Document` gains `rejectionReason String?` so an admin can record why an employer verification document was
+  rejected; same migration.
+- `AdminAction` (`adminUserId`, `action`, `targetType`, `targetId`, `note`, `createdAt`) records every admin
+  write in the same transaction as the change.
+- `Review` status gains `HIDDEN` so a hidden review is removed from public lists and rating averages without
+  deleting the row.
+- `ReportStatus` is `OPEN | RESOLVED | DISMISSED` for `ReviewReport` and `ListingReport`.
 
 ## Seed data
 

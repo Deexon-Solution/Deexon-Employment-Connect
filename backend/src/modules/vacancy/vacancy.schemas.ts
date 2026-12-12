@@ -4,6 +4,7 @@ const jobTypeSchema = z.enum(["Full-time", "Part-time", "Contract", "Internship"
 const text = (error: string) => z.string({ error }).trim().min(1, error);
 const booleanQuery = z.enum(["true", "false"]).transform((value) => value === "true");
 
+/** Accommodation fields accepted while saving an incomplete vacancy draft; all optional. */
 const draftAccommodationSchema = z
   .object({
     provided: z.boolean().optional(),
@@ -32,6 +33,7 @@ export const vacancyDraftInputSchema = z.object({
   accommodation: draftAccommodationSchema,
 });
 
+/** Complete accommodation input required to submit a vacancy for moderation. */
 const accommodationInputSchema = z
   .object({
     provided: z.boolean(),

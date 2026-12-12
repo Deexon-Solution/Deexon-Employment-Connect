@@ -220,3 +220,85 @@
 - Parts A–D (file splitting, TSDoc, metadata-only documents, profile/version/completeness/CV/skills, saved jobs, matches, notifications) were completed in earlier sessions and all 65+ earlier tests still pass; Part B–D docs sections were added here since `API.md` did not yet cover them.
 - Contracts are canonical where they disagree with this prompt.
 - The contact rate limiter is skipped in `NODE_ENV=test` (existing behavior shared with other limiters), so the HTTP contact test covers validation and happy path; rate limiting is wired via `contactLimiter`.
+
+## 2026-12-12 — Admin: employer verification, job moderation, reports, monitoring and exports (B6)
+
+### Added
+
+- `src/modules/admin/`: admin console module mounted at `/v1/admin` (`admin.routes.ts`). Every route
+  requires the signed-in user's active role to be `ADMIN` (`403 ROLE_NOT_ALLOWED` otherwise), derives
+  the admin from the session, writes an `AdminAction` audit row and a user notification in the same
+  transaction as the change, sends email after the transaction (delivery failures logged, never fatal),
+  and honours `Idempotency-Key` on writes. Disallowed moves return `409 INVALID_STATE_TRANSITION`.
+- `admin-audit.service.ts`: `recordAdminAction` (audit row + notification inside a transaction) and
+  `sendAdminNotification` (post-transaction email, failure logged only).
+- `admin-verification.service.ts` + `admin-verification.controller.ts`: employer verification queue
+  (`GET /v1/admin/employers`, default `PENDING`, oldest submission first, cursor pagination) and detail
+  with business details, contact, signed document URLs and decision history.
+- `admin-verify-employer.service.ts`: approve (`PENDING → VERIFIED`, documents `ACCEPTED`), request
+  changes (`PENDING → CHANGES_REQUESTED`, note required, optional per-document `REJECTED` with reason),
+  reject (`PENDING → REJECTED`, note required).
+- `admin-suspend-employer.service.ts`: suspend (`VERIFIED → suspended`, note required) and reinstate
+  (`suspended → active`, note required). Suspended employers' live jobs disappear from public search
+  and detail and they cannot submit new jobs; reinstatement restores unexpired live jobs.
+- `admin-moderation.service.ts` + `admin-moderation.controller.ts`: job moderation queue
+  (`GET /v1/admin/jobs`, `PENDING_REVIEW` oldest first with employer name and verification status) and
+  detail with every submitted field including accommodation.
+- `admin-moderate-job.service.ts`: publish (`PENDING_REVIEW → LIVE`, sets `postedDate`), request
+  changes (`→ CHANGES_REQUESTED`, note required), reject (`→ CLOSED`, note required), take down
+  (`LIVE → CLOSED`, note required).
+- `admin-reports.service.ts` + `admin-reports.controller.ts`: reports queue
+  (`GET /v1/admin/reports/reviews`, `GET /v1/admin/reports/listings`, default `OPEN`, newest first,
+  with reported item and report count).
+- `admin-resolve-report.service.ts`: resolve review reports (hide/unhide/none) and listing reports
+  (take_down/none), each with a note; dismiss (note required). Hiding removes a review from public
+  lists and rating averages; unhidden restores it; take_down closes the listing.
+- `admin-dashboard.service.ts` + `admin-dashboard.controller.ts`: dashboard counts (employers by
+  verification status, jobs by status, applications by status this week and in total, placements
+  confirmed this month, open reports, oldest waiting item per queue).
+- `admin-users.service.ts` + `admin-users.controller.ts`: list and search users by email (cursor,
+  roles included), disable (note required; sets `disabledAt`, revokes sessions, admin cannot disable
+  self) and enable (note required).
+- `admin-exports.service.ts` + `admin-exports.controller.ts`: CSV downloads (UTF-8, header row) for
+  applications, placements and the admin action log over a date range (`from`/`to` inclusive);
+  cells starting with `=`, `+`, `-` or `@` are prefixed with a tab to neutralise spreadsheet formula
+  injection.
+- `prisma/schema.prisma`: `Employer.suspendedAt` and `suspensionNote`, `Document.rejectionReason`;
+  migration `20261212095445_admin_suspension_and_document_rejection`.
+- `docs/API_CONTRACT_ADMIN.md`: full admin contract (every endpoint, request/response types, errors,
+  state rules, idempotency, audit and notification behavior).
+- `docs/API.md` and `docs/DATABASE.md`: admin endpoint section and B6 schema additions.
+- `prisma/seed-data/`: two `IN_REVIEW` jobs, one `PENDING` employer (Rivers Logistics owner already
+  pending), one review report and one listing report so each queue is filled.
+- `tests/admin.test.ts`: 32 tests covering happy path, 401, 403 (seeker/employer), 404, 422 with field
+  details, every state rule with `INVALID_STATE_TRANSITION`, audit rows and notifications written with
+  each decision, suspension hiding jobs and reinstatement restoring them, hidden reviews excluded from
+  averages, disabled users unable to sign in, CSV content and formula-injection guard, and dev
+  endpoints delegating to the admin services.
+
+### Changed
+
+- `src/modules/reviews/reviews.service.ts` (239 → split into `reviewable.service.ts` and
+  `employer-reviews.service.ts`), `src/modules/vacancy/vacancy.controller.ts` (159 → split into
+  `vacancy-employer.controller.ts` and `vacancy-public.controller.ts`),
+  `src/modules/auth/auth.controller.ts` (158 → split into `auth.controller.ts` and
+  `auth-account.controller.ts`), `src/modules/employer/placements.service.ts` (151 → split into
+  `placements.service.ts` and `placements-list.service.ts`). Behaviour unchanged; all 99 earlier tests
+  still pass.
+- `src/modules/dev/dev.service.ts`: dev verification and moderation endpoints now delegate to the same
+  admin services (one implementation of each decision).
+- `src/routes/v1/index.ts`: mounts `/v1/admin`.
+- TSDoc added to functions that lacked it across `vacancy.schemas.ts`, `reviews.service.ts`,
+  `application-summary.ts`, `reports.service.ts` and `middleware/auth.ts`.
+
+### Validation
+
+- `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`, `npm.cmd run format:check`,
+  `npm.cmd run build` and `npm.cmd test` (18 files, 131 tests) all pass.
+- `npm.cmd run db:seed` reloads 19 users, 5 employers, 14 jobs, 9 applications and 4 reviews.
+
+### Notes
+
+- `docs/API_CONTRACT_ADMIN.md` follows the style of `docs/API_CONTRACT_EMPLOYER.md` and is canonical
+  for the admin screens; where it differs from this prompt, the contract wins.
+- Frontend was not changed (no admin frontend exists yet beyond the old approvals page).

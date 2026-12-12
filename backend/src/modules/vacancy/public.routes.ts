@@ -6,7 +6,7 @@ import {
   listCategories,
   listPublicVacancies,
   listSkills,
-} from "./vacancy.controller.js";
+} from "./vacancy-public.controller.js";
 import { listEmployerReviews } from "../../modules/reviews/reviews.controller.js";
 
 /** Router for public vacancy, employer, category and skill lookups. */

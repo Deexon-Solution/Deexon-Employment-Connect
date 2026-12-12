@@ -15,10 +15,8 @@ import {
   makeOffer as makeOfferService,
   listOffers as listOffersService,
 } from "./offers.service.js";
-import {
-  confirmPlacementAsEmployer as confirmPlacementAsEmployerService,
-  listPlacements as listPlacementsService,
-} from "./placements.service.js";
+import { confirmPlacementAsEmployer as confirmPlacementAsEmployerService } from "./placements.service.js";
+import { listPlacements as listPlacementsService } from "./placements-list.service.js";
 import { UnauthenticatedError, ValidationError } from "../../lib/errors.js";
 import {
   employerApplicantQuerySchema,

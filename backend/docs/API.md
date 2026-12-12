@@ -380,6 +380,78 @@ Public. Validates, sends the message to support through the mailer and rate-limi
 Returns `422 VALIDATION_ERROR` with field details for invalid input and `429 RATE_LIMITED` above the
 limit.
 
+## Admin endpoints
+
+Every route below lives under `/v1/admin`, requires the signed-in user's active role to be `ADMIN`
+(`403 ROLE_NOT_ALLOWED` otherwise), takes the admin from the session, writes an `AdminAction` audit row
+and a user notification in the same transaction as the change, sends email after the transaction, and
+honours `Idempotency-Key` on writes. A move that is not allowed returns `409 INVALID_STATE_TRANSITION`.
+
+### Employer verification
+
+| Method | Path                                         | Body / response                                                                                 |
+| ------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | `/v1/admin/employers?status=&limit=&cursor=` | `Page<AdminEmployer>`; `status` defaults to `PENDING`, oldest submission first                  |
+| GET    | `/v1/admin/employers/{id}`                   | `AdminEmployerDetail` with business details, contact, signed document URLs and decision history |
+| POST   | `/v1/admin/employers/{id}/verify`            | `{ note? }` → `PENDING → VERIFIED`; documents `ACCEPTED`                                        |
+| POST   | `/v1/admin/employers/{id}/changes-requested` | `{ note, documentRejections? }` → `PENDING → CHANGES_REQUESTED`; `note` required                |
+| POST   | `/v1/admin/employers/{id}/reject`            | `{ note }` → `PENDING → REJECTED`; `note` required                                              |
+| POST   | `/v1/admin/employers/{id}/suspend`           | `{ note }` → suspends a `VERIFIED` employer; `note` required                                    |
+| POST   | `/v1/admin/employers/{id}/reinstate`         | `{ note }` → reinstates a suspended employer; `note` required                                   |
+
+While suspended, the employer's live jobs disappear from public search and detail and they cannot submit new jobs; reinstatement brings unexpired live jobs back.
+
+### Job moderation
+
+| Method | Path                                    | Body / response                                                                                     |
+| ------ | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/admin/jobs?limit=&cursor=`         | `Page<ModeratedJob>`; `PENDING_REVIEW` jobs oldest first with employer name and verification status |
+| GET    | `/v1/admin/jobs/{id}`                   | `ModeratedJobDetail`; every submitted field including accommodation                                 |
+| POST   | `/v1/admin/jobs/{id}/publish`           | `{ note? }` → `PENDING_REVIEW → LIVE`, sets `postedDate`                                            |
+| POST   | `/v1/admin/jobs/{id}/changes-requested` | `{ note }` → `PENDING_REVIEW → CHANGES_REQUESTED`; `note` required                                  |
+| POST   | `/v1/admin/jobs/{id}/reject`            | `{ note }` → `PENDING_REVIEW → CLOSED`; `note` required                                             |
+| POST   | `/v1/admin/jobs/{id}/take-down`         | `{ note }` → `LIVE → CLOSED`; `note` required                                                       |
+
+### Reports
+
+| Method | Path                                                | Body / response                                           |
+| ------ | --------------------------------------------------- | --------------------------------------------------------- |
+| GET    | `/v1/admin/reports/reviews?status=&limit=&cursor=`  | `Page<Report>`; `status` defaults to `OPEN`, newest first |
+| GET    | `/v1/admin/reports/listings?status=&limit=&cursor=` | `Page<Report>`; `status` defaults to `OPEN`, newest first |
+| POST   | `/v1/admin/reports/reviews/{id}/resolve`            | `{ action: hide                                           | unhide                         | none, note }`; `note` required |
+| POST   | `/v1/admin/reports/reviews/{id}/dismiss`            | `{ note }` → `DISMISSED`; `note` required                 |
+| POST   | `/v1/admin/reports/listings/{id}/resolve`           | `{ action: take_down                                      | none, note }`; `note` required |
+| POST   | `/v1/admin/reports/listings/{id}/dismiss`           | `{ note }` → `DISMISSED`; `note` required                 |
+
+Hiding a review removes it from public lists and rating averages; unhidden restores it. `take_down` closes the listing.
+
+### Monitoring
+
+| Method | Path                  | Body / response                                                                                                                                                                                  |
+| ------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/v1/admin/dashboard` | `DashboardCounts`: employers by verification status, jobs by status, applications by status this week and in total, placements confirmed this month, open reports, oldest waiting item per queue |
+
+### Users
+
+| Method | Path                                     | Body / response                                                   |
+| ------ | ---------------------------------------- | ----------------------------------------------------------------- |
+| GET    | `/v1/admin/users?search=&limit=&cursor=` | `Page<AdminUser>`; `search` matches email, roles included         |
+| POST   | `/v1/admin/users/{id}/disable`           | `{ note }` → sets `disabledAt`, revokes sessions; `note` required |
+| POST   | `/v1/admin/users/{id}/enable`            | `{ note }` → clears `disabledAt`; `note` required                 |
+
+Disabled users cannot sign in. An admin cannot disable themselves.
+
+### Exports
+
+| Method | Path                                        | Body / response                                        |
+| ------ | ------------------------------------------- | ------------------------------------------------------ |
+| GET    | `/v1/admin/exports/applications?from=&to=`  | CSV `applications.csv` for a date range (`YYYY-MM-DD`) |
+| GET    | `/v1/admin/exports/placements?from=&to=`    | CSV `placements.csv` for a date range                  |
+| GET    | `/v1/admin/exports/admin-actions?from=&to=` | CSV `admin-actions.csv` for a date range               |
+
+CSV is UTF-8 with a header row; cells starting with `=`, `+`, `-` or `@` are prefixed with a tab to
+neutralise spreadsheet formula injection.
+
 ## Signed document links
 
 | Method | Path                                 | Body / response                  |

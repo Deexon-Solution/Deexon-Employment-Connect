@@ -35,10 +35,12 @@ export type ApplicationWithRelations = Application & {
   offer?: OfferRow | null;
 };
 
+/** Converts a date to an ISO date-only string, or an empty string when null. */
 function toDateString(value: Date | null): string {
   return value ? value.toISOString().slice(0, 10) : "";
 }
 
+/** Converts a date to an ISO time-only string (`HH:mm`), or an empty string when null. */
 function toTimeString(value: Date | null): string {
   return value ? value.toISOString().slice(11, 16) : "";
 }

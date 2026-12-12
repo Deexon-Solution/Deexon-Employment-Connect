@@ -1,4 +1,9 @@
-import { ActiveRole, ReviewAuthorSide, ReviewStatus } from "../../src/generated/prisma/enums.js";
+import {
+  ActiveRole,
+  ReportStatus,
+  ReviewAuthorSide,
+  ReviewStatus,
+} from "../../src/generated/prisma/enums.js";
 import { daysFromNow } from "./helpers.js";
 
 type ReviewRow = [
@@ -142,3 +147,27 @@ export const notificationPreferences = [
     explanation: "Occasional updates when new jobs match your saved searches.",
   },
 ].map((preference) => ({ ...preference, userId: "usr-seeker" }));
+
+export const reviewReports = [
+  {
+    id: "review-report-1",
+    reviewId: "review-1",
+    reporterUserId: "usr-reviewer-2",
+    reason: "offensive_or_abusive",
+    details: "The review contains abusive language.",
+    status: ReportStatus.OPEN,
+    createdAt: daysFromNow(-1),
+  },
+];
+
+export const listingReports = [
+  {
+    id: "listing-report-1",
+    jobId: "vac-1",
+    reporterUserId: "usr-seeker",
+    reason: "fake_or_misleading",
+    details: "The listing appears to duplicate an existing advert.",
+    status: ReportStatus.OPEN,
+    createdAt: daysFromNow(-2),
+  },
+];

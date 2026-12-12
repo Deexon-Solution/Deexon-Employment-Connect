@@ -10,7 +10,7 @@ import {
   listMyVacancies,
   submitVacancy,
   updateVacancy,
-} from "./vacancy.controller.js";
+} from "./vacancy-employer.controller.js";
 import { vacancyDraftInputSchema } from "./vacancy.schemas.js";
 
 /** Router for the signed-in employer's vacancy management. */

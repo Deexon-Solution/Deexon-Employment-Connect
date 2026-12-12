@@ -12,8 +12,14 @@ import {
 } from "./seed-data/applications.js";
 import { employers } from "./seed-data/employers.js";
 import { DEMO_PASSWORD, slugify } from "./seed-data/helpers.js";
-import { jobAccommodations, jobSkills, jobs } from "./seed-data/jobs.js";
-import { notificationPreferences, notifications, reviews } from "./seed-data/reviews.js";
+import { jobAccommodations, jobSkills, jobs, pendingReviewJobs } from "./seed-data/jobs.js";
+import {
+  listingReports,
+  notificationPreferences,
+  notifications,
+  reviewReports,
+  reviews,
+} from "./seed-data/reviews.js";
 import { categories, skillIdByName, skills } from "./seed-data/taxonomy.js";
 import {
   documents,
@@ -48,7 +54,7 @@ async function seed() {
   await prisma.seekerProfile.createMany({ data: seekerProfiles });
   await prisma.document.createMany({ data: documents });
   await prisma.employer.createMany({ data: employers });
-  await prisma.job.createMany({ data: jobs });
+  await prisma.job.createMany({ data: [...jobs, ...pendingReviewJobs] });
   await prisma.jobAccommodation.createMany({ data: jobAccommodations });
   await prisma.jobSkill.createMany({ data: jobSkills });
   await prisma.seekerSkill.createMany({
@@ -65,6 +71,8 @@ async function seed() {
   await prisma.offer.createMany({ data: offers });
   await prisma.placement.createMany({ data: placements });
   await prisma.review.createMany({ data: reviews });
+  await prisma.reviewReport.createMany({ data: reviewReports });
+  await prisma.listingReport.createMany({ data: listingReports });
   await prisma.savedJob.createMany({
     data: [
       { seekerId: "usr-seeker", jobId: "vac-1" },

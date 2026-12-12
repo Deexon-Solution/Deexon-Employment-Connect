@@ -13,6 +13,7 @@ import { seekerProfileRouter } from "../../modules/seeker/seeker.routes.js";
 import { seekerReviewRouter } from "../../modules/reviews/reviews.routes.js";
 import { employerReviewRouter } from "../../modules/reviews/employer-reviews.routes.js";
 import { reportsRouter } from "../../modules/reports/reports.routes.js";
+import { adminRouter } from "../../modules/admin/admin.routes.js";
 import { contactRouter } from "../../modules/contact/contact.routes.js";
 import {
   notificationPreferencesRouter,
@@ -42,6 +43,7 @@ v1Router.use("/me/notifications", notificationsRouter);
 v1Router.use("/me/notification-preferences", notificationPreferencesRouter);
 v1Router.use("/employer", employerRouter);
 v1Router.use("/employer/reviews", employerReviewRouter);
+v1Router.use("/admin", adminRouter);
 v1Router.use("/files", filesRouter);
 v1Router.use("/", reportsRouter);
 v1Router.use("/", contactRouter);

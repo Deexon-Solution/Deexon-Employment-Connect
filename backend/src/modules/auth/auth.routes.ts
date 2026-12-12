@@ -8,20 +8,16 @@ import {
 } from "../../middleware/rate-limit.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
+import { getCsrfToken, getSession, register, signIn, signOut } from "./auth.controller.js";
 import {
   addRole,
   changePassword,
-  getCsrfToken,
-  getSession,
-  register,
   requestReset,
-  resendVerification,
   resetPassword,
+  resendVerification,
   setActiveRole,
-  signIn,
-  signOut,
   verifyEmail,
-} from "./auth.controller.js";
+} from "./auth-account.controller.js";
 import {
   activeRoleSchema,
   addRoleSchema,

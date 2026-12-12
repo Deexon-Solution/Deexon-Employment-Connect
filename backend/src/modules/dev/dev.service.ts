@@ -8,11 +8,18 @@ import {
 import { applicantCountsFor } from "../vacancy/vacancy-status.js";
 import { jobInclude } from "../vacancy/vacancy.repository.js";
 import { serializeEmployerVacancy } from "../vacancy/vacancy.serializers.js";
+import {
+  approveEmployer,
+  requestEmployerChanges as requestEmployerChangesService,
+  rejectEmployer,
+} from "../admin/admin-verify-employer.service.js";
+import {
+  publishJob,
+  requestJobChanges as requestJobChangesService,
+  takeDownJob,
+} from "../admin/admin-moderate-job.service.js";
 
-/**
- * Applies a simulated admin verification decision so the demo can move an employer to verified or
- * rejected without a real admin console. Only reachable when the dev router is mounted.
- */
+/** Applies a simulated admin verification decision by delegating to the admin verification service. */
 export async function reviewEmployerVerification(
   employerId: string,
   input: { status: "VERIFIED" | "REJECTED" | "CHANGES_REQUESTED"; note?: string },
@@ -21,21 +28,18 @@ export async function reviewEmployerVerification(
   if (!employer) {
     throw new NotFoundError("Employer not found.");
   }
-  const updated = await prisma.employer.update({
-    where: { id: employerId },
-    data: {
-      verificationStatus: input.status,
-      verificationNote: input.note ?? null,
-      verifiedAt: input.status === "VERIFIED" ? new Date() : null,
-    },
-  });
-  return serializeEmployerProfile(updated, await listEmployerDocuments(employer.ownerUserId));
+  if (input.status === "VERIFIED") {
+    await approveEmployer({ employerId, note: input.note ?? null });
+  } else if (input.status === "REJECTED") {
+    await rejectEmployer({ employerId, note: input.note ?? "" });
+  } else {
+    await requestEmployerChangesService({ employerId, note: input.note ?? "" });
+  }
+  const refreshed = await prisma.employer.findUnique({ where: { id: employerId } });
+  return serializeEmployerProfile(refreshed!, await listEmployerDocuments(employer.ownerUserId));
 }
 
-/**
- * Applies a simulated admin moderation decision so submitted vacancies can go live or receive a
- * change request. Returns the same employer vacancy shape as the live endpoint.
- */
+/** Applies a simulated admin moderation decision by delegating to the admin job-moderation service. */
 export async function moderateVacancy(
   vacancyId: string,
   input: { status: "LIVE" | "CHANGES_REQUESTED" | "CLOSED"; note?: string },
@@ -44,15 +48,22 @@ export async function moderateVacancy(
   if (!job) {
     throw new NotFoundError("Vacancy not found.");
   }
-  const updated = await prisma.job.update({
+  if (input.status === "LIVE") {
+    await publishJob({ jobId: vacancyId, note: input.note ?? null });
+  } else if (input.status === "CHANGES_REQUESTED") {
+    await requestJobChangesService({ jobId: vacancyId, note: input.note ?? "" });
+  } else {
+    await takeDownJob({ jobId: vacancyId, note: input.note ?? "" });
+  }
+  const refreshed = await prisma.job.findUnique({
     where: { id: vacancyId },
-    data: {
-      status: input.status,
-      moderationNote: input.status === "CHANGES_REQUESTED" ? (input.note ?? null) : null,
-      ...(input.status === "LIVE" ? { postedDate: new Date() } : {}),
-    },
     include: { ...jobInclude, applications: { select: { status: true } } },
   });
-  const counts = applicantCountsFor(updated.applications.map((application) => application.status));
-  return serializeEmployerVacancy(updated, counts);
+  const counts = applicantCountsFor(
+    refreshed!.applications.map((application) => application.status),
+  );
+  return serializeEmployerVacancy(
+    refreshed as unknown as Parameters<typeof serializeEmployerVacancy>[0],
+    counts,
+  );
 }

@@ -258,6 +258,8 @@ model Employer {
   reviewCount        Int                        @default(0)
   adminNote          String?
   verifiedAt         DateTime?
+  suspendedAt        DateTime?
+  suspensionNote     String?
   createdAt          DateTime                   @default(now())
   updatedAt          DateTime                   @updatedAt
 
@@ -279,6 +281,7 @@ model Document {
   status      DocumentStatus @default(READY)
   mimeType    String?
   storageKey  String?
+  rejectionReason String?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 

@@ -6,10 +6,10 @@ import type { ReviewAuthorSide } from "../../generated/prisma/enums.js";
 import { ValidationError } from "../../lib/errors.js";
 import {
   createReview as createReviewService,
-  listEmployerReviews as listEmployerReviewsService,
   listMyReviews as listMyReviewsService,
-  listReviewablePlacements as listReviewablePlacementsService,
 } from "./reviews.service.js";
+import { listReviewablePlacements as listReviewablePlacementsService } from "./reviewable.service.js";
+import { listEmployerReviews as listEmployerReviewsService } from "./employer-reviews.service.js";
 import { createReviewSchema } from "./reviews.schemas.js";
 
 type Auth = { auth?: { user: { id: string } } };
