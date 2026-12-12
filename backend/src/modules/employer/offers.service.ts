@@ -1,10 +1,27 @@
 import type { ApplicationStatus } from "../../generated/prisma/enums.js";
 import type { OfferStatus } from "../../generated/prisma/enums.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../lib/errors.js";
+import { ConflictError, InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
+import { decodeCursor, encodeCursor } from "../../lib/pagination.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
 import { recordTransition, canTransition } from "../application/application.transitions.js";
 import type { OfferInput } from "./applicants.schemas.js";
+
+type OfferSummary = {
+  id: string;
+  applicationId: string;
+  role: string;
+  salaryTerms: string;
+  startDate: string;
+  accommodationTerms: string;
+  status: string;
+  respondedAt: string | null;
+};
+
+type OfferPage = {
+  items: OfferSummary[];
+  pageInfo: { nextCursor: string | null; hasMore: boolean; total: number };
+};
 
 /** Makes an offer on an application, only from INTERVIEW_COMPLETED. */
 export async function makeOffer(userId: string, applicationId: string, input: OfferInput) {
@@ -23,7 +40,7 @@ export async function makeOffer(userId: string, applicationId: string, input: Of
   }
   const fromStatus = application.status as ApplicationStatus;
   if (!canTransition(fromStatus, "OFFER")) {
-    throw new ValidationError(`An offer can't be made from ${fromStatus}.`, {
+    throw new InvalidStateTransitionError(`An offer can't be made from ${fromStatus}.`, {
       to: ["Make an offer after the interview is completed."],
     });
   }
@@ -55,13 +72,16 @@ export async function makeOffer(userId: string, applicationId: string, input: Of
   return getOffer(userId, applicationId);
 }
 
-/** Lists the employer's offers, optionally filtered by status. */
-export async function listOffers(userId: string, status?: string) {
+/** Lists the employer's offers, optionally filtered by status, newest first. */
+export async function listOffers(
+  userId: string,
+  input: { status?: string; limit: number; cursor?: string | null },
+): Promise<OfferPage> {
   const employer = await requireEmployerForUser(userId);
   const offers = await prisma.offer.findMany({
     where: {
       application: { job: { employerId: employer.id } },
-      ...(status ? { status: status as OfferStatus } : {}),
+      ...(input.status ? { status: input.status as OfferStatus } : {}),
     },
     include: {
       application: {
@@ -73,7 +93,7 @@ export async function listOffers(userId: string, status?: string) {
     },
     orderBy: { createdAt: "desc" },
   });
-  return offers.map((offer) => ({
+  const items = offers.map((offer) => ({
     id: offer.id,
     applicationId: offer.applicationId,
     role: offer.role,
@@ -83,6 +103,15 @@ export async function listOffers(userId: string, status?: string) {
     status: offer.status,
     respondedAt: offer.respondedAt?.toISOString() ?? null,
   }));
+  const offset = decodeCursor(input.cursor);
+  return {
+    items: items.slice(offset, offset + input.limit),
+    pageInfo: {
+      nextCursor: offset + input.limit < items.length ? encodeCursor(offset + input.limit) : null,
+      hasMore: offset + input.limit < items.length,
+      total: items.length,
+    },
+  };
 }
 
 /** Returns one of the employer's offers, or 404. */

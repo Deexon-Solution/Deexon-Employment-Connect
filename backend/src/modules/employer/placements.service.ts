@@ -1,5 +1,7 @@
 import type { ApplicationStatus } from "../../generated/prisma/enums.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../lib/errors.js";
+import { ConflictError, InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
+import type { Page } from "../../lib/pagination.js";
+import { decodeCursor, encodeCursor } from "../../lib/pagination.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
 import { recordTransition, canTransition } from "../application/application.transitions.js";
@@ -33,7 +35,7 @@ export async function confirmPlacementAsEmployer(
   }
   const fromStatus = application.status as ApplicationStatus;
   if (!canTransition(fromStatus, "PLACEMENT")) {
-    throw new ValidationError(`The employer can't confirm from ${fromStatus}.`, {
+    throw new InvalidStateTransitionError(`The employer can't confirm from ${fromStatus}.`, {
       to: ["Confirm after the seeker accepts the offer."],
     });
   }
@@ -68,7 +70,10 @@ export async function confirmPlacementAsEmployer(
 }
 
 /** Lists the employer's placements with both confirmations. */
-export async function listPlacements(userId: string): Promise<PlacementOutput[]> {
+export async function listPlacements(
+  userId: string,
+  input: { limit: number; cursor?: string | null },
+): Promise<Page<PlacementOutput>> {
   const employer = await requireEmployerForUser(userId);
   const applications = await prisma.application.findMany({
     where: {
@@ -90,7 +95,7 @@ export async function listPlacements(userId: string): Promise<PlacementOutput[]>
     },
     orderBy: { updatedAt: "desc" },
   });
-  return applications.map((application) => {
+  const items = applications.map((application) => {
     const placement = application.offer!.placement!;
     const confirmed =
       placement.employerConfirmedAt !== null && placement.seekerConfirmedAt !== null;
@@ -109,6 +114,16 @@ export async function listPlacements(userId: string): Promise<PlacementOutput[]>
       },
     };
   });
+  const offset = decodeCursor(input.cursor);
+  const page: Page<PlacementOutput> = {
+    items: items.slice(offset, offset + input.limit),
+    pageInfo: {
+      nextCursor: offset + input.limit < items.length ? encodeCursor(offset + input.limit) : null,
+      hasMore: offset + input.limit < items.length,
+      total: items.length,
+    },
+  };
+  return page;
 }
 
 function buildPlacementOutput(

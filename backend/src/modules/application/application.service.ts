@@ -3,6 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import {
   DuplicateApplicationError,
   EmailNotVerifiedError,
+  InvalidStateTransitionError,
   NotFoundError,
   OwnVacancyError,
   ProfileIncompleteError,
@@ -130,16 +131,19 @@ export async function apply(
       seekerProfile: {
         include: {
           skills: { include: { skill: true } },
-          documents: true,
         },
       },
+      documents: true,
     },
   });
   if (!seeker || !seeker.seekerProfile) {
     throw new NotFoundError("Seeker profile not found.");
   }
 
-  const missing = profileMissingFields(seeker.seekerProfile);
+  const missing = profileMissingFields({
+    ...seeker.seekerProfile,
+    documents: seeker.documents,
+  });
   if (Object.keys(missing).length > 0) {
     throw new ProfileIncompleteError("Complete your profile before applying.", missing);
   }
@@ -260,7 +264,7 @@ export async function withdrawApplication(userId: string, id: string) {
   const application = await findSeekerApplication(userId, id);
   const fromStatus = application.status as ApplicationStatus;
   if (!canTransition(fromStatus, "WITHDRAWN")) {
-    throw new ValidationError("This application can no longer be withdrawn.");
+    throw new InvalidStateTransitionError("This application can no longer be withdrawn.");
   }
   await recordTransition({
     applicationId: id,
@@ -289,7 +293,7 @@ export async function acceptOffer(userId: string, id: string) {
     throw new NotFoundError("Offer not found.");
   }
   if (!canTransition(fromStatus, "PLACEMENT")) {
-    throw new ValidationError("This offer can no longer be accepted.");
+    throw new InvalidStateTransitionError("This offer can no longer be accepted.");
   }
   await recordTransition({
     applicationId: id,
@@ -301,6 +305,10 @@ export async function acceptOffer(userId: string, id: string) {
       "Offer accepted",
       "The applicant accepted your offer.",
     ),
+    extraWrites: (tx) =>
+      tx.placement.create({
+        data: { offerId: application.offer!.id },
+      }),
   });
   return serializeApplicationForSeeker(
     (await prisma.application.findUnique({
@@ -322,7 +330,7 @@ export async function declineOffer(userId: string, id: string) {
     throw new NotFoundError("Offer not found.");
   }
   if (!canTransition(fromStatus, "OFFER_DECLINED")) {
-    throw new ValidationError("This offer can no longer be declined.");
+    throw new InvalidStateTransitionError("This offer can no longer be declined.");
   }
   await recordTransition({
     applicationId: id,
@@ -357,7 +365,7 @@ export async function confirmPlacement(userId: string, id: string) {
   const placement = application.offer.placement;
   const seekerAlreadyConfirmed = placement.seekerConfirmedAt !== null;
   if (!canTransition(fromStatus, "PLACEMENT")) {
-    throw new ValidationError("This placement can no longer be confirmed.");
+    throw new InvalidStateTransitionError("This placement can no longer be confirmed.");
   }
   if (seekerAlreadyConfirmed) {
     throw new ValidationError("This placement is already confirmed.");

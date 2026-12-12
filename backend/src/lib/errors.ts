@@ -144,7 +144,10 @@ export class DuplicateApplicationError extends AppError {
 
 /** The requested status move is not allowed from the application's current status. */
 export class InvalidStateTransitionError extends AppError {
-  constructor(message = "This application cannot move to the requested status.") {
-    super({ status: 409, code: "INVALID_STATE_TRANSITION", message });
+  constructor(
+    message = "This application cannot move to the requested status.",
+    details?: ErrorDetails,
+  ) {
+    super({ status: 409, code: "INVALID_STATE_TRANSITION", message, details });
   }
 }

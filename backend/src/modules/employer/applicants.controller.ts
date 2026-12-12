@@ -68,7 +68,7 @@ function toDetails(error: ZodError): Record<string, string[]> {
 export const listApplicants: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(employerApplicantQuerySchema, req.query);
-  const page = listApplicantsService(userId, query);
+  const page = await listApplicantsService(userId, query);
   res.status(200).json(page);
 };
 
@@ -108,7 +108,10 @@ export const makeOffer: RequestHandler = async (req, res) => {
 export const listOffers: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(employerApplicantQuerySchema, req.query);
-  const result = listOffersService(userId, query.stage);
+  const result = await listOffersService(userId, {
+    limit: query.limit,
+    cursor: query.cursor,
+  });
   res.status(200).json(result);
 };
 
@@ -120,6 +123,10 @@ export const confirmPlacementAsEmployer: RequestHandler = async (req, res) => {
 
 export const listPlacements: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
-  const result = listPlacementsService(userId);
+  const query = parseQuery(employerApplicantQuerySchema, req.query);
+  const result = await listPlacementsService(userId, {
+    limit: query.limit,
+    cursor: query.cursor,
+  });
   res.status(200).json(result);
 };

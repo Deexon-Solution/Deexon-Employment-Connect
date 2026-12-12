@@ -1,6 +1,6 @@
 import type { ApplicationStatus } from "../../generated/prisma/enums.js";
 import type { InterviewMode, InterviewStatus } from "../../generated/prisma/enums.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../lib/errors.js";
+import { ConflictError, InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
 import { recordTransition, canTransition } from "../application/application.transitions.js";
@@ -62,7 +62,7 @@ export async function scheduleInterview(
   if (!isReschedule) {
     const fromStatus = application.status as ApplicationStatus;
     if (!canTransition(fromStatus, "INTERVIEW_SCHEDULED")) {
-      throw new ValidationError(`An interview can't be scheduled from ${fromStatus}.`, {
+      throw new InvalidStateTransitionError(`An interview can't be scheduled from ${fromStatus}.`, {
         to: ["Schedule from shortlisted or under review."],
       });
     }
@@ -121,7 +121,7 @@ export async function markInterviewCompleted(userId: string, applicationId: stri
   }
   const fromStatus = application.status as ApplicationStatus;
   if (!canTransition(fromStatus, "INTERVIEW_COMPLETED")) {
-    throw new ValidationError(`An interview can't be completed from ${fromStatus}.`, {
+    throw new InvalidStateTransitionError(`An interview can't be completed from ${fromStatus}.`, {
       to: ["Complete after scheduling."],
     });
   }

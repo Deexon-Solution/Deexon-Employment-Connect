@@ -36,6 +36,28 @@ const reviewRows: ReviewRow[] = [
     "Paid on time and the room was ready on day one.",
     -45,
   ],
+  [
+    "review-3",
+    "placement-1",
+    "usr-employer",
+    "emp-abuja-care",
+    ReviewAuthorSide.EMPLOYER,
+    4,
+    "Kitchen Supervisor",
+    "Punctual and reliable worker; followed all instructions.",
+    -12,
+  ],
+  [
+    "review-4",
+    "placement-2",
+    "usr-owner-ibadan",
+    "emp-ibadan-foods",
+    ReviewAuthorSide.EMPLOYER,
+    5,
+    "Graphic Designer",
+    "Great communication and paid promptly.",
+    -22,
+  ],
 ];
 
 export const reviews = reviewRows.map(

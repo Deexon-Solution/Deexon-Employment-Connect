@@ -27,12 +27,12 @@ applicantsRouter.use(requireAuth);
 applicantsRouter.use(requireRole("EMPLOYER"));
 
 applicantsRouter.get("/", validate(employerApplicantQuerySchema, "query"), listApplicants);
+applicantsRouter.get("/interviews", listInterviews);
+applicantsRouter.get("/offers", listOffers);
+applicantsRouter.get("/placements", listPlacements);
 applicantsRouter.get("/:id", getApplicant);
 applicantsRouter.patch("/:id/status", validate(moveApplicationSchema), moveApplication);
 applicantsRouter.put("/:id/interview", validate(interviewSchema), scheduleInterview);
 applicantsRouter.post("/:id/interview/complete", markInterviewCompleted);
 applicantsRouter.post("/:id/offer", validate(offerSchema), makeOffer);
 applicantsRouter.post("/:id/placement/confirm", confirmPlacementAsEmployer);
-applicantsRouter.get("/interviews", listInterviews);
-applicantsRouter.get("/offers", listOffers);
-applicantsRouter.get("/placements", listPlacements);

@@ -1,5 +1,5 @@
 import type { ApplicationStatus } from "../../generated/prisma/enums.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../lib/errors.js";
+import { ConflictError, InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
 import { decodeCursor, paginate } from "../../lib/pagination.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
@@ -95,9 +95,12 @@ export async function moveApplication(
     });
   }
   if (!canTransition(fromStatus, input.to)) {
-    throw new ValidationError(`This application can't move to ${input.to} from ${fromStatus}.`, {
-      to: ["This status move is not allowed."],
-    });
+    throw new InvalidStateTransitionError(
+      `This application can't move to ${input.to} from ${fromStatus}.`,
+      {
+        to: ["This status move is not allowed."],
+      },
+    );
   }
   await recordTransition({
     applicationId,

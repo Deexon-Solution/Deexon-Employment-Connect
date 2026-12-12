@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 
 import type { ActiveRole, Role } from "../generated/prisma/enums.js";
+import { prisma } from "../lib/prisma.js";
 import {
   EmailNotVerifiedError,
   RoleNotAllowedError,
@@ -82,12 +83,16 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
   next();
 };
 
-export const requireVerifiedEmail: RequestHandler = (req, _res, next) => {
+export const requireVerifiedEmail: RequestHandler = async (req, _res, next) => {
   if (!req.auth) {
     rejectMissingSession(req, next);
     return;
   }
-  if (req.auth.user.emailVerifiedAt === null) {
+  const user = await prisma.user.findUnique({
+    where: { id: req.auth.user.id },
+    select: { emailVerifiedAt: true },
+  });
+  if (user?.emailVerifiedAt === null) {
     next(new EmailNotVerifiedError());
     return;
   }

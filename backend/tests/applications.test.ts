@@ -5,8 +5,11 @@ import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { hashToken } from "../src/lib/tokens.js";
 import type { JobStatus, JobType, Prisma } from "../src/generated/prisma/client.js";
+import { randomUUID } from "node:crypto";
 
 const PASSWORD = "Password123!";
+
+let helperCall = 0;
 
 type Agent = ReturnType<typeof request.agent>;
 
@@ -30,8 +33,8 @@ async function registerEmployer(email = "employer@example.com") {
 
 async function verifyEmail(agent: Agent, email: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-  const raw = "verify-token-for-the-test-123456";
-  await prisma.emailToken.deleteMany({ where: { userId: user.id, type: "VERIFY_EMAIL" } });
+  const raw = `verify-${randomUUID()}`;
+  await prisma.emailToken.deleteMany({ where: { tokenHash: hashToken(raw) } });
   await prisma.emailToken.create({
     data: {
       userId: user.id,
@@ -133,6 +136,33 @@ async function createLiveVacancy(agent: Agent) {
   return moderated.body as { id: string };
 }
 
+/** Registers a verified employer with a live vacancy, a verified complete seeker, applies,
+ * and moves the application to SHORTLISTED. Returns the employer agent and application id. */
+async function shortlistedApplication() {
+  helperCall += 1;
+  const suffix = helperCall;
+  const employer = await registerEmployer(`emp-short-${suffix}@example.com`);
+  await verifyEmail(employer, `emp-short-${suffix}@example.com`);
+  await completeEmployer(employer);
+  const vacancy = await createLiveVacancy(employer);
+
+  const seeker = await registerSeeker(`seeker-short-${suffix}@example.com`);
+  await verifyEmail(seeker, `seeker-short-${suffix}@example.com`);
+  await completeSeekerProfile(seeker, `seeker-short-${suffix}@example.com`);
+  const created = await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(201);
+
+  await employer
+    .patch(`/v1/employer/applications/${created.body.id}/status`)
+    .send({ to: "UNDER_REVIEW" })
+    .expect(200);
+  await employer
+    .patch(`/v1/employer/applications/${created.body.id}/status`)
+    .send({ to: "SHORTLISTED" })
+    .expect(200);
+
+  return { employer, applicationId: created.body.id };
+}
+
 describe("applications pipeline", () => {
   it("applies to a live vacancy as a verified, complete seeker", async () => {
     const employer = await registerEmployer("apply-emp@example.com");
@@ -145,7 +175,7 @@ describe("applications pipeline", () => {
     await completeSeekerProfile(seeker, "apply-seeker@example.com");
 
     const response = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id, coverNote: "I am interested." })
       .expect(201);
     expect(response.body.status).toBe("SUBMITTED");
@@ -154,7 +184,7 @@ describe("applications pipeline", () => {
   });
 
   it("rejects an unauthenticated application", async () => {
-    await request(app).post("/v1/me/applications").send({ vacancyId: "any" }).expect(401);
+    await request(app).post("/v1/applications").send({ vacancyId: "any" }).expect(401);
   });
 
   it("rejects an application from an unverified seeker", async () => {
@@ -162,7 +192,7 @@ describe("applications pipeline", () => {
     await completeEmployer(employer);
     const vacancy = await createLiveVacancy(employer);
     const seeker = await registerSeeker("unverified-seeker@example.com");
-    await seeker.post("/v1/me/applications").send({ vacancyId: vacancy.id }).expect(403);
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(403);
   });
 
   it("rejects an application with an incomplete profile", async () => {
@@ -172,7 +202,7 @@ describe("applications pipeline", () => {
     const vacancy = await createLiveVacancy(employer);
     const seeker = await registerSeeker("incomplete-seeker@example.com");
     await verifyEmail(seeker, "incomplete-seeker@example.com");
-    await seeker.post("/v1/me/applications").send({ vacancyId: vacancy.id }).expect(422);
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(422);
   });
 
   it("rejects applying to a closed vacancy", async () => {
@@ -184,7 +214,7 @@ describe("applications pipeline", () => {
     const seeker = await registerSeeker("closed-seeker@example.com");
     await verifyEmail(seeker, "closed-seeker@example.com");
     await completeSeekerProfile(seeker, "closed-seeker@example.com");
-    await seeker.post("/v1/me/applications").send({ vacancyId: vacancy.id }).expect(409);
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(409);
   });
 
   it("rejects applying to one's own employer vacancy", async () => {
@@ -220,7 +250,7 @@ describe("applications pipeline", () => {
       status: "LIVE" as JobStatus,
     };
     const job = await prisma.job.create({ data: jobData });
-    await seeker.post("/v1/me/applications").send({ vacancyId: job.id }).expect(409);
+    await seeker.post("/v1/applications").send({ vacancyId: job.id }).expect(409);
   });
 
   it("rejects a duplicate application", async () => {
@@ -231,8 +261,8 @@ describe("applications pipeline", () => {
     const seeker = await registerSeeker("dup-seeker@example.com");
     await verifyEmail(seeker, "dup-seeker@example.com");
     await completeSeekerProfile(seeker, "dup-seeker@example.com");
-    await seeker.post("/v1/me/applications").send({ vacancyId: vacancy.id }).expect(201);
-    await seeker.post("/v1/me/applications").send({ vacancyId: vacancy.id }).expect(409);
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(201);
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(409);
   });
 
   it("lists and returns a seeker's own application", async () => {
@@ -244,7 +274,7 @@ describe("applications pipeline", () => {
     await verifyEmail(seeker, "list-seeker@example.com");
     await completeSeekerProfile(seeker, "list-seeker@example.com");
     const created = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id })
       .expect(201);
 
@@ -266,7 +296,7 @@ describe("applications pipeline", () => {
     await verifyEmail(seeker, "wd-seeker@example.com");
     await completeSeekerProfile(seeker, "wd-seeker@example.com");
     const created = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id })
       .expect(201);
 
@@ -284,7 +314,7 @@ describe("applications pipeline", () => {
     await verifyEmail(seeker, "wd2-seeker@example.com");
     await completeSeekerProfile(seeker, "wd2-seeker@example.com");
     const created = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id })
       .expect(201);
     await employer
@@ -303,7 +333,7 @@ describe("applications pipeline", () => {
     await verifyEmail(seeker, "note-seeker@example.com");
     await completeSeekerProfile(seeker, "note-seeker@example.com");
     const created = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id })
       .expect(201);
 
@@ -317,7 +347,7 @@ describe("applications pipeline", () => {
     const employerDetail = await employer
       .get(`/v1/employer/applications/${created.body.id}`)
       .expect(200);
-    const rejected = employerDetail.body.statusHistory.find(
+    const rejected = employerDetail.body.application.statusHistory.find(
       (entry: { status: string; note?: string }) => entry.status === "REJECTED",
     );
     expect(rejected?.note).toBe("private feedback");
@@ -333,7 +363,7 @@ describe("applications pipeline", () => {
     await verifyEmail(seeker, "journey-seeker@example.com");
     await completeSeekerProfile(seeker, "journey-seeker@example.com");
     const created = await seeker
-      .post("/v1/me/applications")
+      .post("/v1/applications")
       .send({ vacancyId: vacancy.id })
       .expect(201);
     const applicationId = created.body.id;
@@ -382,11 +412,209 @@ describe("applications pipeline", () => {
     expect(accepted.body.placement?.confirmed).toBe(false);
 
     await employer.post(`/v1/employer/applications/${applicationId}/placement/confirm`).expect(200);
+    const employerOnly = await seeker.get(`/v1/me/applications/${applicationId}`).expect(200);
+    expect(employerOnly.body.placement?.confirmed).toBe(false);
+
+    await seeker.post(`/v1/me/applications/${applicationId}/placement/confirm`).expect(200);
     const placed = await seeker.get(`/v1/me/applications/${applicationId}`).expect(200);
     expect(placed.body.status).toBe("PLACEMENT");
     expect(placed.body.placement?.confirmed).toBe(true);
 
     const listings = await employer.get("/v1/employer/applications/placements").expect(200);
     expect(listings.body.items).toHaveLength(1);
+  });
+
+  it("lists applicants scoped to the employer with a stage filter", async () => {
+    const other = await registerEmployer("other-emp@example.com");
+    await verifyEmail(other, "other-emp@example.com");
+    await completeEmployer(other);
+    await createLiveVacancy(other);
+    const { employer, applicationId } = await shortlistedApplication();
+
+    const list = await employer.get("/v1/employer/applications").expect(200);
+    expect(list.body.items).toHaveLength(1);
+    expect(list.body.items[0].application.id).toBe(applicationId);
+
+    const byStage = await employer.get(`/v1/employer/applications?stage=INTERVIEW`).expect(200);
+    expect(byStage.body.items).toHaveLength(0);
+
+    const shortlisted = await employer
+      .get("/v1/employer/applications?stage=SHORTLISTED")
+      .expect(200);
+    expect(shortlisted.body.items).toHaveLength(1);
+
+    const otherList = await other.get("/v1/employer/applications").expect(200);
+    expect(otherList.body.items).toHaveLength(0);
+  });
+
+  it("moves status to an allowed stage and refuses a disallowed move", async () => {
+    const { employer, applicationId } = await shortlistedApplication();
+
+    await employer
+      .patch(`/v1/employer/applications/${applicationId}/status`)
+      .send({ to: "SUBMITTED" })
+      .expect(409);
+
+    await employer
+      .patch(`/v1/employer/applications/${applicationId}/status`)
+      .send({ to: "REJECTED", note: "Not a fit for this round." })
+      .expect(200);
+
+    const detail = await employer.get(`/v1/employer/applications/${applicationId}`).expect(200);
+    expect(detail.body.application.status).toBe("REJECTED");
+    expect(
+      detail.body.application.statusHistory.find(
+        (entry: { status: string; note?: string }) => entry.status === "REJECTED",
+      )?.note,
+    ).toBe("Not a fit for this round.");
+  });
+
+  it("schedules an interview and refuses when not shortlisted", async () => {
+    const { employer, applicationId } = await shortlistedApplication();
+
+    await employer
+      .patch(`/v1/employer/applications/${applicationId}/status`)
+      .send({ to: "REJECTED" })
+      .expect(200);
+
+    await employer
+      .put(`/v1/employer/applications/${applicationId}/interview`)
+      .send({
+        date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        time: "10:00",
+        mode: "VIDEO",
+        notes: "Link will be shared.",
+      })
+      .expect(409);
+
+    const fresh = await shortlistedApplication();
+    const interview = await fresh.employer
+      .put(`/v1/employer/applications/${fresh.applicationId}/interview`)
+      .send({
+        date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        time: "10:00",
+        mode: "VIDEO",
+        notes: "Link will be shared.",
+      })
+      .expect(200);
+    expect(interview.body.status).toBe("SCHEDULED");
+  });
+
+  it("completes an interview and refuses when none is scheduled", async () => {
+    const { employer, applicationId } = await shortlistedApplication();
+
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/interview/complete`)
+      .expect(409);
+
+    await employer
+      .put(`/v1/employer/applications/${applicationId}/interview`)
+      .send({
+        date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        time: "10:00",
+        mode: "VIDEO",
+        notes: "Link will be shared.",
+      })
+      .expect(200);
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/interview/complete`)
+      .expect(200);
+  });
+
+  it("makes an offer and refuses when the interview is not completed", async () => {
+    const { employer, applicationId } = await shortlistedApplication();
+
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/offer`)
+      .send({
+        role: "Frontend Developer",
+        salaryTerms: "NGN 500,000 monthly",
+        startDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+        accommodationTerms: "Shared apartment near office.",
+      })
+      .expect(409);
+
+    await employer
+      .put(`/v1/employer/applications/${applicationId}/interview`)
+      .send({
+        date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        time: "10:00",
+        mode: "VIDEO",
+        notes: "Link will be shared.",
+      })
+      .expect(200);
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/interview/complete`)
+      .expect(200);
+
+    const offer = await employer
+      .post(`/v1/employer/applications/${applicationId}/offer`)
+      .send({
+        role: "Frontend Developer",
+        salaryTerms: "NGN 500,000 monthly",
+        startDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+        accommodationTerms: "Shared apartment near office.",
+      })
+      .expect(200);
+    expect(offer.body.status).toBe("WAITING");
+
+    const listed = await employer.get("/v1/employer/applications/offers").expect(200);
+    expect(listed.body.items).toHaveLength(1);
+  });
+
+  it("confirms a placement as employer and refuses before the seeker accepts", async () => {
+    const employer = await registerEmployer("conf-emp@example.com");
+    await verifyEmail(employer, "conf-emp@example.com");
+    await completeEmployer(employer);
+    const vacancy = await createLiveVacancy(employer);
+
+    const seeker = await registerSeeker("conf-seeker@example.com");
+    await verifyEmail(seeker, "conf-seeker@example.com");
+    await completeSeekerProfile(seeker, "conf-seeker@example.com");
+    const created = await seeker
+      .post("/v1/applications")
+      .send({ vacancyId: vacancy.id })
+      .expect(201);
+    const applicationId = created.body.id;
+
+    await employer
+      .patch(`/v1/employer/applications/${applicationId}/status`)
+      .send({ to: "UNDER_REVIEW" })
+      .expect(200);
+    await employer
+      .patch(`/v1/employer/applications/${applicationId}/status`)
+      .send({ to: "SHORTLISTED" })
+      .expect(200);
+    await employer
+      .put(`/v1/employer/applications/${applicationId}/interview`)
+      .send({
+        date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        time: "10:00",
+        mode: "VIDEO",
+        notes: "Link will be shared.",
+      })
+      .expect(200);
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/interview/complete`)
+      .expect(200);
+    await employer
+      .post(`/v1/employer/applications/${applicationId}/offer`)
+      .send({
+        role: "Frontend Developer",
+        salaryTerms: "NGN 500,000 monthly",
+        startDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+        accommodationTerms: "Shared apartment near office.",
+      })
+      .expect(200);
+
+    // No placement exists until the seeker accepts the offer.
+    await employer.post(`/v1/employer/applications/${applicationId}/placement/confirm`).expect(404);
+
+    await seeker.post(`/v1/me/applications/${applicationId}/offer/accept`).expect(200);
+
+    await employer.post(`/v1/employer/applications/${applicationId}/placement/confirm`).expect(200);
+    const placed = await seeker.get(`/v1/me/applications/${applicationId}`).expect(200);
+    // Only the employer has confirmed; the seeker still has to confirm they started.
+    expect(placed.body.placement?.confirmed).toBe(false);
   });
 });
