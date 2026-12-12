@@ -101,10 +101,10 @@ export const publicVacancyQuerySchema = z.object({
   cursor: z.string().optional(),
 });
 
-/** Skill autocomplete query. */
+/** Skill autocomplete query; omitting both fields returns the full sorted taxonomy. */
 export const skillQuerySchema = z.object({
   q: z.string().optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
+  limit: z.coerce.number().int().min(1).max(20).optional(),
 });
 
 /** Route param for a single vacancy by locked id. */

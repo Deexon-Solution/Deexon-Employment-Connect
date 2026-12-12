@@ -15,6 +15,7 @@ type RegisterInput = {
   phone?: string | undefined;
 };
 
+/** Normalizes an email address before storage or lookup. */
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }

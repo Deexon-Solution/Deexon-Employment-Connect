@@ -2,6 +2,7 @@ import { pino } from "pino";
 
 import { env } from "../config/env.js";
 
+/** Shared structured logger that redacts credentials and tokens. */
 export const logger = pino({
   level: env.NODE_ENV === "test" ? "silent" : env.NODE_ENV === "production" ? "info" : "debug",
   base: undefined,

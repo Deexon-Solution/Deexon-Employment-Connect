@@ -27,6 +27,7 @@ import {
   offerSchema,
 } from "./applicants.schemas.js";
 
+/** Returns the signed-in user's id or throws an auth error. */
 function authUserId(req: Request): string {
   if (!req.auth) {
     throw new UnauthenticatedError();
@@ -34,6 +35,7 @@ function authUserId(req: Request): string {
   return req.auth.user.id;
 }
 
+/** Validates a request body against a Zod schema, converting failures to a 422. */
 function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   try {
     return schema.parse(body);
@@ -45,6 +47,7 @@ function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   }
 }
 
+/** Validates a request query against a Zod schema, converting failures to a 422. */
 function parseQuery<T>(schema: ZodType<T>, query: unknown): T {
   try {
     return schema.parse(query);
@@ -56,6 +59,7 @@ function parseQuery<T>(schema: ZodType<T>, query: unknown): T {
   }
 }
 
+/** Converts Zod issues into the shared field-keyed details object. */
 function toDetails(error: ZodError): Record<string, string[]> {
   const details: Record<string, string[]> = {};
   for (const issue of error.issues) {
@@ -65,6 +69,7 @@ function toDetails(error: ZodError): Record<string, string[]> {
   return details;
 }
 
+/** Lists applicants to the employer's vacancies with stage filters. */
 export const listApplicants: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(employerApplicantQuerySchema, req.query);
@@ -72,12 +77,14 @@ export const listApplicants: RequestHandler = async (req, res) => {
   res.status(200).json(page);
 };
 
+/** Returns one applicant, scoped to the employer's vacancies. */
 export const getApplicant: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await getApplicantService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Moves an application to another status with an optional private note. */
 export const moveApplication: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const input = parseBody(moveApplicationSchema, req.body);
@@ -85,6 +92,7 @@ export const moveApplication: RequestHandler = async (req, res) => {
   res.status(200).json(result);
 };
 
+/** Schedules or reschedules an interview for an applicant. */
 export const scheduleInterview: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const input = parseBody(interviewSchema, req.body);
@@ -92,12 +100,14 @@ export const scheduleInterview: RequestHandler = async (req, res) => {
   res.status(200).json(result);
 };
 
+/** Marks a scheduled interview as completed. */
 export const markInterviewCompleted: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await markInterviewCompletedService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Makes a job offer to an applicant. */
 export const makeOffer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const input = parseBody(offerSchema, req.body);
@@ -105,6 +115,7 @@ export const makeOffer: RequestHandler = async (req, res) => {
   res.status(200).json(result);
 };
 
+/** Lists the employer's offers. */
 export const listOffers: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(employerApplicantQuerySchema, req.query);
@@ -115,12 +126,14 @@ export const listOffers: RequestHandler = async (req, res) => {
   res.status(200).json(result);
 };
 
+/** Confirms the employer side of a placement. */
 export const confirmPlacementAsEmployer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await confirmPlacementAsEmployerService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Lists the employer's placements with both confirmation flags. */
 export const listPlacements: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(employerApplicantQuerySchema, req.query);

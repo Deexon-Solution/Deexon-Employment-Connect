@@ -227,6 +227,159 @@ the same database transaction; email is sent after the transaction succeeds and 
 logged, not fatal. The `Idempotency-Key` header applies to writes: a repeated key replays the stored
 response and never creates a second resource.
 
+## Seeker profile
+
+Signed-in seekers. The profile carries a `version` used for optimistic concurrency on updates.
+
+| Method | Path                    | Body / response                                |
+| ------ | ----------------------- | ---------------------------------------------- |
+| GET    | `/v1/me/seeker-profile` | `SeekerProfile` with `version`                 |
+| PUT    | `/v1/me/seeker-profile` | Partial `SeekerProfileInput` → `SeekerProfile` |
+
+Example request:
+
+```json
+PUT /v1/me/seeker-profile
+{ "phone": "+2348012345678", "about": "Experienced care worker." }
+```
+
+Example response:
+
+```json
+{
+  "id": "profile-seeker",
+  "userId": "usr-seeker",
+  "fullName": "Amara Okafor",
+  "phone": "+2348012345678",
+  "location": "Lagos",
+  "about": "Experienced care worker.",
+  "version": 1
+}
+```
+
+An update with a stale `version` returns `409 CONFLICT` with the current profile in `details`.
+Profile completeness is computed on the server as `{ percent, missing: [{ key, label, href }] }` and
+applications return `422 PROFILE_INCOMPLETE` when the profile is incomplete.
+
+## Seeker documents (CV and certificates)
+
+Signed-in seekers. Uploads are multipart, seeker kinds only, PDF/JPG/PNG, max 5 MB.
+
+| Method | Path                        | Body / response                        |
+| ------ | --------------------------- | -------------------------------------- |
+| GET    | `/v1/me/documents`          | `Document[]`                           |
+| POST   | `/v1/me/documents`          | Multipart `{ file, name, kind }` → 201 |
+| GET    | `/v1/me/documents/{id}/url` | `{ url, expiresAt }`                   |
+| DELETE | `/v1/me/documents/{id}`     | — → 204                                |
+
+## Skills
+
+| Method | Path                   | Body / response               |
+| ------ | ---------------------- | ----------------------------- |
+| GET    | `/v1/skills?q=&limit=` | `{ items: string[] }`, max 20 |
+
+## Saved jobs
+
+Signed-in seekers. `PUT` saves and `DELETE` unsaves (desired state, safe to repeat). Listing returns
+saved vacancies with the same filters as public search; every vacancy in lists and details carries
+`saved` for a signed-in seeker.
+
+| Method | Path                          | Body / response                    |
+| ------ | ----------------------------- | ---------------------------------- |
+| GET    | `/v1/me/saved-vacancies`      | `Page<Vacancy>` with `saved: true` |
+| PUT    | `/v1/me/saved-vacancies/{id}` | `{ saved: true }`                  |
+| DELETE | `/v1/me/saved-vacancies/{id}` | 204                                |
+| GET    | `/v1/me/saved-vacancy-ids`    | `{ saved: string[] }`              |
+
+## Matches
+
+Signed-in seekers. Scores each live vacancy on the server (skills, location, job type,
+accommodation needs) and returns `{ vacancy, score, reasons }` sorted by score, with `showAll` and
+the same filters as public search.
+
+| Method | Path                                     | Body / response                |
+| ------ | ---------------------------------------- | ------------------------------ |
+| GET    | `/v1/me/matches?showAll=&limit=&cursor=` | `{ items: Match[], pageInfo }` |
+
+`Match` = `{ vacancy, score, reasons: string[] }`. The seeker is always taken from the session.
+
+## Notifications
+
+Signed-in users, scoped to the active role and the user's own notifications, newest first.
+
+| Method | Path                                  | Body / response           |
+| ------ | ------------------------------------- | ------------------------- |
+| GET    | `/v1/me/notifications?limit=&cursor=` | `Page<Notification>`      |
+| GET    | `/v1/me/notifications/unread-count`   | `{ count }`               |
+| POST   | `/v1/me/notifications/{id}/read`      | `{}` → `Notification`     |
+| POST   | `/v1/me/notifications/read-all`       | `{}`                      |
+| GET    | `/v1/me/notification-preferences`     | `{ items: Preference[] }` |
+| PUT    | `/v1/me/notification-preferences`     | `{ items: Preference[] }` |
+
+Only known channels and types may be updated; anything else returns `422 VALIDATION_ERROR`.
+
+## Reviews
+
+Seeker reviews employer and employer reviews worker. The employer is taken from the confirmed
+placement, never the request body. One review per placement per side.
+
+| Method | Path                                         | Body / response                          |
+| ------ | -------------------------------------------- | ---------------------------------------- |
+| GET    | `/v1/me/reviews/reviewable-placements`       | `{ items: Placement[] }` (seeker)        |
+| POST   | `/v1/me/reviews`                             | `{ placementId, rating, comment }` → 201 |
+| GET    | `/v1/me/reviews`                             | `{ items: Review[] }` (seeker)           |
+| GET    | `/v1/employer/reviews/reviewable-placements` | `{ items: Placement[] }` (employer)      |
+| POST   | `/v1/employer/reviews`                       | `{ placementId, rating, comment }` → 201 |
+| GET    | `/v1/employer/reviews`                       | `{ items: Review[] }` (employer)         |
+
+`rating` is 1–5. An unconfirmed placement returns `409 CONFLICT`; a duplicate review returns
+`409 CONFLICT`; naming an employer that does not own the placement returns `404 NOT_FOUND`.
+
+Example request (seeker):
+
+```json
+POST /v1/me/reviews
+{ "placementId": "placement-review", "rating": 5, "comment": "Great place to work." }
+```
+
+## Public employer reviews
+
+| Method | Path                         | Body / response                                                             |
+| ------ | ---------------------------- | --------------------------------------------------------------------------- |
+| GET    | `/v1/employers/{id}/reviews` | `{ items, averageRating, reviewCount }`, visible reviews only, newest first |
+
+Hidden reviews are excluded from the average and count.
+
+## Reports
+
+Signed-in users. Reports a review or a listing for moderation. Each creates an `OPEN` report and no
+notification. Repeating the same report returns the existing report.
+
+| Method | Path                             | Body / response                   |
+| ------ | -------------------------------- | --------------------------------- |
+| POST   | `/v1/reviews/{reviewId}/reports` | `{ reason, details? }` → `Report` |
+| POST   | `/v1/vacancies/{jobId}/reports`  | `{ reason, details? }` → `Report` |
+
+`reason` is one of `spam_or_scam`, `offensive_or_abusive`, `fake_or_misleading`, `other`.
+Example:
+
+```json
+POST /v1/reviews/{reviewId}/reports
+{ "reason": "offensive_or_abusive", "details": "It was rude." }
+```
+
+## Contact
+
+Public. Validates, sends the message to support through the mailer and rate-limits by IP.
+
+| Method | Path          | Body / response                                    |
+| ------ | ------------- | -------------------------------------------------- |
+| POST   | `/v1/contact` | `{ name, email, topic, message }` → `{ ok: true }` |
+
+`topic` is one of `job-seeker-help`, `employer-help`, `report`, `privacy-request`, `other`.
+Returns `422 VALIDATION_ERROR` with field details for invalid input and `429 RATE_LIMITED` above the
+limit.
+
 ## Signed document links
 
 | Method | Path                                 | Body / response                  |

@@ -5,6 +5,7 @@ import { validate } from "../../middleware/validate.js";
 import { addRole, getSession, setActiveRole } from "../auth/auth.controller.js";
 import { activeRoleSchema, addRoleSchema } from "../auth/auth.schemas.js";
 
+/** Router for the signed-in user's session, active role and role membership. */
 export const meRouter = Router();
 
 meRouter.get("/", requireAuth, getSession);

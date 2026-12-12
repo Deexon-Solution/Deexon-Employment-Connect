@@ -37,12 +37,12 @@ export async function listCategories() {
   return { items: categories };
 }
 
-/** Returns matching skills, prefix-first, capped by the requested limit. */
-export async function listSkills(query: string, limit: number) {
+/** Returns matching skills prefix-first, capped at 20, or the full taxonomy when unfiltered. */
+export async function listSkills(query: string, limit: number | undefined) {
   const skills = await prisma.skill.findMany({
     where: query ? { name: { contains: query, mode: "insensitive" } } : undefined,
     orderBy: { name: "asc" },
-    take: limit,
+    ...(query || limit ? { take: limit ?? 10 } : {}),
     select: { name: true },
   });
   return { items: skills.map((skill) => skill.name) };

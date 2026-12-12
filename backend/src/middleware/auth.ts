@@ -35,6 +35,7 @@ declare module "express-serve-static-core" {
   }
 }
 
+/** Resolves the session cookie into `req.auth` and clears cookies for stale sessions. */
 export const loadSession: RequestHandler = async (req, res, next) => {
   try {
     const token = readSessionToken(req);
@@ -75,6 +76,7 @@ function rejectMissingSession(req: { sessionExpired?: boolean }, next: (error?: 
   next(req.sessionExpired ? new SessionExpiredError() : new UnauthenticatedError());
 }
 
+/** Rejects the request unless a valid session was loaded. */
 export const requireAuth: RequestHandler = (req, _res, next) => {
   if (!req.auth) {
     rejectMissingSession(req, next);
@@ -83,6 +85,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
   next();
 };
 
+/** Rejects the request unless the signed-in user has verified their email. */
 export const requireVerifiedEmail: RequestHandler = async (req, _res, next) => {
   if (!req.auth) {
     rejectMissingSession(req, next);
@@ -99,6 +102,7 @@ export const requireVerifiedEmail: RequestHandler = async (req, _res, next) => {
   next();
 };
 
+/** Builds middleware that only allows the listed active roles through. */
 export function requireRole(...roles: Role[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.auth) {

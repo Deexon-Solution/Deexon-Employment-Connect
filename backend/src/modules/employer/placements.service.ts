@@ -126,6 +126,7 @@ export async function listPlacements(
   return page;
 }
 
+/** Builds a placement response from a confirmed application and the seeker flag. */
 function buildPlacementOutput(
   application: Parameters<typeof serializeApplicationForEmployer>[0],
   seekerAlreadyConfirmed: boolean,

@@ -21,6 +21,7 @@ import {
 } from "./auth-tokens.service.js";
 import { serializeUser } from "./serialization.js";
 
+/** Returns the loaded auth context or throws when the session is missing. */
 function authContext(req: Request) {
   if (!req.auth) {
     throw new UnauthenticatedError();
@@ -28,6 +29,7 @@ function authContext(req: Request) {
   return req.auth;
 }
 
+/** Creates a session for the user and returns its raw token. */
 async function startSession(
   req: Request,
   userId: string,
@@ -41,6 +43,7 @@ async function startSession(
   });
 }
 
+/** Registers a user, starts a session and returns the serialized user. */
 export const register: RequestHandler = async (req, res) => {
   const user = await registerUser(req.body);
   const activeRole = user.activeRole.toUpperCase() as "SEEKER" | "EMPLOYER" | "ADMIN";
@@ -49,6 +52,7 @@ export const register: RequestHandler = async (req, res) => {
   res.status(201).json({ user });
 };
 
+/** Signs a user in and starts a new session. */
 export const signIn: RequestHandler = async (req, res) => {
   const user = await signInUser(req.body);
   const token = await startSession(req, user.id, user.activeRole);
@@ -56,6 +60,7 @@ export const signIn: RequestHandler = async (req, res) => {
   res.status(200).json({ user: serializeUser(user) });
 };
 
+/** Revokes the current session and clears the cookie. */
 export const signOut: RequestHandler = async (req, res) => {
   if (req.auth) {
     await prisma.session.updateMany({
@@ -75,20 +80,24 @@ export const signOut: RequestHandler = async (req, res) => {
   res.status(200).json({ ok: true });
 };
 
+/** Returns the signed-in user, or null for a guest. */
 export const getSession: RequestHandler = (req, res) => {
   res.status(200).json({ user: req.auth ? serializeUser(req.auth.user) : null });
 };
 
+/** Issues a CSRF token cookie for the client to echo on unsafe requests. */
 export const getCsrfToken: RequestHandler = (_req, res) => {
   const csrfToken = issueCsrfToken(res);
   res.status(200).json({ ok: true, csrfToken });
 };
 
+/** Confirms an email verification token and returns the refreshed user. */
 export const verifyEmail: RequestHandler = async (req, res) => {
   const user = await confirmEmailVerification(req.body.token);
   res.status(200).json({ ok: true, user: serializeUser(user) });
 };
 
+/** Sends a fresh verification email when the account exists. */
 export const resendVerification: RequestHandler = async (req, res) => {
   await resendVerificationEmail({
     email: req.body.email,
@@ -97,11 +106,13 @@ export const resendVerification: RequestHandler = async (req, res) => {
   res.status(202).json({ ok: true });
 };
 
+/** Requests a password-reset email without revealing whether the account exists. */
 export const requestReset: RequestHandler = async (req, res) => {
   await requestPasswordReset(req.body);
   res.status(202).json({ ok: true });
 };
 
+/** Confirms a password-reset token and stores the new password. */
 export const resetPassword: RequestHandler = async (req, res) => {
   await confirmPasswordReset({
     token: req.body.token,
@@ -110,6 +121,7 @@ export const resetPassword: RequestHandler = async (req, res) => {
   res.status(200).json({ ok: true });
 };
 
+/** Changes the signed-in user's password and revokes their other sessions. */
 export const changePassword: RequestHandler = async (req, res) => {
   const auth = authContext(req);
   await changeUserPassword({
@@ -121,6 +133,7 @@ export const changePassword: RequestHandler = async (req, res) => {
   res.status(200).json({ ok: true });
 };
 
+/** Switches the account's active role and updates the current session. */
 export const setActiveRole: RequestHandler = async (req, res) => {
   const auth = authContext(req);
   const user = await switchActiveRole({
@@ -131,6 +144,7 @@ export const setActiveRole: RequestHandler = async (req, res) => {
   res.status(200).json({ user: serializeUser(user) });
 };
 
+/** Adds a seeker or employer role and creates the matching profile row. */
 export const addRole: RequestHandler = async (req, res) => {
   const auth = authContext(req);
   await addUserRole({

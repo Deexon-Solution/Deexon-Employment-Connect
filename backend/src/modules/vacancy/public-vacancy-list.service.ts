@@ -23,8 +23,11 @@ const costToDb = { free: "FREE", deducted: "DEDUCTED" } as const;
 const distanceToDb = { on_site: "ON_SITE", walking: "WALKING", km: "KM" } as const;
 
 /** Builds the Prisma filter list for the public job search from validated query params. */
-function buildWhere(filters: PublicVacancyFilters): Prisma.JobWhereInput {
-  const and: Prisma.JobWhereInput[] = [{ status: "LIVE" }];
+export function buildWhere(
+  filters: PublicVacancyFilters,
+  options: { liveOnly?: boolean } = {},
+): Prisma.JobWhereInput {
+  const and: Prisma.JobWhereInput[] = options.liveOnly === false ? [] : [{ status: "LIVE" }];
 
   if (filters.search) {
     and.push({
@@ -82,7 +85,7 @@ function buildWhere(filters: PublicVacancyFilters): Prisma.JobWhereInput {
 }
 
 /** Resolves per-viewer flags (saved, applied, own vacancy) for signed-in users. */
-async function viewerContext(viewerId: string | null, jobIds: string[]) {
+export async function viewerContext(viewerId: string | null, jobIds: string[]) {
   if (!viewerId) {
     return {};
   }

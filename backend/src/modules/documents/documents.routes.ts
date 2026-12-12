@@ -6,6 +6,7 @@ import { validate } from "../../middleware/validate.js";
 import {
   addSeekerDocument,
   getSeekerDocumentUrl,
+  listSeekerDocuments,
   removeSeekerDocument,
 } from "./documents.controller.js";
 import { seekerDocumentMetaSchema, seekerDocumentParamSchema } from "./documents.schemas.js";
@@ -15,6 +16,7 @@ export const documentsRouter = Router();
 
 documentsRouter.use(requireAuth);
 
+documentsRouter.get("/", listSeekerDocuments);
 documentsRouter.post("/", uploadSingleFile, validate(seekerDocumentMetaSchema), addSeekerDocument);
 documentsRouter.get(
   "/:id/url",

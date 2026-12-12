@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 
 import { isDatabaseHealthy } from "./health.service.js";
 
+/** Reports whether the API can reach its database. */
 export const getHealth: RequestHandler = async (_req, res) => {
   const healthy = await isDatabaseHealthy();
   if (!healthy) {

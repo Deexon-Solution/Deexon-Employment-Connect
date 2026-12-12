@@ -34,6 +34,7 @@ const distanceToDb: Record<string, AccommodationDistance> = {
   km: "KM",
 };
 
+/** Relations loaded for an employer-facing vacancy. */
 export const jobInclude = {
   category: true,
   accommodation: true,
@@ -94,6 +95,7 @@ export async function uniqueJobSlug(title: string, excludeId?: string): Promise<
   }
 }
 
+/** Adds a numeric suffix until the taxonomy slug is unused. */
 async function uniqueTaxonomySlug(name: string): Promise<string> {
   const base = slugifyTitle(name);
   let slug = base;

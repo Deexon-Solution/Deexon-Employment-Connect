@@ -7,6 +7,7 @@ import { jobInclude } from "./vacancy.repository.js";
 import { applicantCountsFor, closeExpiredVacancies } from "./vacancy-status.js";
 import type { ModerationStatus } from "./vacancy-types.js";
 
+/** Counts applicants for one vacancy by their current status. */
 async function countsForJob(jobId: string) {
   const applications = await prisma.application.findMany({
     where: { jobId },
@@ -15,6 +16,7 @@ async function countsForJob(jobId: string) {
   return applicantCountsFor(applications.map((application) => application.status));
 }
 
+/** Loads a vacancy owned by the signed-in employer, or 404s. */
 async function findOwnedJob(userId: string, id: string) {
   const employer = await requireEmployerForUser(userId);
   const job = await prisma.job.findUnique({ where: { id }, include: jobInclude });

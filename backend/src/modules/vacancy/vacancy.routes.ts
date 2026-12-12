@@ -13,6 +13,7 @@ import {
 } from "./vacancy.controller.js";
 import { vacancyDraftInputSchema } from "./vacancy.schemas.js";
 
+/** Router for the signed-in employer's vacancy management. */
 export const employerVacancyRouter = Router();
 
 employerVacancyRouter.use(requireAuth);

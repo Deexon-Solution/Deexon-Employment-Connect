@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { AppError } from "../lib/errors.js";
 import { logger } from "../lib/logger.js";
 
+/** Detects the Express body-parser error raised for malformed JSON. */
 function isJsonSyntaxError(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -13,6 +14,7 @@ function isJsonSyntaxError(error: unknown): boolean {
   );
 }
 
+/** Formats every failure into the shared error shape and hides internals in production. */
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   const requestId = typeof res.locals.requestId === "string" ? res.locals.requestId : "unknown";
 

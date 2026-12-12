@@ -65,6 +65,12 @@ async function seed() {
   await prisma.offer.createMany({ data: offers });
   await prisma.placement.createMany({ data: placements });
   await prisma.review.createMany({ data: reviews });
+  await prisma.savedJob.createMany({
+    data: [
+      { seekerId: "usr-seeker", jobId: "vac-1" },
+      { seekerId: "usr-seeker", jobId: "vac-5" },
+    ],
+  });
   await prisma.notification.createMany({ data: notifications });
   await prisma.notificationPreference.createMany({ data: notificationPreferences });
 

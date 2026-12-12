@@ -7,6 +7,7 @@ import { createRawToken, hashToken } from "../../lib/tokens.js";
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TTL_MS = 60 * 60 * 1000;
 
+/** Persists a hashed email token and returns the raw token for the email link. */
 async function createEmailToken(userId: string, type: EmailTokenType): Promise<string> {
   const rawToken = createRawToken();
   await prisma.emailToken.deleteMany({ where: { userId, type } });
@@ -21,6 +22,7 @@ async function createEmailToken(userId: string, type: EmailTokenType): Promise<s
   return rawToken;
 }
 
+/** Creates and sends a verification link for the user. */
 export async function issueVerificationEmail(user: {
   id: string;
   email: string;
@@ -39,6 +41,7 @@ export async function issueVerificationEmail(user: {
   });
 }
 
+/** Creates and sends a password-reset link for the user. */
 export async function issuePasswordResetEmail(user: { id: string; email: string }): Promise<void> {
   const token = await createEmailToken(user.id, "RESET_PASSWORD");
   const link = `${env.FRONTEND_ORIGIN}/reset-password?token=${encodeURIComponent(token)}`;

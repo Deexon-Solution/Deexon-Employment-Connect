@@ -1,4 +1,5 @@
 import type { DocumentType } from "../../generated/prisma/enums.js";
+import { env } from "../../config/env.js";
 import { NotFoundError, ValidationError } from "../../lib/errors.js";
 import { createFileToken } from "../../lib/file-token.js";
 import { prisma } from "../../lib/prisma.js";
@@ -68,14 +69,24 @@ export async function addEmployerDocument(
   return serializeEmployerDocument(document);
 }
 
+/** Environments where the contract's metadata-only document shortcut is allowed. */
+const METADATA_UPLOAD_ENVIRONMENTS = new Set(["development", "test"]);
+
 /**
  * Records metadata-only verification documents for clients that do not yet upload files.
- * The contract currently sends `{ name, kind, size }`; real files are preferred when supplied.
+ * The shortcut is limited to development and test; live environments must upload real files.
+ * @throws ValidationError outside development and test.
  */
 export async function addEmployerDocumentMetadata(
   userId: string,
   input: EmployerDocumentInput,
+  nodeEnv: string = env.NODE_ENV,
 ): Promise<EmployerDocumentOutput> {
+  if (!METADATA_UPLOAD_ENVIRONMENTS.has(nodeEnv)) {
+    throw new ValidationError("Metadata-only document uploads are not available.", {
+      file: ["Upload a PDF, JPG or PNG file."],
+    });
+  }
   await requireEmployerForUser(userId);
   const document = await prisma.document.create({
     data: {

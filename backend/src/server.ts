@@ -13,6 +13,7 @@ server.listen(env.PORT, () => {
 
 let shuttingDown = false;
 
+/** Stops accepting connections, disconnects Prisma and exits, with a forced-exit timeout. */
 async function shutdown(signal: NodeJS.Signals): Promise<void> {
   if (shuttingDown) {
     return;

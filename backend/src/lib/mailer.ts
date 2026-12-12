@@ -17,6 +17,7 @@ function redactTokens(value: string): string {
   return value.replace(TOKEN_PATTERN, "$1[redacted]");
 }
 
+/** Builds a filesystem-safe, timestamped filename from an email subject. */
 function fileNameFor(subject: string): string {
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const slug = subject
@@ -27,6 +28,7 @@ function fileNameFor(subject: string): string {
   return `${stamp}-${slug || "email"}.html`;
 }
 
+/** Delivers an email through the local `.mail` outbox; skipped entirely in tests. */
 export async function sendEmail(message: EmailMessage): Promise<void> {
   if (env.NODE_ENV === "test") {
     return;

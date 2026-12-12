@@ -21,6 +21,7 @@ import {
   withdrawParamSchema,
 } from "./application.schemas.js";
 
+/** Router for a seeker applying to a vacancy. */
 export const applicationRouter = Router();
 
 /** A signed-in, email-verified seeker applies to a vacancy. */
@@ -33,6 +34,7 @@ applicationRouter.post(
   applySeeker,
 );
 
+/** Router for the signed-in seeker's applications and offer actions. */
 export const seekerApplicationRouter = Router();
 
 seekerApplicationRouter.use(requireAuth);

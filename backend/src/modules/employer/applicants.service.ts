@@ -10,6 +10,7 @@ import { type EmployerApplicantQuery, type MoveApplicationInput } from "./applic
 
 const allowedMoves = ["UNDER_REVIEW", "SHORTLISTED", "REJECTED"] as const;
 
+/** Relations loaded for an applicant, including the seeker profile and documents. */
 function applicantInclude() {
   return {
     job: { include: { employer: true } },

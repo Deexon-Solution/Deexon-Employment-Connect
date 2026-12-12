@@ -6,6 +6,7 @@ import type {
   Role,
 } from "../../generated/prisma/enums.js";
 
+/** Relations loaded with every user returned by the auth service. */
 export const userInclude = {
   roles: true,
   seekerProfile: { include: { skills: { include: { skill: true } } } },
@@ -16,6 +17,7 @@ export const userInclude = {
 type SeekerProfileInput = {
   id: string;
   userId: string;
+  version: number;
   fullName: string;
   phone: string | null;
   location: string | null;
@@ -53,11 +55,13 @@ export type UserInput = {
 
 export type SerializedUser = ReturnType<typeof serializeUser>;
 
+/** Serializes a user and their active profile for the session and auth responses. */
 export function serializeUser(user: UserInput) {
   const seekerProfile = user.seekerProfile
     ? {
         id: user.seekerProfile.id,
         userId: user.seekerProfile.userId,
+        version: user.seekerProfile.version,
         fullName: user.seekerProfile.fullName,
         phone: user.seekerProfile.phone ?? "",
         location: user.seekerProfile.location ?? "",

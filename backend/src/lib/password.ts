@@ -12,10 +12,12 @@ const ARGON2_OPTIONS: Options = {
   parallelism: 1,
 };
 
+/** Hashes a plaintext password with Argon2id for safe storage. */
 export function hashPassword(password: string): Promise<string> {
   return hash(password, ARGON2_OPTIONS);
 }
 
+/** Verifies a plaintext password against a stored Argon2id hash. */
 export function verifyPassword(hashValue: string, password: string): Promise<boolean> {
   return verify(hashValue, password, ARGON2_OPTIONS);
 }

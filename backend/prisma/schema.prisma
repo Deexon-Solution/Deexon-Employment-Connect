@@ -215,6 +215,7 @@ model SeekerProfile {
   id                   String    @id @default(cuid())
   userId               String    @unique
   fullName             String
+  version              Int       @default(0)
   phone                String?
   location             String?
   about                String?

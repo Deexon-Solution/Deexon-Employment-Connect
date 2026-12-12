@@ -2,6 +2,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.js";
+import { addEmployerDocumentMetadata } from "../src/modules/employer/employer-documents.service.js";
 import {
   PASSWORD,
   addVerificationDocument,
@@ -94,6 +95,16 @@ describe("employer profile", () => {
       .send({ name: "CAC certificate.pdf", kind: "CAC_CERTIFICATE", size: 1024 })
       .expect(201);
     expect(response.body.status).toBe("UPLOADED");
+  });
+
+  it("rejects metadata-only documents outside development and test", async () => {
+    await expect(
+      addEmployerDocumentMetadata(
+        "usr-any",
+        { name: "CAC certificate.pdf", kind: "CAC_CERTIFICATE", size: 1024 },
+        "production",
+      ),
+    ).rejects.toMatchObject({ status: 422, code: "VALIDATION_ERROR" });
   });
 
   it("requires details and documents before verification can be submitted", async () => {

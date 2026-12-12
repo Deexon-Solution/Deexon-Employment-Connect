@@ -16,11 +16,13 @@ type StoredResponse = {
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/** Hashes a request body so a reused key can be matched to the same request. */
 function hashBody(body: unknown): string {
   const payload = body === undefined || body === null ? "" : JSON.stringify(body);
   return createHash("sha256").update(payload).digest("hex");
 }
 
+/** Writes a previously stored response back to the client. */
 function replay(res: Response, stored: StoredResponse): void {
   res.status(stored.status);
   if (stored.headers) {

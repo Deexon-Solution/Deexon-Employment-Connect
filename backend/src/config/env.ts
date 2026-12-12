@@ -32,9 +32,11 @@ if (!parsed.success) {
   );
 }
 
+/** Validated environment values shared by every module. */
 export const env = { ...parsed.data, DATABASE_URL: resolveDatabaseUrl(parsed.data) };
 export type Env = typeof env;
 
+/** Chooses the test database when running tests and rejects unsafe test configuration. */
 function resolveDatabaseUrl(data: z.infer<typeof envSchema>): string {
   if (data.NODE_ENV !== "test") {
     return data.DATABASE_URL;

@@ -189,3 +189,34 @@
 ### Notes
 
 - `docs/API_CONTRACT.md` and `docs/API_CONTRACT_EMPLOYER.md` are canonical where they disagree with the prompt; endpoint paths and response shapes follow the contracts.
+
+## 2026-12-12 — Seeker profile, saved jobs, matches, notifications, reviews and reports (B5)
+
+### Added
+
+- `src/modules/seeker/`: seeker profile (`GET`/`PUT /v1/me/seeker-profile` with optimistic `version` and `409 CONFLICT` on stale updates), profile completeness (`{ percent, missing }`) and `422 PROFILE_INCOMPLETE` on apply, CV/certificate documents (`GET/POST/GET-{id}/url/DELETE /v1/me/documents`), skill search and list (`/v1/skills`), saved jobs (`GET/PUT/DELETE /v1/me/saved-vacancies`, `GET /v1/me/saved-vacancy-ids`, `saved` on public vacancy lists/details) and server-side vacancy matches (`GET /v1/me/matches` returning `{ vacancy, score, reasons }` sorted by score with `showAll`).
+- `src/modules/seeker/seeker-notifications.*`: notifications list (cursor, newest first), unread count, mark read, mark all read, and notification preferences (known channels/types only, `422` otherwise), all scoped to the signed-in user's active role.
+- `src/modules/reviews/`: seeker reviews employer (`GET/POST /v1/me/reviews`, `GET /v1/me/reviews/reviewable-placements`) and employer reviews worker (`GET/POST /v1/employer/reviews`, `GET /v1/employer/reviews/reviewable-placements`). The employer is taken from the confirmed placement; `rating` 1–5; unconfirmed placement → `409 CONFLICT`; duplicate review → `409 CONFLICT`; wrong employer → `404 NOT_FOUND`. Public employer reviews at `GET /v1/employers/{id}/reviews` with `averageRating` and `reviewCount` from visible reviews only.
+- `src/modules/reports/`: report a review (`POST /v1/reviews/{reviewId}/reports`) and report a listing (`POST /v1/vacancies/{jobId}/reports`). Reason from a fixed list plus optional details; creates an `OPEN` report, no notification; repeat reports return the existing report.
+- `src/modules/contact/`: `POST /v1/contact` — validates `{ name, email, topic, message }`, sends to support through the mailer, rate-limited by IP, returns `{ ok: true }`.
+- `src/lib/mailer.ts`, `src/middleware/rate-limit.ts` (`contactLimiter`): contact mailer and IP-based contact rate limiter.
+- `tests/reviews.test.ts`, `tests/reports.test.ts`, `tests/contact.test.ts`: happy path, 401/403, 404, 422 with field details, version conflict, completeness, saved PUT/DELETE repeat, matches sorted with reasons, notifications scoped to user, mark-all-read, review only after confirmed placement, duplicate review refused, employer taken from placement, hidden reviews excluded from average, duplicate report returns same report, contact rate limit wiring.
+- `prisma/seed.ts`: demo saved jobs (`usr-seeker` → `vac-1`, `vac-5`); notifications already seeded for `usr-seeker`.
+- `docs/API.md`: seeker profile, documents, skills, saved jobs, matches, notifications, reviews, public employer reviews, reports and contact sections. `docs/DATABASE.md`: `SeekerProfile.version` and updated seed counts.
+
+### Changed
+
+- `src/routes/v1/index.ts`: mounts `/v1/me/reviews`, `/v1/employer/reviews`, `/v1/reviews/.../reports`, `/v1/vacancies/.../reports` and `/v1/contact`; public employer reviews added to `publicVacancyRouter`.
+- `src/modules/vacancy/public.routes.ts`: added `GET /v1/employers/{id}/reviews`.
+- `src/middleware/rate-limit.ts`: added `contactLimiter`.
+
+### Validation
+
+- `npm.cmd run lint` (no warnings), `npm.cmd run typecheck`, `npm.cmd run format:check`, `npm.cmd run build` and `npm.cmd test` (17 files, 99 tests) all pass.
+- `npm.cmd run db:seed` reloads 19 users, 5 employers, 14 jobs, 9 applications, 4 reviews and 2 saved jobs.
+
+### Notes
+
+- Parts A–D (file splitting, TSDoc, metadata-only documents, profile/version/completeness/CV/skills, saved jobs, matches, notifications) were completed in earlier sessions and all 65+ earlier tests still pass; Part B–D docs sections were added here since `API.md` did not yet cover them.
+- Contracts are canonical where they disagree with this prompt.
+- The contact rate limiter is skipped in `NODE_ENV=test` (existing behavior shared with other limiters), so the HTTP contact test covers validation and happy path; rate limiting is wired via `contactLimiter`.

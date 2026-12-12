@@ -18,6 +18,7 @@ import { readDraftInput } from "./vacancy-types.js";
 import { applicantCountsFor } from "./vacancy-status.js";
 import type { JobWithRelations, VacancyDraftBody } from "./vacancy-types.js";
 
+/** Merges persisted fields and saved draft answers into the payload validated on submit. */
 function buildSubmitCandidate(job: JobWithRelations): VacancyDraftBody {
   const draft = readDraftInput(job.draftInput);
   return {
@@ -100,6 +101,7 @@ export async function submitVacancy(userId: string, id: string) {
   return serializeEmployerVacancy(updated, await countsForJob(id));
 }
 
+/** Counts applicants for one vacancy by their current status. */
 async function countsForJob(jobId: string) {
   const applications = await prisma.application.findMany({
     where: { jobId },

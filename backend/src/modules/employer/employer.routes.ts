@@ -15,6 +15,7 @@ import {
 } from "./employer.controller.js";
 import { businessSetupSchema, employerDocumentParamSchema } from "./employer.schemas.js";
 
+/** Router for the signed-in employer's profile, documents, verification and vacancies. */
 export const employerRouter = Router();
 
 employerRouter.use(requireAuth);

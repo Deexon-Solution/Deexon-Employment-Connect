@@ -5,6 +5,7 @@ import { ValidationError } from "../lib/errors.js";
 
 export type RequestPart = "body" | "query" | "params";
 
+/** Converts Zod issues into the shared field-keyed details object. */
 function toDetails(error: ZodError, part: RequestPart): Record<string, string[]> {
   const details: Record<string, string[]> = {};
   for (const issue of error.issues) {
@@ -14,6 +15,7 @@ function toDetails(error: ZodError, part: RequestPart): Record<string, string[]>
   return details;
 }
 
+/** Builds middleware that validates one request part against a Zod schema. */
 export function validate<T>(schema: ZodType<T>, part: RequestPart = "body"): RequestHandler {
   return (req, res, next) => {
     const result = schema.safeParse(req[part]);

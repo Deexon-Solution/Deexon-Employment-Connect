@@ -35,6 +35,7 @@ import {
   verifyEmailSchema,
 } from "./auth.schemas.js";
 
+/** Router for registration, sign-in, session, email and password flows. */
 export const authRouter = Router();
 
 authRouter.get("/csrf", getCsrfToken);

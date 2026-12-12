@@ -9,6 +9,7 @@ const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 const ALLOWED_MIME_TYPES = new Set(["application/pdf", "image/jpeg", "image/png"]);
 
+/** Sniffs a file's real MIME type from its magic bytes, returning null when unrecognised. */
 function mimeFromBuffer(buffer: Buffer): string | null {
   if (
     buffer.length >= 4 &&
@@ -51,6 +52,7 @@ export interface FileStorage {
 export class LocalFileStorage implements FileStorage {
   constructor(private readonly dir: string = UPLOAD_DIR) {}
 
+  /** Validates and persists an uploaded file, returning its storage key. */
   async saveFile(input: { filename: string; mimeType: string; size: number; buffer: Buffer }) {
     const { filename, mimeType, size, buffer } = input;
 
@@ -77,6 +79,7 @@ export class LocalFileStorage implements FileStorage {
     return { storageKey };
   }
 
+  /** Reads a stored file and re-detects its MIME type from the bytes. */
   async readFile(storageKey: string) {
     const filePath = join(this.dir, storageKey);
     let buffer: Buffer;
@@ -89,6 +92,7 @@ export class LocalFileStorage implements FileStorage {
     return { buffer, mimeType };
   }
 
+  /** Removes a stored file, ignoring a file that is already absent. */
   async deleteFile(storageKey: string) {
     try {
       await unlink(join(this.dir, storageKey));

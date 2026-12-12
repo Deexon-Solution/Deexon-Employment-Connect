@@ -34,6 +34,7 @@ export type EmployerProfileOutput = {
   reviewCount: number;
 };
 
+/** Maps a stored document status to the three values the employer UI understands. */
 function documentStatusToOutput(status: string): EmployerDocumentOutput["status"] {
   if (status === "ACCEPTED") {
     return "ACCEPTED";

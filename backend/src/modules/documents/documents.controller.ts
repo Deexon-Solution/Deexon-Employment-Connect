@@ -6,6 +6,7 @@ import { ValidationError } from "../../lib/errors.js";
 import {
   addSeekerDocument as addSeekerDocumentService,
   getSeekerDocumentUrl as getSeekerDocumentUrlService,
+  listSeekerDocuments as listSeekerDocumentsService,
   removeSeekerDocument as removeSeekerDocumentService,
 } from "./documents.service.js";
 import { seekerDocumentMetaSchema } from "./documents.schemas.js";
@@ -19,6 +20,7 @@ type MultipartFile = {
 
 type MultipartRequest = Request & { file?: MultipartFile };
 
+/** Returns the signed-in user's id or a validation error when unauthenticated. */
 function authUserId(req: { auth?: { user: { id: string } } }): string {
   if (!req.auth) {
     throw new ValidationError("Sign in to continue.", { session: ["Sign in to continue."] });
@@ -26,6 +28,7 @@ function authUserId(req: { auth?: { user: { id: string } } }): string {
   return req.auth.user.id;
 }
 
+/** Validates a multipart body against a Zod schema, converting failures to a 422. */
 function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   try {
     return schema.parse(body);
@@ -37,6 +40,7 @@ function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   }
 }
 
+/** Converts Zod issues into the shared field-keyed details object. */
 function toDetails(error: ZodError): Record<string, string[]> {
   const details: Record<string, string[]> = {};
   for (const issue of error.issues) {
@@ -46,6 +50,12 @@ function toDetails(error: ZodError): Record<string, string[]> {
   return details;
 }
 
+/** Lists the signed-in seeker's CV and certificate documents. */
+export const listSeekerDocuments: RequestHandler = async (req, res) => {
+  res.status(200).json(await listSeekerDocumentsService(authUserId(req)));
+};
+
+/** Stores one uploaded seeker document and returns its metadata. */
 export const addSeekerDocument: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const file = (req as MultipartRequest).file;
@@ -66,11 +76,13 @@ export const addSeekerDocument: RequestHandler = async (req, res) => {
   res.status(201).json(document);
 };
 
+/** Deletes one of the signed-in seeker's documents. */
 export const removeSeekerDocument: RequestHandler = async (req, res) => {
   await removeSeekerDocumentService(authUserId(req), String(req.params.id));
   res.status(204).end();
 };
 
+/** Returns a short-lived signed URL for one of the seeker's documents. */
 export const getSeekerDocumentUrl: RequestHandler = async (req, res) => {
   const result = await getSeekerDocumentUrlService(authUserId(req), String(req.params.id));
   res.status(200).json(result);

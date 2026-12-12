@@ -21,6 +21,7 @@ import {
   offerSchema,
 } from "./applicants.schemas.js";
 
+/** Router for employer applicant, interview, offer and placement actions. */
 export const applicantsRouter = Router();
 
 applicantsRouter.use(requireAuth);

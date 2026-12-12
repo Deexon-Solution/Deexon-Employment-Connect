@@ -44,4 +44,5 @@ export function createApp(options: { nodeEnv?: string } = {}) {
   return app;
 }
 
+/** The application instance mounted by the server and the test suite. */
 export const app = createApp();

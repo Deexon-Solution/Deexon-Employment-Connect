@@ -59,10 +59,12 @@ export async function removeSeekerDocument(userId: string, documentId: string): 
 
 /** Lists the user's seeker documents, newest first. */
 export async function listSeekerDocuments(userId: string) {
-  return prisma.document.findMany({
+  const documents = await prisma.document.findMany({
     where: { ownerUserId: userId, type: { in: SEEKER_DOCUMENT_KINDS } },
     orderBy: { createdAt: "desc" },
+    select: { id: true, name: true, type: true, size: true, status: true },
   });
+  return { items: documents };
 }
 
 /** Returns a short-lived, signed URL for one of the user's seeker documents. The URL points

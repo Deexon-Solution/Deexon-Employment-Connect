@@ -8,18 +8,21 @@ import { CSRF_COOKIE, csrfCookieOptions } from "../modules/auth/session.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/** Compares two token strings in constant time. */
 function tokensMatch(left: string, right: string): boolean {
   const a = Buffer.from(left);
   const b = Buffer.from(right);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Issues a CSRF token cookie and returns the token for the client to echo back. */
 export function issueCsrfToken(res: Response): string {
   const token = randomBytes(24).toString("base64url");
   res.cookie(CSRF_COOKIE, token, csrfCookieOptions());
   return token;
 }
 
+/** Rejects unsafe requests with a foreign origin or a mismatched CSRF token. */
 export const csrfProtection: RequestHandler = (req, _res, next) => {
   if (SAFE_METHODS.has(req.method)) {
     next();

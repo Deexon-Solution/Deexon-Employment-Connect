@@ -2,6 +2,7 @@ import type { Employer } from "../../generated/prisma/client.js";
 import { NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 
+/** Converts a business name into a lowercase slug base. */
 function slugifyEmployer(name: string): string {
   const slug = name
     .toLowerCase()
@@ -11,6 +12,7 @@ function slugifyEmployer(name: string): string {
   return slug || "employer";
 }
 
+/** Adds a numeric suffix until the employer slug is unused. */
 async function uniqueEmployerSlug(name: string): Promise<string> {
   const base = slugifyEmployer(name);
   let slug = base;

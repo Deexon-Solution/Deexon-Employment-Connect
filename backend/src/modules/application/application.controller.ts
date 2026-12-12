@@ -15,6 +15,7 @@ import { decodeCursor, paginate } from "../../lib/pagination.js";
 import { UnauthenticatedError, ValidationError } from "../../lib/errors.js";
 import { applySchema, applicationQuerySchema } from "./application.schemas.js";
 
+/** Returns the signed-in user's id or throws an auth error. */
 function authUserId(req: Request): string {
   if (!req.auth) {
     throw new UnauthenticatedError();
@@ -22,6 +23,7 @@ function authUserId(req: Request): string {
   return req.auth.user.id;
 }
 
+/** Validates the request body against a Zod schema, converting failures to a 422. */
 function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   try {
     return schema.parse(body);
@@ -33,6 +35,7 @@ function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   }
 }
 
+/** Validates the request query against a Zod schema, converting failures to a 422. */
 function parseQuery<T>(schema: ZodType<T>, query: unknown): T {
   try {
     return schema.parse(query);
@@ -44,6 +47,7 @@ function parseQuery<T>(schema: ZodType<T>, query: unknown): T {
   }
 }
 
+/** Converts Zod issues into the shared field-keyed details object. */
 function toDetails(error: ZodError): Record<string, string[]> {
   const details: Record<string, string[]> = {};
   for (const issue of error.issues) {
@@ -53,6 +57,7 @@ function toDetails(error: ZodError): Record<string, string[]> {
   return details;
 }
 
+/** Applies the signed-in seeker to a vacancy. */
 export const apply: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const user = req.auth!.user;
@@ -65,6 +70,7 @@ export const apply: RequestHandler = async (req, res) => {
   res.status(201).json(result);
 };
 
+/** Lists the signed-in seeker's applications with pagination. */
 export const listApplications: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const query = parseQuery(applicationQuerySchema, req.query);
@@ -77,30 +83,35 @@ export const listApplications: RequestHandler = async (req, res) => {
   res.status(200).json(page);
 };
 
+/** Returns one of the signed-in seeker's applications. */
 export const getApplication: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await getApplicationService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Withdraws one of the signed-in seeker's applications. */
 export const withdraw: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await withdrawApplicationService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Accepts an offer and creates the pending placement. */
 export const acceptOffer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await acceptOfferService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Declines an offer. */
 export const declineOffer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await declineOfferService(userId, String(req.params.id));
   res.status(200).json(result);
 };
 
+/** Confirms the seeker started work on a placement. */
 export const confirmPlacement: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const result = await confirmPlacementService(userId, String(req.params.id));
