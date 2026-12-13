@@ -25,8 +25,11 @@ function rememberAll(vacancies: Vacancy[]) {
   vacancies.forEach(remember);
 }
 
-function vacancyParams(filters: VacancyFilters, limit = 100) {
+function vacancyParams(filters: VacancyFilters, limit = 100, cursor?: string) {
   const params = new URLSearchParams({ limit: String(limit) });
+  if (cursor) {
+    params.set("cursor", cursor);
+  }
   if (filters.search) params.set("search", filters.search);
   if (filters.category) params.set("category", filters.category);
   if (filters.location) params.set("location", filters.location);
@@ -43,14 +46,18 @@ function vacancyParams(filters: VacancyFilters, limit = 100) {
   return params;
 }
 
-export const listVacancies: VacancyService["listVacancies"] = async (filters = {}) => {
+export const listVacancies: VacancyService["listVacancies"] = async (
+  filters = {},
+  cursor,
+  limit = 100,
+) => {
   const data = await apiRequest(
-    `/v1/vacancies?${vacancyParams(filters)}`,
+    `/v1/vacancies?${vacancyParams(filters, limit, cursor)}`,
     undefined,
     vacancyPageSchema,
   );
   rememberAll(data.items);
-  return data.items;
+  return data;
 };
 
 export const getVacancy: VacancyService["getVacancy"] = async (slugOrId) => {
@@ -63,12 +70,17 @@ export const getVacancy: VacancyService["getVacancy"] = async (slugOrId) => {
   return vacancy;
 };
 
-export const getMatches: VacancyService["getMatches"] = async (showAll = false, filters = {}) => {
+export const getMatches: VacancyService["getMatches"] = async (
+  showAll = false,
+  filters = {},
+  cursor,
+) => {
   const params = vacancyParams(filters);
+  if (cursor) params.set("cursor", cursor);
   if (showAll) params.set("showAll", "true");
   const data = await apiRequest(`/v1/me/matches?${params}`, undefined, matchPageSchema);
   rememberAll(data.items.map((item) => item.vacancy));
-  return data.items;
+  return data;
 };
 
 export const saveVacancy: VacancyService["saveVacancy"] = async (id) => {
@@ -83,15 +95,19 @@ export const saveVacancy: VacancyService["saveVacancy"] = async (id) => {
   return data.saved;
 };
 
-export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (filters = {}) => {
+export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (
+  filters = {},
+  cursor,
+  limit = 100,
+) => {
   const data = await apiRequest(
-    `/v1/me/saved-vacancies?${vacancyParams(filters)}`,
+    `/v1/me/saved-vacancies?${vacancyParams(filters, limit, cursor)}`,
     undefined,
     vacancyPageSchema,
   );
   rememberAll(data.items);
   data.items.forEach((vacancy) => savedCache.add(vacancy.id));
-  return data.items;
+  return data;
 };
 
 export const getEmployer: VacancyService["getEmployer"] = (id) => {

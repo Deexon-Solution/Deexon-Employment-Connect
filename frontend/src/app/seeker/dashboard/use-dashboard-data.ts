@@ -16,7 +16,7 @@ export function useDashboardData(userId?: string) {
   });
   const savedVacancies = useQuery({
     queryKey: ["saved-vacancies"],
-    queryFn: () => listSavedVacancies(),
+    queryFn: () => listSavedVacancies().then((page) => page.items),
   });
   const unreadCount = useQuery({
     queryKey: ["unread-count"],
@@ -24,7 +24,7 @@ export function useDashboardData(userId?: string) {
   });
   const matches = useQuery({
     queryKey: ["seeker-jobs", "matches", {}, false, userId],
-    queryFn: () => getMatches(false),
+    queryFn: () => getMatches(false).then((page) => page.items),
   });
 
   const queries = [applications, savedVacancies, unreadCount, matches];

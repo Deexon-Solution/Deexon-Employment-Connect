@@ -8,7 +8,10 @@ import { ButtonLink, ErrorState, PageHeader } from "@/components/ui";
 import { listSavedVacancies } from "@/services/seeker";
 
 export default function SavedVacancies() {
-  const query = useQuery({ queryKey: ["saved-vacancies"], queryFn: () => listSavedVacancies() });
+  const query = useQuery({
+    queryKey: ["saved-vacancies"],
+    queryFn: () => listSavedVacancies(),
+  });
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -19,7 +22,7 @@ export default function SavedVacancies() {
         <ErrorState onRetry={() => query.refetch()} />
       ) : (
         <VacancyList
-          vacancies={query.data ?? []}
+          vacancies={query.data?.items ?? []}
           emptyTitle="NO SAVED JOBS YET"
           emptyMessage="Tap Save on any job to keep it here."
           emptyAction={

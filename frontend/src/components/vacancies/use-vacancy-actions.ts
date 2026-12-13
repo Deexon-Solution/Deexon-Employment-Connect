@@ -24,6 +24,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
   const [reportError, setReportError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [toast, setToast] = useState("");
+  const [isSaved, setIsSaved] = useState(Boolean(user) && Boolean(vacancy.saved));
   const applicationsKey = ["seeker-applications", user?.id ?? "signed-out"];
   const applicationsQuery = useQuery({
     queryKey: applicationsKey,
@@ -63,6 +64,8 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
         application,
         ...applications.filter((item) => item.id !== application.id),
       ]);
+      queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["applications"] });
       setToast("Application submitted.");
     } catch (error) {
       setApplyMessage(error instanceof Error ? error.message : "Unable to apply.");
@@ -74,13 +77,16 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
       redirectToSignIn();
       return;
     }
+    const desired = !isSaved;
+    setIsSaved(desired);
+    setSaveError("");
     try {
       await saveVacancy(vacancy.id);
-      setSaveError("");
       queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
       queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
       setToast("Saved vacancies updated.");
     } catch (error) {
+      setIsSaved(!desired);
       setSaveError(error instanceof Error ? error.message : "Unable to update saved vacancies.");
     }
   }
@@ -105,7 +111,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
     applied,
     closed,
     now,
-    isSaved: Boolean(user) && Boolean(vacancy.saved),
+    isSaved,
     isCheckingApplication: Boolean(user && applicationsQuery.isLoading),
     showApply,
     showReport,

@@ -1,16 +1,17 @@
-import { USE_MOCKS } from "@/services/config";
+import { apiFor } from "@/services/config";
 import * as http from "./http";
 import * as mock from "./mock";
 import type { EmployerReviewService } from "./types";
 
 export type * from "./types";
 
-export const listReviewablePlacements: EmployerReviewService["listReviewablePlacements"] = USE_MOCKS
-  ? mock.listReviewablePlacements
-  : http.listReviewablePlacements;
-export const createWorkerReview: EmployerReviewService["createWorkerReview"] = USE_MOCKS
-  ? mock.createWorkerReview
-  : http.createWorkerReview;
-export const listMyWorkerReviews: EmployerReviewService["listMyWorkerReviews"] = USE_MOCKS
-  ? mock.listMyWorkerReviews
-  : http.listMyWorkerReviews;
+const USE_API = apiFor("employer");
+export const listReviewablePlacements: EmployerReviewService["listReviewablePlacements"] = USE_API
+  ? http.listReviewablePlacements
+  : mock.listReviewablePlacements;
+export const createWorkerReview: EmployerReviewService["createWorkerReview"] = USE_API
+  ? http.createWorkerReview
+  : mock.createWorkerReview;
+export const listMyWorkerReviews: EmployerReviewService["listMyWorkerReviews"] = USE_API
+  ? http.listMyWorkerReviews
+  : mock.listMyWorkerReviews;

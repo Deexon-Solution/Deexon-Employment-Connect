@@ -15,6 +15,7 @@ export function ProfileDocuments({
   onUpload,
   setUploadError,
   saveDraft,
+  removeDocument,
 }: {
   documents: Document[];
   uploading: boolean;
@@ -23,6 +24,7 @@ export function ProfileDocuments({
   onUpload: (file: File, retryOf?: string) => void;
   setUploadError: (message: string) => void;
   saveDraft: (input: Partial<SeekerProfile>) => Promise<void>;
+  removeDocument: (id: string) => Promise<void>;
 }) {
   const [saving, setSaving] = useState(false);
 
@@ -77,11 +79,7 @@ export function ProfileDocuments({
               key={document.id}
               name={document.name}
               size={document.size}
-              onRemove={() =>
-                void saveDraft({
-                  documents: documents.filter((item) => item.id !== document.id),
-                })
-              }
+              onRemove={() => void removeDocument(document.id)}
             />
           ),
         )

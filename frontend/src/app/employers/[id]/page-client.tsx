@@ -128,7 +128,7 @@ export default function EmployerProfileClient() {
         if (!cancelled) setEmployer(employer);
         const [reviewList, allVacancies] = await Promise.all([
           listEmployerReviews(id),
-          listVacancies(),
+          listVacancies().then((page) => page.items),
         ]);
         if (!cancelled) {
           setReviews(reviewList);

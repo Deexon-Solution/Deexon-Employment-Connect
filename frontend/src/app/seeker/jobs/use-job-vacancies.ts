@@ -1,11 +1,23 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { getMatches, listSavedVacancies, listVacancies } from "@/services/seeker";
 import type { JobTab } from "@/app/seeker/jobs/jobs-header";
-import type { VacancyFilters } from "@/types";
+import type { Page, Vacancy, VacancyFilters } from "@/types";
+import type { VacancyMatch } from "@/services/seeker";
 
+/**
+ * Returns the seeker jobs list as infinite pages backed by the API's cursor.
+ * Each page is fetched with the previous page's `nextCursor`. Filters are kept
+ * in the query key so a filter change starts a fresh list.
+ *
+ * @param tab - "matches", "all" or "saved".
+ * @param filters - vacancy filters derived from the URL.
+ * @param showAll - whether to show all matches or only matched vacancies.
+ * @param userId - the signed-in seeker's id.
+ * @returns the flattened items, match reasons, cursor state and query controls.
+ */
 export function useJobVacancies({
   tab,
   filters,
@@ -17,23 +29,44 @@ export function useJobVacancies({
   showAll: boolean;
   userId?: string;
 }) {
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: ["seeker-jobs", tab, filters, showAll, userId],
-    queryFn: async () => {
+    queryFn: async ({ pageParam }: { pageParam: string | undefined }) => {
+      const cursor = pageParam;
       if (tab === "saved") {
-        return {
-          items: await listSavedVacancies(filters),
-          reasons: {} as Record<string, string[]>,
-        };
+        return listSavedVacancies(filters, cursor);
       }
       if (tab === "matches") {
-        const result = await getMatches(showAll, filters);
-        return {
-          items: result.map((item) => item.vacancy),
-          reasons: Object.fromEntries(result.map((item) => [item.vacancy.id, item.reasons])),
-        };
+        return getMatches(showAll, filters, cursor);
       }
-      return { items: await listVacancies(filters), reasons: {} as Record<string, string[]> };
+      return listVacancies(filters, cursor);
     },
+    getNextPageParam: (lastPage: Page<Vacancy> | Page<VacancyMatch>) =>
+      lastPage.pageInfo.nextCursor,
+    initialPageParam: undefined,
   });
+
+  const pages = query.data?.pages ?? [];
+  const items = pages.flatMap((page) =>
+    page.items.map((item) => ("vacancy" in item ? item.vacancy : item) as Vacancy),
+  );
+  const reasons: Record<string, string[]> = {};
+  pages.forEach((page) => {
+    page.items.forEach((item) => {
+      if ("vacancy" in item) {
+        reasons[item.vacancy.id] = item.reasons;
+      }
+    });
+  });
+
+  return {
+    items,
+    reasons,
+    hasMore: query.hasNextPage,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+    fetchNextPage: query.fetchNextPage,
+  };
 }

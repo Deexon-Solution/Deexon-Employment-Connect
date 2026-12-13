@@ -52,10 +52,10 @@ export const confirmPlacementAsEmployer: EmployerApplicantService["confirmPlacem
   );
 
 export const listInterviews: EmployerApplicantService["listInterviews"] = () =>
-  getEmployerPage(employerPath("interviews"), employerInterviewSchema);
+  getEmployerPage(employerPath("applications", "interviews"), employerInterviewSchema);
 
 export const listOffers: EmployerApplicantService["listOffers"] = () =>
-  getEmployerPage(employerPath("offers"), employerOfferSchema);
+  getEmployerPage(employerPath("applications", "offers"), employerOfferSchema);
 
 export const listPlacements: EmployerApplicantService["listPlacements"] = () =>
-  getEmployerPage(employerPath("placements"), employerPlacementSchema);
+  getEmployerPage(employerPath("applications", "placements"), employerPlacementSchema);

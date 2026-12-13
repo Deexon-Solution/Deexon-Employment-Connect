@@ -60,7 +60,7 @@ function PublicVacancyList() {
     });
   }
 
-  const items = query.data ?? [];
+  const items = query.data?.items ?? [];
   const visibleCount = pagination.key === listKey ? pagination.count : PAGE_SIZE;
   const visible = items.slice(0, visibleCount);
   const hasMore = visibleCount < items.length;

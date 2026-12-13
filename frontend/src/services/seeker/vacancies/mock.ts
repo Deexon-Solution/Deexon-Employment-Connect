@@ -14,9 +14,11 @@ import type { VacancyService } from "./types";
 export const listVacancies: VacancyService["listVacancies"] = async (filters = {}) => {
   const owned = ownedEmployerId();
   const result = vacancies.filter((vacancy) => matchesFilters(vacancy, filters));
-  return wait(
-    result.map((vacancy) => ({ ...vacancy, ownVacancy: !!owned && vacancy.employerId === owned })),
-  );
+  const page = result.map((vacancy) => ({
+    ...vacancy,
+    ownVacancy: !!owned && vacancy.employerId === owned,
+  }));
+  return wait({ items: page, pageInfo: { nextCursor: null, hasMore: false, total: page.length } });
 };
 
 export const getVacancy: VacancyService["getVacancy"] = async (slugOrId) => {
@@ -52,7 +54,10 @@ export const getMatches: VacancyService["getMatches"] = async (showAll = false, 
       ].filter(Boolean) as string[],
     }))
     .sort((a, b) => b.score - a.score);
-  return wait(result);
+  return wait({
+    items: result,
+    pageInfo: { nextCursor: null, hasMore: false, total: result.length },
+  });
 };
 
 export const saveVacancy: VacancyService["saveVacancy"] = async (id) => {
@@ -61,8 +66,13 @@ export const saveVacancy: VacancyService["saveVacancy"] = async (id) => {
   return wait(saved.has(id));
 };
 
-export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (filters = {}) =>
-  wait(vacancies.filter((item) => saved.has(item.id) && matchesFilters(item, filters)));
+export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (filters = {}) => {
+  const result = vacancies.filter((item) => saved.has(item.id) && matchesFilters(item, filters));
+  return wait({
+    items: result,
+    pageInfo: { nextCursor: null, hasMore: false, total: result.length },
+  });
+};
 
 export const getEmployer: VacancyService["getEmployer"] = (id) => {
   const employer = employers.find((item) => item.id === id);

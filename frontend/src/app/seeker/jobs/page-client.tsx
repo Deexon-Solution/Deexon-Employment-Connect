@@ -1,10 +1,9 @@
 "use client";
 
-import { Suspense, useId, useMemo, useState, useTransition } from "react";
+import { Suspense, useId, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/services/auth";
 import { FilterBar, JobPageSkeleton, JobSearchForm } from "@/components/job-filters";
-import { JOB_PAGE_SIZE } from "@/lib/constants";
 import { MatchVacancyNote, ShowAllVacanciesCheckbox } from "@/app/seeker/jobs/match-vacancy-banner";
 import { useJobVacancies } from "@/app/seeker/jobs/use-job-vacancies";
 import { JobsHeader, type JobTab } from "@/app/seeker/jobs/jobs-header";
@@ -19,8 +18,6 @@ import {
   type JobFilterValues,
 } from "@/lib/job-filters";
 
-const PAGE_SIZE = JOB_PAGE_SIZE;
-
 function JobList() {
   const params = useSearchParams();
   const paramsKey = params.toString();
@@ -32,13 +29,6 @@ function JobList() {
   const tabParam = params.get("tab");
   const tab: JobTab = tabParam === "all" || tabParam === "saved" ? tabParam : "matches";
   const showAll = params.get("showAll") === "1";
-  const listKey = `${tab}|${paramsKey}|${showAll}|${user?.id ?? ""}`;
-  const [pagination, setPagination] = useState({ key: listKey, count: PAGE_SIZE });
-  const [isPending, startTransition] = useTransition();
-  if (pagination.key !== listKey) {
-    setPagination({ key: listKey, count: PAGE_SIZE });
-  }
-
   const query = useJobVacancies({ tab, filters, showAll, userId: user?.id });
 
   function go(
@@ -63,19 +53,8 @@ function JobList() {
   }
 
   function loadMore() {
-    startTransition(() => {
-      setPagination((current) =>
-        current.key === listKey ? { ...current, count: current.count + PAGE_SIZE } : current,
-      );
-    });
+    void query.fetchNextPage();
   }
-
-  const items = query.data?.items ?? [];
-  const reasons = query.data?.reasons ?? {};
-  const activeFilters = activeFilterCount(values);
-  const visibleCount = pagination.key === listKey ? pagination.count : PAGE_SIZE;
-  const visible = items.slice(0, visibleCount);
-  const hasMore = visibleCount < items.length;
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -96,7 +75,7 @@ function JobList() {
       />
       <FilterBar
         values={values}
-        total={items.length}
+        total={query.items.length}
         onChange={(next) => go(next)}
         onClearAll={clearAll}
       />
@@ -111,16 +90,16 @@ function JobList() {
       >
         <JobsResults
           tab={tab}
-          items={items}
-          visible={visible}
-          reasons={reasons}
-          activeFilters={activeFilters}
-          hasMore={hasMore}
-          isPending={isPending}
+          items={query.items}
+          visible={query.items}
+          reasons={query.reasons}
+          activeFilters={activeFilterCount(values)}
+          hasMore={query.hasMore}
+          isPending={query.isFetching}
           isLoading={query.isLoading}
           isError={query.isError}
           onRetry={() => void query.refetch()}
-          onClear={activeFilters ? clearAll : undefined}
+          onClear={activeFilterCount(values) ? clearAll : undefined}
           onLoadMore={loadMore}
         />
       </div>

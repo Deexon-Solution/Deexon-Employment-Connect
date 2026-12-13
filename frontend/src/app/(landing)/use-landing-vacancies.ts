@@ -7,6 +7,6 @@ import { listVacancies } from "@/services/seeker";
 export function useLandingVacancies() {
   return useQuery({
     queryKey: ["landing-vacancies"],
-    queryFn: () => listVacancies(),
+    queryFn: () => listVacancies().then((page) => page.items),
   });
 }

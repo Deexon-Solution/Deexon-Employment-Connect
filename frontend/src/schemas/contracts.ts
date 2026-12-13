@@ -38,6 +38,7 @@ export const seekerProfileSchema = z.object({
   skills: z.array(z.string()),
   preferredCategories: z.array(z.string()),
   documents: z.array(documentSchema),
+  version: z.number().int().nonnegative().optional(),
 });
 
 export const userSchema = z.object({

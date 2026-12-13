@@ -54,6 +54,7 @@ export type SeekerProfile = {
   skills: string[];
   preferredCategories: string[];
   documents: Document[];
+  version?: number;
 };
 
 export type Accommodation = {
@@ -66,4 +67,15 @@ export type Accommodation = {
   meals: boolean;
   utilities: boolean;
   transport: boolean;
+};
+
+export type PageInfo = {
+  nextCursor: string | null;
+  hasMore: boolean;
+  total?: number;
+};
+
+export type Page<T> = {
+  items: T[];
+  pageInfo: PageInfo;
 };

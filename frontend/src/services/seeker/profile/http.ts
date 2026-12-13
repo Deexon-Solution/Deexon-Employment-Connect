@@ -43,7 +43,7 @@ export const updateProfile: ProfileService["updateProfile"] = async (
   apiRequest(
     "/v1/me/seeker-profile",
     {
-      method: "PATCH",
+      method: "PUT",
       body: JSON.stringify(input),
     },
     seekerProfileSchema,

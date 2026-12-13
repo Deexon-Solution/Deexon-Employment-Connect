@@ -23,6 +23,7 @@ export default function Profile() {
     load,
     saveDraft,
     uploadDocument,
+    removeDocument,
     setUploadError,
     setMessage,
     setSaveError,
@@ -51,6 +52,7 @@ export default function Profile() {
             onUpload={uploadDocument}
             setUploadError={setUploadError}
             saveDraft={saveDraft}
+            removeDocument={removeDocument}
           />
           <ProfileStay profile={profile} saveDraft={saveDraft} />
           <ProfileAvailability profile={profile} saveDraft={saveDraft} />

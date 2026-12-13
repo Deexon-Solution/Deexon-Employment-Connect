@@ -686,3 +686,55 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
 - `npm.cmd run build` passes with `NEXT_PUBLIC_USE_MOCKS=false NEXT_PUBLIC_API_URL=http://localhost:4100`.
 - Backend `npm.cmd test` still passes (18 files, 131 tests).
 
+## 2026-12-12 — Finish seeker API wiring and connect employer services (B7b)
+
+### Added
+
+- Seeker profile autosave: `saveDraft` debounces about 800 ms, sends the profile `version` for optimistic concurrency, and on `409 CONFLICT` reloads the newer profile via `GET /v1/me/seeker-profile` and shows "This profile was updated in another tab. We've loaded the latest version."
+- Saved jobs: `PUT`/`DELETE /v1/me/saved-vacancies/{id}` updated optimistically with rollback on error.
+- Mutation invalidation: every mutation (apply, withdraw, accept/decline offer, confirm placement, save/unsave, review, mark read) invalidates the queries it affects (applications, matches/jobs, saved jobs, dashboard counts, unread count).
+- Find jobs pagination: "Load more" uses the API's `nextCursor` via `useInfiniteQuery`, keeping filters in the URL.
+- Uploads: CV and certificate uploads send `multipart/form-data` (`file`, `name`, `kind`) through `POST /v1/me/documents`; removal uses `DELETE /v1/me/documents/{id}`.
+- `version` added to `SeekerProfile`; `Page<T>` and `PageInfo` types added.
+- Employer services: every function in `src/services/employer/` now calls the real backend through `apiFor("employer")` instead of `USE_MOCKS`, with the backend's exact paths and shapes, validated with Zod schemas.
+- Employer dev simulators: `simulateVerificationDecision` and `simulateAdminDecision` call `POST /v1/dev/employers/{id}/verification` and `POST /v1/dev/vacancies/{id}/moderation` when the employer area is on, and throw in production builds.
+- `GET /v1/employer/me` returns the sign-up draft (`NOT_SUBMITTED`); nothing treats `NOT_SUBMITTED` as an error.
+- Rejected jobs are stored as `CLOSED` with `moderationNote`; the field is exposed on `EmployerVacancy` (no screen changes).
+- Every employer mutation invalidates the employer queries it affects at the screen/mutation layer.
+
+### Changed
+
+- `src/services/seeker/profile/http.ts`: `updateProfile` now uses `PUT` instead of `PATCH`.
+- `src/services/employer/applicants/http.ts`: `listInterviews`, `listOffers`, `listPlacements` moved under `/v1/employer/applications/...`.
+- All `src/services/employer/*/index.ts` files switched from `USE_MOCKS` to `apiFor("employer")`.
+- `src/app/seeker/profile/use-profile.ts`: debounced autosave with version and 409 handling; FormData uploads; `removeDocument`.
+- `src/components/vacancies/use-vacancy-actions.ts`: optimistic save/rollback; apply invalidates matches and applications.
+- `src/app/seeker/jobs/use-job-vacancies.ts` and `page-client.tsx`: cursor-based infinite pagination.
+- `src/app/seeker/profile/page-client.tsx`, `profile-documents.tsx`: wire `uploadDocument`/`removeDocument`.
+- `src/services/seeker/vacancies/{http,mock,index,types}.ts`: lists return `{items, pageInfo}` and accept optional `cursor`/`limit`.
+- `src/app/seeker/dashboard/use-dashboard-data.ts`, `src/app/seeker/saved/page-client.tsx`, `src/app/vacancies/page-client.tsx`, `src/app/(landing)/use-landing-vacancies.ts`, `src/app/sitemap.ts`: unwrap `Page` results.
+- `src/types/base.ts`: added `version` on `SeekerProfile` and `Page<T>`/`PageInfo`.
+
+### Differences fixed (frontend vs backend)
+
+| Function                               | Old path                      | New path                                   |
+| -------------------------------------- | ----------------------------- | ------------------------------------------ |
+| `updateProfile` (seeker profile)       | `PATCH /v1/me/seeker-profile` | `PUT /v1/me/seeker-profile`                |
+| `listInterviews` (employer applicants) | `GET /v1/employer/interviews` | `GET /v1/employer/applications/interviews` |
+| `listOffers` (employer applicants)     | `GET /v1/employer/offers`     | `GET /v1/employer/applications/offers`     |
+| `listPlacements` (employer applicants) | `GET /v1/employer/placements` | `GET /v1/employer/applications/placements` |
+
+### Validation
+
+- `npx.cmd next typegen` passes.
+- `npm.cmd run lint` passes (no warnings).
+- `npm.cmd run typecheck` passes.
+- `npm.cmd run format:check` passes.
+- `npm.cmd run build` passes in mock mode (default).
+- `npm.cmd run build` passes with `NEXT_PUBLIC_USE_MOCKS=false NEXT_PUBLIC_API_URL=http://localhost:4100`.
+- Backend `npm.cmd test` passes (18 files, 131 tests).
+
+### Notes
+
+- `getEmployer()`/`getSavedIds()` remain synchronous cache-based lookups because `vacancy.employer` and `vacancy.saved` are embedded in API responses (contract risks 1 and 9); `app/employers/[id]/page-client.tsx` was only unwrapped to match the new `Page` return type.
+- No backend code changed. No `app/employer/`, `components/employer/`, or `app/admin/` screen code changed.

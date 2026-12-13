@@ -15,7 +15,7 @@ const staticRoutes: MetadataRoute.Sitemap = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const vacancies = await listVacancies();
+  const vacancies = (await listVacancies()).items;
   const vacancyRoutes: MetadataRoute.Sitemap = vacancies.map((vacancy) => ({
     url: `${siteUrl}/vacancies/${vacancy.slug}`,
     lastModified: new Date(vacancy.postedDate),
