@@ -125,6 +125,23 @@ Proposal for the backend team. The frontend still uses demo data by default. Set
   the employer's confirmation. The interview week is Monday–Sunday in `Africa/Lagos`.
 - Admin simulation functions are development-only mock helpers. They have no HTTP endpoints.
 
+## Company and notification settings
+
+| Service                         | Method and path                                | JSON body                      | JSON response                      |
+| ------------------------------- | ---------------------------------------------- | ------------------------------ | ---------------------------------- |
+| `getNotificationPreferences`    | `GET /v1/employer/me/notification-preferences` | —                              | `EmployerNotificationPreference[]` |
+| `updateNotificationPreferences` | `PUT /v1/employer/me/notification-preferences` | `EmployerNotificationChoice[]` | `EmployerNotificationPreference[]` |
+
+- The company page reuses `GET /v1/employer/me`, so business details, verification documents
+  and the public profile link come from the existing profile response.
+- Supported events are `NEW_APPLICANT`, `OFFER_ANSWERED`, `INTERVIEW_REMINDER` and
+  `PLACEMENT_CONFIRMED`. Every employer starts with all four enabled.
+- `EmployerNotificationChoice` is `{ event, enabled }`. Return the full saved list on both reads
+  and writes so labels and explanations stay server-authored. Reject unknown events and require
+  one choice per event; treat a repeated save as idempotent.
+- Store preferences per employer. Saving one employer's choices must not change another's, and
+  changes apply to notifications sent after the save.
+
 ## Open questions for the backend team
 
 1. How will profile creation refresh the auth session to include `employerProfileId` and clear

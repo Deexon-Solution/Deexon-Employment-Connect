@@ -744,3 +744,53 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   added; no shared components, services, types, or dependencies changed in E3.
 - The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
   were not touched in E3.
+
+## 2026-12-14 — Offers, placements, reviews, company and settings (E4)
+
+### Added
+
+- Offers at `/employer/offers` with waiting, accepted and declined tabs and live counts. Each
+  card shows the applicant, job, recorded terms and start date, plus a confirm-placement action
+  once the applicant accepts. Tabs stay in the URL so a refresh keeps the chosen view.
+- Placements at `/employer/placements` with to-confirm and confirmed tabs. A card shows each
+  side's confirmation, explains the remaining step, links to the applicant panel, and confirms
+  the start through a dialog. The success toast lives on the page so it stays visible after the
+  card moves to the confirmed tab.
+- Reviews at `/employer/reviews` with to-review and written tabs. The review dialog validates a
+  1–5 rating, a comment and a description of the worker's skills or performance, then moves the
+  placement to written. Written reviews show their rating, comment, notes and date.
+- Company at `/employer/company` with the seeker-facing identity card, verification mark, star
+  rating, business details, verification documents and a link to the public profile.
+- Settings at `/employer/settings` with the account summary, role switching and sign-out, the
+  employer profile list, four notification toggles saved through the settings service, and a
+  data-request dialog that names the Nigeria Data Protection Act.
+- Employer notification settings service (`src/services/employer/settings`) with mock and HTTP
+  adapters for `NEW_APPLICANT`, `OFFER_ANSWERED`, `INTERVIEW_REMINDER` and
+  `PLACEMENT_CONFIRMED`, matching types and schemas, and a notification-preferences query key.
+- All five routes export `instant = false`.
+
+### Fixes
+
+- Seeded placements now start confirmed on both sides in the shared store, and a later seeker
+  confirmation no longer implies that the employer has confirmed. This fixes the employer
+  placement card showing a one-sided confirmation as complete.
+
+### Validation
+
+- Route type generation, lint with zero warnings, typecheck, formatting, and the production
+  build all pass.
+- Browser QA (22 checks at 1440px and 390px, no console or page errors) covered the E2 and E3
+  regressions, offer tabs and cards, the placements tabs and review link, worker review
+  validation and submission, company details and public link, payment-free employer copy,
+  settings account and toggles, saving preferences, the data dialog, and the full
+  seeker-accept → seeker-confirm → employer-confirm → worker-review loop across demo accounts.
+- Screenshot review confirmed the desktop and phone layouts for offers, placements, reviews,
+  company and settings.
+
+### Follow-up
+
+- The seeker offer card keeps its existing payment wording; no shared seeker copy changed in E4.
+- The mobile offers tabs scroll horizontally at 390px; the shared `Tabs` component already
+  supports that, so no shared change was needed.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E4.
