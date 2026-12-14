@@ -304,5 +304,61 @@
     "widths": [1440, 390],
     "fullPage": true,
     "actions": []
+  },
+  {
+    "id": "employer-jobs",
+    "path": "/employer/jobs",
+    "as": "employer",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-jobs-drafts",
+    "path": "/employer/jobs?status=draft",
+    "as": "employer",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-jobs-menu",
+    "path": "/employer/jobs",
+    "as": "employer",
+    "widths": [1440],
+    "fullPage": false,
+    "actions": [{ "click": "button[aria-label^='Actions for ']" }, { "wait": 500 }]
+  },
+  {
+    "id": "employer-new-job",
+    "path": "/employer/jobs/new",
+    "as": "employer",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-new-job-preview",
+    "path": "/employer/jobs/new",
+    "as": "employer",
+    "widths": [390],
+    "fullPage": true,
+    "actions": [{ "click": "summary" }, { "wait": 500 }]
+  },
+  {
+    "id": "employer-job-detail",
+    "path": "/employer/jobs/abuja-care-home-cook",
+    "as": "employer",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
+  },
+  {
+    "id": "employer-job-edit",
+    "path": "/employer/jobs/abuja-front-desk/edit",
+    "as": "employer",
+    "widths": [1440, 390],
+    "fullPage": true,
+    "actions": []
   }
 ]

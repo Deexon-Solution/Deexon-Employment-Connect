@@ -10,15 +10,23 @@ export function hasPlacement(application: Application): application is PlacedApp
 }
 
 export function confirmationsFor(placement: Placement): PlacementConfirmations {
-  const confirmedAt = store.placementConfirmations.get(placement.id);
-  return {
-    employer: confirmedAt ? !!confirmedAt.employer : placement.confirmed,
-    seeker: confirmedAt ? !!confirmedAt.seeker : placement.confirmed,
-  };
+  const times = store.placementConfirmations.get(placement.id);
+  if (times) {
+    return { employer: !!times.employer, seeker: !!times.seeker };
+  }
+  // A later seeker confirmation must not imply that the employer has confirmed too.
+  return { employer: false, seeker: placement.confirmed };
 }
 
-function trackPlacement(application: Application, id: string): Placement {
+function trackPlacement(
+  application: Application,
+  id: string,
+  seekerConfirmedAt?: string,
+): Placement {
   const confirmations: Partial<Record<keyof PlacementConfirmations, string>> = {};
+  if (seekerConfirmedAt) {
+    confirmations.seeker = seekerConfirmedAt;
+  }
   store.placementConfirmations.set(id, confirmations);
 
   function confirmAsSeeker(time: string) {
@@ -76,7 +84,10 @@ export function recordEmployerConfirmation(application: PlacedApplication): bool
   }
 
   if (!store.placementConfirmations.has(placement.id)) {
-    application.placement = trackPlacement(application, placement.id);
+    const seekerConfirmedAt = placement.confirmed
+      ? (placement.confirmedAt ?? new Date().toISOString())
+      : undefined;
+    application.placement = trackPlacement(application, placement.id, seekerConfirmedAt);
   }
   const times = store.placementConfirmations.get(placement.id);
   if (!times) {

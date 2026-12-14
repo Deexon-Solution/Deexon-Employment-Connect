@@ -123,3 +123,22 @@ export type EmployerPlacement = Applicant & {
   application: Application & { placement: Placement };
   confirmations: PlacementConfirmations;
 };
+
+/** Lists the hiring updates that can send an employer notification. */
+export type EmployerNotificationEvent =
+  "NEW_APPLICANT" | "OFFER_ANSWERED" | "INTERVIEW_REMINDER" | "PLACEMENT_CONFIRMED";
+
+/** Describes one hiring update an employer can choose to be notified about. */
+export type EmployerNotificationPreference = {
+  /** Identifies the hiring update that triggers the notification. */
+  event: EmployerNotificationEvent;
+  /** Names the update in the settings list. */
+  label: string;
+  /** Shows whether the employer currently receives this update. */
+  enabled: boolean;
+  /** Explains when the update is sent. */
+  explanation?: string;
+};
+
+/** Carries the on-off choice used when saving notification preferences. */
+export type EmployerNotificationChoice = Pick<EmployerNotificationPreference, "event" | "enabled">;
