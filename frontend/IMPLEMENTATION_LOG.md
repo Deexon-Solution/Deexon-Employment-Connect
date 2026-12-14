@@ -639,3 +639,53 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   No shared app files or dependencies changed.
 - The HTTP applicant service returns one page. Use a backend aggregate or pagination before
   relying on the weekly count for larger live datasets.
+
+## 2026-12-14 — Post a job and my jobs (E2)
+
+### Added
+
+- Employer jobs list at `/employer/jobs` with status tabs and counts kept in `?status=`, the
+  verification banner, a desktop table and stacked phone blocks, row actions (View, Edit for
+  drafts and changes-requested jobs, Duplicate, and Close for live jobs behind a danger
+  confirmation), applicant totals linking to the stage-filtered applicants route, loading
+  skeleton rows, per-tab empty states, and an error retry.
+- Four-step post and edit form (Role, Requirements and pay, Accommodation, Review) with a
+  fixed-width column, a sticky live `VacancyCard` preview from 1100px and a `PREVIEW`
+  disclosure below, per-step validation against `vacancyInputSchema`, draft saving at every
+  step, submission only when complete and verified, and confirmation before leaving unsaved
+  changes. Edit prefills from the saved draft input.
+- Job detail at `/employer/jobs/[id]` with a breadcrumb, moderation badge and note, read-only
+  sections, six applicant stage count blocks, status-gated Edit, Duplicate, Close, and Submit
+  actions, and `DEV ONLY` simulated admin approval or changes-requested controls that exist
+  only in development with demo data.
+- Seven employer shots in `scripts/audit-pages.json` (jobs, drafts tab, actions menu, new job,
+  phone preview, job detail, and job edit). All four new employer pages export
+  `instant = false`.
+
+### Validation
+
+- Typechecked after each build step (list, form, detail). Route type generation, lint with
+  zero warnings, typecheck, formatting, and the production build all pass.
+- Browser QA (39 checks, no console or page errors) covered tab counts and URL state, keyboard
+  menu use, the full posting flow including deducted-amount and distance validation, review
+  edit links, the submit confirmation, demo approval followed by the job appearing on public
+  vacancies in the same session, closing a live job, draft save and reopen, simulated changes
+  requested with its note, the unsaved-changes guard, and overflow at 1440px, 960px, and 390px.
+- Production check (9 checks) signed up a fresh employer, submitted verification, and confirmed
+  the pending dashboard and a pending job show no `DEV ONLY` controls, while an unverified
+  employer sees submit disabled with its reason and verification link.
+- The screenshot audit captured 86 shots with `Problems: No problems found.` QA also fixed a
+  missing form provider, inclusion switches that recorded no answer until toggled, the
+  submitted-toast timing under strict remounting, and a full-width phone badge.
+
+### Follow-up
+
+- Stage count blocks link to `/employer/jobs/[id]/applicants`, which is E3 and returns the
+  not-found page until then.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E2.
+- Five new files exceed the roughly 150-line guide in `AGENTS.md` (`job-form-fields.tsx`,
+  `job-form-values.ts`, `job-detail-actions.tsx`, `accommodation-fields.tsx`, and
+  `my-jobs.tsx`). They were left as cohesive units and are flagged here for review.
+- This machine borrowed the cached Chromium through a local `node_modules` shim for QA and the
+  audit because `playwright-core` was not installed; nothing for that is committed.
