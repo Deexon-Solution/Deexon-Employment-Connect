@@ -702,3 +702,45 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   were not touched in E2.
 - This machine borrowed the cached Chromium through a local `node_modules` shim for QA and the
   audit because `playwright-core` was not installed; nothing for that is committed.
+
+## 2026-12-14 — Applicants and interviews (E3)
+
+### Added
+
+- Applicant board at `/employer/applicants` and `/employer/jobs/[id]/applicants` with an all
+  view plus the six pipeline stage tabs, live counts, stage and panel state in
+  `?stage=`/`?applicant=`, a desktop table and stacked phone blocks, job titles on the all-jobs
+  board, empty states per tab, error retry, and job-not-found handling.
+- Applicant side panel on desktop and bottom sheet on phones with the profile header, a compact
+  six-label progress strip, about, skills, accommodation, documents, and interview, offer, and
+  placement details. The footer derives its actions from `lib/status-transitions`: start review,
+  shortlist, not selected with a private note, schedule or reschedule, mark interview completed,
+  and make an offer. Every action refreshes the panel, lists, interviews, offers, placements,
+  jobs, and dashboard.
+- Interview, offer, complete-interview, and rejection dialogs validated with the existing
+  employer schemas; the offer form prefills the role and terms from the job.
+- Interviews at `/employer/interviews` with upcoming and past tabs. Upcoming means the
+  application is still `INTERVIEW_SCHEDULED` and the date is in the future; every other
+  interview, including completed ones with a future date, moves to past. Cards link back to the
+  applicant panel.
+- All three routes export `instant = false`.
+
+### Validation
+
+- Route type generation, lint with zero warnings, typecheck, formatting, and the production
+  build all pass.
+- Browser QA (16 checks at 1440px and 390px, no console or page errors) covered tab counts and
+  URL filtering, the all-jobs table, panel opening, shortlisting, scheduling with date, time,
+  mode, and notes, the upcoming card and its applicant link, marking an interview completed, the
+  prefilled offer, the completed interview moving to past, the placed applicant panel, the phone
+  sheet geometry, rejection with a private note, and the rejected applicant staying in its tab.
+- Screenshot review fixed the panel avatar, which sat against the header instead of the dark
+  cover, and replaced the long seeker progress labels with a compact six-label strip that uses
+  three columns on phones and six in the wider sheet.
+
+### Follow-up
+
+- The placed panel points to `/employer/placements`, which is E4. Only new employer files were
+  added; no shared components, services, types, or dependencies changed in E3.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E3.
