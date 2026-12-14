@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-
 import { useQuery } from "@tanstack/react-query";
 
 import { EmployerLoading } from "@/components/employer/employer-loading";
@@ -14,23 +11,12 @@ import { Breadcrumb, ErrorState, Note, NotFoundState, Toast } from "@/components
 import { getMyVacancy } from "@/services/employer/vacancies";
 import { employerKeys } from "@/services/employer/query-keys";
 import { useAuth } from "@/services/auth";
-import type { PipelineStage } from "@/types";
 
 import { JobDetailActions } from "./job-detail-actions";
 import { JobDetailSections } from "./job-detail-sections";
+import { JobStageCounts } from "./job-stage-counts";
 import { getVacancyTitle } from "./job-tabs";
-
-const STAGE_BLOCK_CLASS_NAME =
-  "grid min-h-24 content-start border border-ink bg-white p-4 " + "hover:bg-surface-sunken";
-
-const STAGE_BLOCKS: Array<{ stage: PipelineStage; label: string }> = [
-  { stage: "NEW", label: "New" },
-  { stage: "SHORTLISTED", label: "Shortlisted" },
-  { stage: "INTERVIEW", label: "Interview" },
-  { stage: "OFFER", label: "Offer" },
-  { stage: "PLACED", label: "Placed" },
-  { stage: "NOT_SELECTED", label: "Not selected" },
-];
+import { useSubmittedToast } from "./use-submitted-toast";
 
 type JobDetailProps = {
   /** Identifies the owned job opened on this page. */
@@ -41,8 +27,7 @@ type JobDetailProps = {
 export function JobDetail({ vacancyId }: JobDetailProps) {
   const { user } = useAuth();
   const { data: profile } = useEmployerProfile(user?.id);
-  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
-  const didReadSubmittedRef = useRef(false);
+  const { submittedMessage, dismissSubmittedMessage } = useSubmittedToast();
   const keys = user ? employerKeys.forUser(user.id) : null;
 
   const {
@@ -56,24 +41,6 @@ export function JobDetail({ vacancyId }: JobDetailProps) {
     queryFn: () => getMyVacancy(vacancyId),
     enabled: Boolean(user),
   });
-
-  useEffect(() => {
-    const parameters = new URLSearchParams(window.location.search);
-    if (parameters.get("submitted") !== "1") {
-      return;
-    }
-    const frame = window.requestAnimationFrame(() => {
-      if (didReadSubmittedRef.current) {
-        return;
-      }
-      didReadSubmittedRef.current = true;
-      setSubmittedMessage("Submitted for review. We'll tell you when it's live.");
-      window.history.replaceState({}, "", window.location.pathname);
-    });
-    return () => {
-      window.cancelAnimationFrame(frame);
-    };
-  }, []);
 
   if (!user || isPending) {
     return <EmployerLoading label="Loading this job" />;
@@ -122,36 +89,13 @@ export function JobDetail({ vacancyId }: JobDetailProps) {
         </Note>
       )}
       <JobDetailSections vacancy={vacancy} />
-      <section aria-label="Applicants by stage" className="grid gap-3">
-        <h2 className="label-caps border-b-2 border-ink pb-2 text-[11px] font-bold">
-          Applicants by stage
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {STAGE_BLOCKS.map((block) => {
-            const count = vacancy.applicantCounts[block.stage];
-            const jobHref = `${EMPLOYER_ROUTES.jobs}/${encodeURIComponent(vacancy.id)}`;
-            const applicantsHref = `${jobHref}/applicants?stage=${block.stage}`;
-            return (
-              <Link
-                key={block.stage}
-                href={applicantsHref}
-                prefetch={false}
-                aria-label={`${count} applicants at the ${block.label} stage`}
-                className={STAGE_BLOCK_CLASS_NAME}
-              >
-                <span className="font-display text-[34px] leading-none">{count}</span>
-                <span className="label-caps mt-2 text-[11px] font-bold">{block.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      <JobStageCounts vacancy={vacancy} />
       <JobDetailActions
         vacancy={vacancy}
         userId={user.id}
         isVerified={profile?.verificationStatus === "VERIFIED"}
       />
-      <Toast message={submittedMessage ?? undefined} onDismiss={() => setSubmittedMessage(null)} />
+      <Toast message={submittedMessage ?? undefined} onDismiss={dismissSubmittedMessage} />
     </div>
   );
 }

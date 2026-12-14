@@ -678,14 +678,27 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
   missing form provider, inclusion switches that recorded no answer until toggled, the
   submitted-toast timing under strict remounting, and a full-width phone badge.
 
+### Review fixes
+
+- Fixed the unsaved-changes guard: it now pushes a history entry only while the form is dirty and
+  consumes that entry after a save or submit. Pristine Back leaves the form immediately, while
+  Back with edits still opens the leave dialog.
+- Split modules that exceeded the file guide into focused helpers for form values, location,
+  validation, preview projection, submission, watched values, detail actions, the demo panel,
+  jobs list state and empty copy, accommodation sections, stage counts, and the submitted toast.
+- Labelled the accommodation "Included" switches with a fieldset and legend, and gave the jobs
+  list a `role="tabpanel"` that matches the active tab.
+- Re-ran the gates and browser suite after the fixes. Type generation, lint with zero warnings,
+  typecheck, formatting, and the production build pass. The production browser suite passes 26
+  unique checks, including the full posting flow and the Back regression; the three `DEV ONLY`
+  moderation checks are expected to fail in a production build and were confirmed on a
+  development server instead.
+
 ### Follow-up
 
 - Stage count blocks link to `/employer/jobs/[id]/applicants`, which is E3 and returns the
   not-found page until then.
 - The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
   were not touched in E2.
-- Five new files exceed the roughly 150-line guide in `AGENTS.md` (`job-form-fields.tsx`,
-  `job-form-values.ts`, `job-detail-actions.tsx`, `accommodation-fields.tsx`, and
-  `my-jobs.tsx`). They were left as cohesive units and are flagged here for review.
 - This machine borrowed the cached Chromium through a local `node_modules` shim for QA and the
   audit because `playwright-core` was not installed; nothing for that is committed.

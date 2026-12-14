@@ -6,7 +6,8 @@ import { Button, Note } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { accommodationRows } from "@/lib/vacancy-labels";
 
-import { joinJobLocation, projectJobAccommodation } from "./job-form-values";
+import { joinJobLocation } from "./job-form-location";
+import { projectJobAccommodation } from "./job-preview-values";
 import type { JobFormValues } from "./job-form-values";
 
 type ReviewSectionProps = {

@@ -27,30 +27,28 @@ export function useUnsavedChangesGuard(options: UnsavedChangesGuardOptions): Uns
   const { isDirty, fallbackHref } = options;
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const bypassRef = useRef(false);
-
-  useEffect(() => {
-    window.history.pushState({ employerJobForm: true }, "");
-  }, []);
+  const hasGuardEntryRef = useRef(false);
 
   useEffect(() => {
     if (!isDirty) {
+      // A saved form owns no guard entry, so Back should work immediately again.
+      if (hasGuardEntryRef.current && !bypassRef.current) {
+        hasGuardEntryRef.current = false;
+        window.history.back();
+      }
+      hasGuardEntryRef.current = false;
       return;
+    }
+
+    // Push once when the form first becomes dirty so Back can be intercepted.
+    if (!hasGuardEntryRef.current) {
+      window.history.pushState({ employerJobForm: true }, "");
+      hasGuardEntryRef.current = true;
     }
 
     /** Warns before the tab or window closes with unsaved changes. */
     function handleBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault();
-    }
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, [isDirty]);
-
-  useEffect(() => {
-    if (!isDirty) {
-      return;
     }
 
     /** Holds browser Back on the form until the leave choice is made. */
@@ -62,8 +60,10 @@ export function useUnsavedChangesGuard(options: UnsavedChangesGuardOptions): Uns
       setPendingHref(fallbackHref);
     }
 
+    window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("popstate", handlePopState);
     return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("popstate", handlePopState);
     };
   }, [fallbackHref, isDirty]);
@@ -117,6 +117,7 @@ export function useUnsavedChangesGuard(options: UnsavedChangesGuardOptions): Uns
   /** Confirms a held navigation and returns its destination. */
   function confirmLeave() {
     bypassRef.current = true;
+    hasGuardEntryRef.current = false;
     const href = pendingHref;
     setPendingHref(null);
     return href;

@@ -3,7 +3,7 @@
 import { VacancyCard } from "@/components/vacancies";
 import { getEmployer } from "@/services/seeker";
 
-import { buildPreviewVacancy } from "./job-form-values";
+import { buildPreviewVacancy } from "./job-preview-values";
 import type { JobFormValues } from "./job-form-values";
 
 type JobPreviewProps = {
