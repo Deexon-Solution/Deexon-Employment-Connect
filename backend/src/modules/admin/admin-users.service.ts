@@ -23,7 +23,7 @@ export async function listUsers(input: {
 }> {
   const users = await prisma.user.findMany({
     where: input.search ? { email: { contains: input.search, mode: "insensitive" } } : {},
-    orderBy: [{ email: "asc" }, { id: "asc" }],
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     include: {
       roles: { select: { role: true } },
     },

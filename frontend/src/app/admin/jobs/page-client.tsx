@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { JobPanel } from "@/components/admin/job-panel";
+import { JobCard, JobTableRow } from "@/components/admin/job-rows";
 import {
   AdminEmptyState,
   AdminErrorState,
@@ -15,50 +16,32 @@ import {
   LoadMore,
   PageHeader,
   Skeleton,
-  StatusBadge,
   Table,
-  TableCell,
   TableHeaderCell,
   TableRow,
+  Tabs,
   Toast,
 } from "@/components/ui";
-import { formatDate } from "@/lib/format";
 import { adminKeys, listJobsForModeration } from "@/services/admin";
-import type { AdminJob } from "@/types/admin";
 
-/** Renders one job row in the desktop moderation table. */
-function JobTableRow({ job, onSelect }: { job: AdminJob; onSelect: (jobId: string) => void }) {
-  return (
-    <TableRow>
-      <TableCell>
-        <button
-          type="button"
-          onClick={() => onSelect(job.id)}
-          className="min-h-11 text-left font-semibold underline underline-offset-4"
-        >
-          {job.title}
-        </button>
-      </TableCell>
-      <TableCell>{job.employerName}</TableCell>
-      <TableCell>
-        <StatusBadge status={job.employerVerificationStatus} />
-      </TableCell>
-      <TableCell>{job.location}</TableCell>
-      <TableCell>{formatDate(job.updatedAt)}</TableCell>
-    </TableRow>
-  );
-}
+/** The job lists staff can switch between: the review queue, and live jobs to take down. */
+const STATUS_TABS = [
+  { id: "IN_REVIEW", label: "WAITING FOR REVIEW" },
+  { id: "LIVE", label: "LIVE" },
+];
 
-/** Renders jobs waiting for review, oldest first, with a detail panel. */
+/** Renders the review queue (oldest first) or live jobs (newest first), with a detail panel. */
 function JobsView() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const activeStatus = searchParams.get("status") === "LIVE" ? "LIVE" : "IN_REVIEW";
   const selectedId = searchParams.get("job");
   const [toastMessage, setToastMessage] = useState("");
 
   const query = useInfiniteQuery({
-    queryKey: adminKeys.jobs,
-    queryFn: ({ pageParam }) => listJobsForModeration({ cursor: pageParam ?? undefined }),
+    queryKey: [...adminKeys.jobs, activeStatus],
+    queryFn: ({ pageParam }) =>
+      listJobsForModeration({ status: activeStatus, cursor: pageParam ?? undefined }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.pageInfo.hasMore ? (lastPage.pageInfo.nextCursor ?? undefined) : undefined,
@@ -67,19 +50,30 @@ function JobsView() {
   const jobs = query.data?.pages.flatMap((page) => page.items) ?? [];
   const lastPage = query.data?.pages.at(-1);
 
+  /** Switches between the review queue and live jobs, closing any open job. */
+  function handleStatusChange(status: string) {
+    router.replace(`/admin/jobs?status=${status}`, { scroll: false });
+  }
+
   /** Opens one job in the side panel. */
   function handleSelectJob(jobId: string) {
-    router.replace(`/admin/jobs?job=${jobId}`, { scroll: false });
+    router.replace(`/admin/jobs?status=${activeStatus}&job=${jobId}`, { scroll: false });
   }
 
   /** Closes the panel and removes the job from the address. */
   function handleClosePanel() {
-    router.replace("/admin/jobs", { scroll: false });
+    router.replace(`/admin/jobs?status=${activeStatus}`, { scroll: false });
   }
 
   return (
     <div className="grid gap-6">
       <PageHeader eyebrow="DX CONNECT STAFF" title="JOBS" />
+      <Tabs
+        tabs={STATUS_TABS}
+        active={activeStatus}
+        onChange={handleStatusChange}
+        label="Job list"
+      />
       {query.isPending && <AdminListSkeleton />}
       {query.isError && (
         <AdminErrorState error={query.error} onRetry={() => void query.refetch()} />
@@ -95,7 +89,7 @@ function JobsView() {
                   <TableHeaderCell>Employer</TableHeaderCell>
                   <TableHeaderCell>Employer status</TableHeaderCell>
                   <TableHeaderCell>Location</TableHeaderCell>
-                  <TableHeaderCell>Waiting since</TableHeaderCell>
+                  <TableHeaderCell>Last updated</TableHeaderCell>
                 </TableRow>
               </thead>
               <tbody>
@@ -107,21 +101,7 @@ function JobsView() {
           </div>
           <div className="grid gap-3 sm:hidden">
             {jobs.map((job) => (
-              <button
-                key={job.id}
-                type="button"
-                onClick={() => handleSelectJob(job.id)}
-                className="grid gap-2 border border-border bg-white p-4 text-left"
-              >
-                <span className="font-semibold">{job.title}</span>
-                <span className="text-sm text-secondary">
-                  {job.employerName} · {job.location}
-                </span>
-                <span className="flex items-center gap-2">
-                  <StatusBadge status={job.employerVerificationStatus} />
-                  <span className="text-[13px] text-muted">{formatDate(job.updatedAt)}</span>
-                </span>
-              </button>
+              <JobCard key={job.id} job={job} onSelect={handleSelectJob} />
             ))}
           </div>
           <LoadMore

@@ -50,6 +50,14 @@ export const adminEmployerHistorySchema = z.object({
 /** Validates the employer detail payload opened in the side panel. */
 export const adminEmployerDetailSchema = z.object({
   employer: adminEmployerSchema,
+  business: z.object({
+    registrationNumber: z.string().nullable(),
+    industry: z.string().nullable(),
+    description: z.string().nullable(),
+    address: z.string().nullable(),
+    state: z.string().nullable(),
+    website: z.string().nullable(),
+  }),
   documents: z.array(adminEmployerDocumentSchema),
   history: z.array(adminEmployerHistorySchema),
 });
@@ -159,7 +167,13 @@ export const dashboardCountsSchema = z.object({
   oldestWaiting: z.object({
     verification: oldestWaitingSchema,
     moderation: oldestWaitingSchema,
-    reports: oldestWaitingSchema,
+    reports: z
+      .object({
+        id: z.string(),
+        kind: z.enum(["reviews", "listings"]).optional(),
+        createdAt: z.string(),
+      })
+      .nullable(),
   }),
 });
 

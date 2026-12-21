@@ -31,6 +31,23 @@ export function EmployerSummaryFields({ detail }: { detail: AdminEmployerDetail 
         <DetailField label="Last updated" value={formatDate(employer.updatedAt)} />
         <DetailField label="Verification note" value={employer.verificationNote ?? ""} />
       </div>
+      <EmployerBusinessFields business={detail.business} />
+    </div>
+  );
+}
+
+/** Renders the business profile fields staff check before verifying. */
+function EmployerBusinessFields({ business }: { business: AdminEmployerDetail["business"] }) {
+  return (
+    <div className="grid gap-4">
+      <div className="grid grid-cols-2 gap-4">
+        <DetailField label="Registration number" value={business.registrationNumber ?? ""} />
+        <DetailField label="Industry" value={business.industry ?? ""} />
+        <DetailField label="State" value={business.state ?? ""} />
+        <DetailField label="Website" value={business.website ?? ""} />
+      </div>
+      <DetailField label="Address" value={business.address ?? ""} />
+      <DetailField label="Description" value={business.description ?? ""} />
     </div>
   );
 }

@@ -141,7 +141,11 @@ export default function AdminDashboard() {
             }
             waiting={oldest.moderation}
           />
-          <OldestQueueItem title="Reports" href="/admin/reports" waiting={oldest.reports} />
+          <OldestQueueItem
+            title="Reports"
+            href={`/admin/reports?kind=${oldest.reports?.kind ?? "reviews"}`}
+            waiting={oldest.reports}
+          />
         </div>
       ) : (
         <AdminEmptyState />

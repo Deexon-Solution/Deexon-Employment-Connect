@@ -10,7 +10,7 @@ export type DashboardCounts = {
   oldestWaiting: {
     verification: { id: string; createdAt: string } | null;
     moderation: { id: string; createdAt: string } | null;
-    reports: { id: string; createdAt: string } | null;
+    reports: { id: string; kind: "reviews" | "listings"; createdAt: string } | null;
   };
 };
 
@@ -84,11 +84,7 @@ export async function getDashboardCounts(): Promise<DashboardCounts> {
       orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
       select: { id: true, createdAt: true },
     }),
-    prisma.reviewReport.findFirst({
-      where: { status: "OPEN" },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, createdAt: true },
-    }),
+    findOldestOpenReport(),
   ]);
 
   return {
@@ -106,8 +102,33 @@ export async function getDashboardCounts(): Promise<DashboardCounts> {
         ? { id: oldestJob.id, createdAt: oldestJob.createdAt.toISOString() }
         : null,
       reports: oldestReport
-        ? { id: oldestReport.id, createdAt: oldestReport.createdAt.toISOString() }
+        ? {
+            id: oldestReport.id,
+            kind: oldestReport.kind,
+            createdAt: oldestReport.createdAt.toISOString(),
+          }
         : null,
     },
   };
+}
+
+/** Finds the oldest open report across review and listing reports, with which list it is in. */
+async function findOldestOpenReport() {
+  const oldestFirst = [{ createdAt: "asc" as const }, { id: "asc" as const }];
+  const [review, listing] = await Promise.all([
+    prisma.reviewReport.findFirst({
+      where: { status: "OPEN" },
+      orderBy: oldestFirst,
+      select: { id: true, createdAt: true },
+    }),
+    prisma.listingReport.findFirst({
+      where: { status: "OPEN" },
+      orderBy: oldestFirst,
+      select: { id: true, createdAt: true },
+    }),
+  ]);
+  if (!listing || (review && review.createdAt <= listing.createdAt)) {
+    return review ? { ...review, kind: "reviews" as const } : null;
+  }
+  return { ...listing, kind: "listings" as const };
 }

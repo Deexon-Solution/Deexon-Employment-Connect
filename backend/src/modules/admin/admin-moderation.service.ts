@@ -18,8 +18,12 @@ export type ModeratedJob = {
   updatedAt: string;
 };
 
-/** Lists jobs awaiting review, oldest first, with the employer's name and verification status. */
+/**
+ * Lists jobs for moderation with the employer's name and verification status: the review queue
+ * oldest first, or live jobs newest first so staff can find one to take down.
+ */
 export async function listJobsForModeration(input: {
+  status: "IN_REVIEW" | "LIVE";
   limit: number;
   cursor?: string | null;
 }): Promise<{
@@ -27,9 +31,9 @@ export async function listJobsForModeration(input: {
   pageInfo: { nextCursor: string | null; hasMore: boolean; total?: number };
 }> {
   const jobs = await prisma.job.findMany({
-    where: { status: "IN_REVIEW" },
+    where: { status: input.status },
     include: { employer: { select: { name: true, verificationStatus: true } } },
-    orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+    orderBy: [{ updatedAt: input.status === "LIVE" ? "desc" : "asc" }, { id: "asc" }],
   });
   const items = jobs.map((job) => ({
     id: job.id,

@@ -34,7 +34,7 @@ function accountGroups(user: User) {
     [
       {
         label: "Dashboard",
-        href: user.activeRole === "employer" ? "/employer" : "/admin/approvals",
+        href: user.activeRole === "employer" ? "/employer" : "/admin",
       },
     ],
     [

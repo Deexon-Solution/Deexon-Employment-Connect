@@ -32,6 +32,22 @@ export type AdminEmployer = {
   updatedAt: string;
 };
 
+/** The business profile fields staff check before verifying an employer. */
+export type AdminEmployerBusiness = {
+  /** CAC registration number, when supplied. */
+  registrationNumber: string | null;
+  /** Industry the business works in. */
+  industry: string | null;
+  /** The business's own description. */
+  description: string | null;
+  /** Street address. */
+  address: string | null;
+  /** Nigerian state. */
+  state: string | null;
+  /** Website address, when supplied. */
+  website: string | null;
+};
+
 /** Represents one signed verification document in the employer panel. */
 export type AdminEmployerDocument = {
   /** Unique document identifier. */
@@ -70,6 +86,8 @@ export type AdminEmployerHistory = {
 export type AdminEmployerDetail = {
   /** Employer summary fields. */
   employer: AdminEmployer;
+  /** Business profile fields staff check before verifying. */
+  business: AdminEmployerBusiness;
   /** Verification documents with signed links. */
   documents: AdminEmployerDocument[];
   /** Past admin decisions for this employer. */
@@ -262,8 +280,14 @@ export type DashboardCounts = {
     /** Oldest job waiting for moderation. */
     moderation: OldestWaiting | null;
     /** Oldest report waiting for review. */
-    reports: OldestWaiting | null;
+    reports: OldestReport | null;
   };
+};
+
+/** The oldest open report and which report list it is in. */
+export type OldestReport = OldestWaiting & {
+  /** The report list to open: review reports or listing reports. */
+  kind?: "reviews" | "listings";
 };
 
 /** Represents one user row in the admin users list. */

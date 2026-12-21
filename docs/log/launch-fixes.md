@@ -56,6 +56,24 @@ conflict was `frontend/IMPLEMENTATION_LOG.md`; both sides were kept.
   now reads only its own events.
 - Applicant documents sent `kind`; the screens read `type`. Both are sent now.
 
+## Admin screens (A1) merged
+
+`feat/admin-screens` (commit `6cc4adc`, built by OpenCode) is merged in with no conflicts; it only
+changed its allowed files. Fixes for the items it flagged:
+
+- `GET /v1/admin/jobs?status=LIVE` lists live jobs (newest first); the jobs page has WAITING FOR
+  REVIEW and LIVE tabs, so staff can find a job to take down.
+- The admin employer detail sends `business` (registration number, industry, description,
+  address, state, website), shown in the employer panel.
+- The dashboard's oldest waiting report covers listing reports too and links to the right tab.
+- The users list is newest first.
+- The account menu sends admins to `/admin`.
+- Not changed, because the screens already handle them: `IN_REVIEW` vs `PENDING_REVIEW`, and the
+  document rejection field `reason`.
+
+Checked: backend 145/145 tests; frontend lint, typecheck, format and build; all 10 admin replies
+from the live API parse with the admin screens' schemas (signed in as the demo admin).
+
 ## For the lead
 
 - Run `npx.cmd prisma migrate deploy` (or `npm.cmd run db:migrate`) after pulling, then reseed if

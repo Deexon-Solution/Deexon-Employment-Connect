@@ -20,6 +20,16 @@ export type AdminEmployerSummary = {
   updatedAt: Date;
 };
 
+/** The business profile fields staff check before verifying an employer. */
+export type AdminEmployerBusiness = {
+  registrationNumber: string | null;
+  industry: string | null;
+  description: string | null;
+  address: string | null;
+  state: string | null;
+  website: string | null;
+};
+
 export type AdminEmployerDocument = {
   id: string;
   name: string;
@@ -110,6 +120,7 @@ async function countEmployerDocuments(ownerUserIds: string[]) {
 /** Returns one employer's verification profile with documents, signed links and decision history. */
 export async function getEmployerForVerification(employerId: string): Promise<{
   employer: AdminEmployerSummary;
+  business: AdminEmployerBusiness;
   documents: AdminEmployerDocument[];
   history: AdminEmployerHistory[];
 }> {
@@ -128,6 +139,12 @@ export async function getEmployerForVerification(employerId: string): Promise<{
       verificationNote: true,
       suspendedAt: true,
       updatedAt: true,
+      registrationNumber: true,
+      industry: true,
+      description: true,
+      address: true,
+      state: true,
+      website: true,
     },
   });
   if (!employer) {
@@ -178,6 +195,14 @@ export async function getEmployerForVerification(employerId: string): Promise<{
       suspendedAt: employer.suspendedAt,
       documentCount: documents.length,
       updatedAt: employer.updatedAt,
+    },
+    business: {
+      registrationNumber: employer.registrationNumber,
+      industry: employer.industry,
+      description: employer.description,
+      address: employer.address,
+      state: employer.state,
+      website: employer.website,
     },
     documents: documentRows,
     history: actions.map((action) => ({

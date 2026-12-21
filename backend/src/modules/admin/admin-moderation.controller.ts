@@ -16,7 +16,7 @@ import {
   requestJobChangesSchema,
   rejectJobSchema,
   takeDownJobSchema,
-  adminListQuerySchema,
+  adminJobQuerySchema,
 } from "./admin.schemas.js";
 
 type Auth = { auth?: { user: { id: string } } };
@@ -60,10 +60,10 @@ function parseParams<T>(schema: ZodType<T>, input: unknown): T {
   }
 }
 
-/** Lists jobs awaiting review, oldest first, with the employer's name and verification status. */
+/** Lists jobs in review (default) or live jobs, as the `status` query asks. */
 export const listJobs: RequestHandler = async (req, res) => {
-  const query = parseBody(adminListQuerySchema, req.query);
-  const result = await listJobsForModeration({ limit: query.limit, cursor: query.cursor });
+  const query = parseBody(adminJobQuerySchema, req.query);
+  const result = await listJobsForModeration(query);
   res.status(200).json(result);
 };
 

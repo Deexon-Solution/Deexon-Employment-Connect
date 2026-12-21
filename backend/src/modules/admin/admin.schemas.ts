@@ -89,6 +89,13 @@ export const adminListQuerySchema = z.object({
   cursor: z.string().optional(),
 });
 
+/** Query for the admin jobs list: the review queue by default, or live jobs to take down. */
+export const adminJobQuerySchema = z.object({
+  status: z.enum(["IN_REVIEW", "LIVE"]).default("IN_REVIEW"),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().optional(),
+});
+
 /** Query for the reports queue, filtered by report status. */
 export const adminReportQuerySchema = z.object({
   status: z.enum(["OPEN", "RESOLVED", "DISMISSED"]).optional(),
