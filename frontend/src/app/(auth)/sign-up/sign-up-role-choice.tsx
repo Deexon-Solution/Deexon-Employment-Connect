@@ -45,12 +45,12 @@ export function SignUpRoleChoice() {
             <label
               key={choice.value}
               className={cn(
-                "relative grid cursor-pointer content-start gap-2 bg-surface p-5",
+                "relative grid cursor-pointer content-start gap-2 rounded-[20px] bg-surface-raised p-5",
                 "focus-within:outline-2 focus-within:outline-focus-ring",
                 "focus-within:outline-offset-2",
                 selected
-                  ? "border-2 border-border"
-                  : "border border-border hover:bg-surface-raised",
+                  ? "border-2 border-ink shadow-card"
+                  : "border border-border hover:border-[#bdb4a6]",
               )}
             >
               <input

@@ -192,7 +192,7 @@ export default function EmployerProfileClient() {
 
       <section className="mt-[48px]">
         <h2 className="m-0 font-display text-[28px] leading-none">
-          OPEN JOBS ({openVacancies.length})
+          Open jobs ({openVacancies.length})
         </h2>
         <div
           className="mt-6 grid gap-[22px]"

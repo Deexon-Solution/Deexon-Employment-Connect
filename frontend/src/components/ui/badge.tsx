@@ -21,7 +21,7 @@ type StatusTone = "outline" | "gold" | "ink" | "success" | "neutral" | "dashed" 
 type LegacyStatusTone = StatusTone | "info" | "warning";
 
 const tones: Record<StatusTone, string> = {
-  outline: "border border-border bg-surface-raised text-ink",
+  outline: "border border-border/80 bg-surface-raised text-ink",
   gold: "bg-accent-soft text-accent-soft-text",
   ink: "bg-ink text-white",
   success: "bg-[var(--tone-success-soft)] text-[var(--tone-success-text)]",
@@ -106,7 +106,7 @@ export function StatusBadge({ status, tone }: { status: string; tone?: LegacySta
   return (
     <span
       className={cn(
-        "inline-flex px-2.5 py-1.5 label-caps text-[11px] font-bold",
+        "inline-flex rounded-full px-3 py-1.5 label-caps text-[11px] font-bold",
         tones[appearance],
       )}
     >

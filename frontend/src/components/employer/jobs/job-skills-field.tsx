@@ -73,7 +73,7 @@ export function JobSkillsField() {
         onKeyDown={handleSkillKeyDown}
       />
       {suggestions.length > 0 && (
-        <div className="border border-border p-2">
+        <div className="rounded-[14px] border border-border p-2">
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}

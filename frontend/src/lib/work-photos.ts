@@ -34,6 +34,7 @@ const PHOTO_SETS: Record<string, WorkPhoto[]> = {
 /** Words in a job's title or category that point to each photo set, checked in order. */
 const KEYWORDS: Array<[string, RegExp]> = [
   ["healthcare", /care|nurs|health|clinic|hospital|medic|pharm/i],
+  ["general", /teach|tutor|school|lectur|instructor|nanny|trainee/i],
   ["hospitality", /kitchen|chef|cook|food|restaurant|hotel|waiter|catering|hospitality/i],
   ["technology", /develop|engineer|software|tech|data|it |design|analyst|programm/i],
   ["logistics", /warehouse|logistic|driver|delivery|dispatch|operations|store ?keeper|forklift/i],

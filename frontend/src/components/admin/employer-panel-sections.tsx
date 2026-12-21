@@ -62,7 +62,7 @@ export function EmployerDocuments({ detail }: { detail: AdminEmployerDetail }) {
       ) : (
         <ul className="grid gap-2">
           {detail.documents.map((document) => (
-            <li key={document.id} className="border border-border p-3">
+            <li key={document.id} className="rounded-[16px] border border-border/70 p-3">
               <a
                 href={buildDocumentHref(document.url)}
                 target="_blank"
@@ -95,7 +95,7 @@ export function EmployerHistory({ detail }: { detail: AdminEmployerDetail }) {
       ) : (
         <ul className="grid gap-2">
           {detail.history.map((entry) => (
-            <li key={entry.id} className="border border-border p-3 text-sm">
+            <li key={entry.id} className="rounded-[16px] border border-border/70 p-3 text-sm">
               <span className="font-semibold">{entry.action}</span>{" "}
               <span className="text-secondary">· {formatDate(entry.createdAt)}</span>
               {entry.note && <p className="mt-1 text-secondary">{entry.note}</p>}

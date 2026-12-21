@@ -55,7 +55,7 @@ export function UserMobileCard({
     <article className="grid gap-2 rounded-[20px] border border-border/70 bg-white p-4">
       <span className="break-all font-semibold">{adminUser.email}</span>
       <span className="text-sm text-secondary">
-        {adminUser.roles.map(formatAdminStatus).join(", ")} �{" "}
+        {adminUser.roles.map(formatAdminStatus).join(", ")} ·{" "}
         {adminUser.disabledAt ? "Disabled" : "Active"}
       </span>
       <Button

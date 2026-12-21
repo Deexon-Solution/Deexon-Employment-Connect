@@ -4,7 +4,8 @@ import { EMPLOYER_ROUTES } from "@/components/employer/employer-routes";
 import type { EmployerVacancy, PipelineStage } from "@/types";
 
 const STAGE_BLOCK_CLASS_NAME =
-  "grid min-h-24 content-start border border-border bg-white p-4 " + "hover:bg-surface-sunken";
+  "grid min-h-24 content-start rounded-[20px] border border-border/70 bg-white p-4 shadow-card " +
+  "transition-transform hover:-translate-y-0.5";
 
 const STAGE_BLOCKS: Array<{ stage: PipelineStage; label: string }> = [
   { stage: "NEW", label: "New" },

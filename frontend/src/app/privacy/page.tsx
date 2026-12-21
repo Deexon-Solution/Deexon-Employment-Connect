@@ -71,7 +71,7 @@ export default function Privacy() {
                 id={section.id}
                 className="border-b border-border pb-[30px] last:border-b-0"
               >
-                <h2 className="m-0 mb-4 font-body text-[18px] font-bold leading-[1.5] uppercase">
+                <h2 className="m-0 mb-4 font-display text-[28px] leading-tight">
                   {section.number}. {section.heading}
                 </h2>
                 <p className="m-0 text-[15px] leading-[1.7] text-secondary max-w-[42em]">

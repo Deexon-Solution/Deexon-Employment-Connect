@@ -93,7 +93,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               ref={menuButtonRef}
               type="button"
               className={
-                "grid size-11 shrink-0 place-items-center border border-border " +
+                "grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface-raised " +
                 "min-[960px]:hidden"
               }
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}

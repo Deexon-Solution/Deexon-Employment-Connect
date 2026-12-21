@@ -127,7 +127,7 @@ function ApplicantBlock({ applicant, showJob, onSelect }: ApplicantBlockProps) {
     <button
       type="button"
       className={cn(
-        "grid min-h-11 gap-2 border border-border bg-white p-4 text-left",
+        "grid min-h-11 gap-2 rounded-[20px] border border-border/70 bg-white p-4 text-left shadow-card",
         "hover:bg-surface-sunken",
       )}
       onClick={() => onSelect(applicant.application.id)}

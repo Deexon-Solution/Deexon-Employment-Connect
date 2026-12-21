@@ -88,7 +88,7 @@ export default function ExportsPageClient() {
           </Field>
         </div>
         {errorMessage && (
-          <p role="alert" className="border border-danger bg-white px-3 py-2 text-sm text-danger">
+          <p role="alert" className="rounded-[14px] border border-danger bg-white px-3 py-2 text-sm text-danger">
             {errorMessage}
           </p>
         )}
@@ -96,7 +96,7 @@ export default function ExportsPageClient() {
           {EXPORT_OPTIONS.map((option) => (
             <div
               key={option.kind}
-              className="flex flex-wrap items-center justify-between gap-3 border border-border p-4"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-border/70 bg-surface p-4"
             >
               <div>
                 <p className="font-semibold">{option.title}</p>

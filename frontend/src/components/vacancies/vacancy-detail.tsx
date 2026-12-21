@@ -6,7 +6,8 @@ import Link from "next/link";
 import { ApplyDialog } from "@/components/vacancies/apply-dialog";
 import { ReportDialog } from "@/components/vacancies/report-dialog";
 import { VacancySections } from "@/components/vacancies/vacancy-sections";
-import { Avatar, Breadcrumb, Button, Note, Toast, VerifiedMark } from "@/components/ui";
+import { Avatar, Breadcrumb, Button, CoverPhoto, Note, Toast, VerifiedMark } from "@/components/ui";
+import { coverPhotoFor } from "@/lib/city-photos";
 import { formatDate, formatReviewCount } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel } from "@/lib/vacancy-labels";
@@ -85,7 +86,12 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
         <Breadcrumb items={[{ label: "Find jobs", href: listHref }, { label: vacancy.title }]} />
         <div className="mt-6 grid gap-8 min-[960px]:grid-cols-[minmax(0,720px)_340px] min-[960px]:justify-between min-[960px]:gap-12">
           <main className="min-w-0">
-            <div className="relative h-[130px] bg-card min-[640px]:h-[170px]">
+            <div className="relative">
+              <CoverPhoto
+                src={coverPhotoFor(employer)}
+                alt={`${employer.location || "City"} view`}
+                className="h-[150px] min-[640px]:h-[200px]"
+              />
               <div className="absolute -bottom-9 left-[22px] rounded-full ring-[5px] ring-white min-[640px]:hidden">
                 <Avatar initials={initials(employer.name)} alt={employer.name} size={72} />
               </div>

@@ -213,7 +213,7 @@ export function Header() {
           <button
             ref={menuButtonRef}
             type="button"
-            className="grid size-11 shrink-0 place-items-center border border-border"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface-raised"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="public-mobile-menu"

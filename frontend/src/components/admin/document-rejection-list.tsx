@@ -40,7 +40,7 @@ export function DocumentRejectionList({
         const rejection = rejections.find((entry) => entry.documentId === document.id);
         const isRejected = Boolean(rejection);
         return (
-          <div key={document.id} className="grid gap-2 border border-border p-3">
+          <div key={document.id} className="grid gap-2 rounded-[16px] border border-border/70 p-3">
             <Checkbox
               label={document.name}
               checked={isRejected}
