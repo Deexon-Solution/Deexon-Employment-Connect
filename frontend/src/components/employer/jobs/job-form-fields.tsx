@@ -116,7 +116,7 @@ export function JobFormFields({
             </div>
           </details>
         </div>
-        <aside className="sticky top-24 hidden min-[1100px]:block">
+        <aside className="sticky top-28 hidden min-[1100px]:block">
           <JobPreview
             values={values}
             employerId={employerId}

@@ -71,7 +71,7 @@ export function AccountMenuDialog({
   }
 
   const accountDetails = (
-    <div className={mode === "mobile" ? "px-5 py-4" : "border-b border-border p-4"}>
+    <div className={mode === "mobile" ? "px-4 pb-3 pt-1" : "border-b border-border p-4"}>
       <p className="text-[15px] font-semibold leading-5">{fullName}</p>
       <p className="mt-1 break-all text-[13px] leading-5 text-secondary">{user.email}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@ export function AccountMenuDialog({
           onClick={onSwitchProfile}
           className={
             mode === "mobile"
-              ? "mt-3 text-[13px] font-semibold tracking-[.12em] underline underline-offset-4"
+              ? "mt-3 text-[14px] font-semibold underline underline-offset-4"
               : "mt-3 text-[13px] font-semibold text-secondary underline underline-offset-4"
           }
         >
@@ -119,7 +119,7 @@ export function AccountMenuDialog({
                 onClick={closeAfterNavigation}
                 className={
                   mode === "mobile"
-                    ? "block w-full border-b border-border px-5 py-4 text-left text-[13px] font-semibold uppercase tracking-[.12em]"
+                    ? "flex min-h-12 w-full items-center rounded-[16px] px-4 text-left text-[15px] font-semibold text-secondary transition-colors hover:bg-surface hover:text-ink"
                     : "flex h-12 items-center px-4 text-[14px] hover:bg-surface"
                 }
               >
@@ -134,7 +134,7 @@ export function AccountMenuDialog({
         onClick={onSignOut}
         className={
           mode === "mobile"
-            ? "w-full bg-ink px-5 py-4 text-left text-[13px] font-semibold uppercase tracking-[.12em] text-white"
+            ? "mt-2 flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#2a2826]"
             : "flex h-12 w-full items-center border-t border-border px-4 text-left text-[14px] text-danger hover:bg-surface"
         }
       >

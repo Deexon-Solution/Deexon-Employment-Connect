@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import {
+  MOBILE_LINK,
+  MOBILE_LINK_ACTIVE,
+  NAV_PILL,
+  NAV_PILL_ACTIVE,
+} from "@/components/layout/nav-styles";
 import { cn } from "@/components/ui/cn";
 
 import { EMPLOYER_ROUTES } from "./employer-routes";
@@ -35,13 +41,11 @@ export function EmployerNavLinks({ isMobile = false, onNavigate }: EmployerNavLi
         prefetch={href === EMPLOYER_ROUTES.dashboard ? undefined : false}
         aria-current={isCurrent ? "page" : undefined}
         onClick={onNavigate}
-        className={cn(
-          "label-caps flex min-h-11 items-center hover:underline hover:underline-offset-[6px]",
+        className={
           isMobile
-            ? "border-b border-border px-5 py-4 text-[13px] tracking-[.12em]"
-            : "border-l border-border px-2.5 min-[1140px]:px-4",
-          isCurrent && "underline underline-offset-[6px]",
-        )}
+            ? cn(MOBILE_LINK, isCurrent && MOBILE_LINK_ACTIVE)
+            : cn(NAV_PILL, isCurrent && NAV_PILL_ACTIVE)
+        }
       >
         {label}
       </Link>

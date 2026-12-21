@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 
 import { BrandLogo } from "@/components/layout/brand-logo";
-import { ButtonLink, Skeleton } from "@/components/ui";
+import { FloatingHeader } from "@/components/layout/floating-header";
+import { NAV_TRACK } from "@/components/layout/nav-styles";
+import { Badge, ButtonLink, Skeleton } from "@/components/ui";
 import type { User } from "@/types";
 
 import { EmployerAccountMenu } from "./employer-account-menu";
@@ -19,23 +21,16 @@ type EmployerHeaderProps = {
 /** Adapts the seeker-style top bar to employer navigation and phone widths. */
 export function EmployerHeader({ user, onLeave }: EmployerHeaderProps) {
   return (
-    <header className="relative border-b border-border bg-background">
-      <div className="container-page flex max-w-[1344px] items-center justify-between gap-4 py-4">
+    <FloatingHeader>
+      <div className="flex items-center justify-between gap-4 py-2 pl-5 pr-2 sm:pl-6">
         <div className="flex shrink-0 items-center gap-4">
           <div className="[&_a]:gap-2 [&_a>span]:text-xl">
             <BrandLogo href={EMPLOYER_ROUTES.dashboard} />
           </div>
-          <span
-            className={
-              "hidden border-l border-border pl-3 text-[10px] tracking-[.16em] " +
-              "text-secondary min-[960px]:block"
-            }
-          >
-            EMPLOYER
-          </span>
+          <Badge className="hidden shrink-0 min-[960px]:inline-flex">Employer</Badge>
         </div>
         <div className="hidden min-w-0 items-center gap-3 min-[960px]:flex min-[1140px]:gap-4">
-          <nav aria-label="Employer" className="flex items-center">
+          <nav aria-label="Employer" className={NAV_TRACK}>
             <Suspense>
               <EmployerNavLinks />
             </Suspense>
@@ -47,7 +42,7 @@ export function EmployerHeader({ user, onLeave }: EmployerHeaderProps) {
           >
             Post a job
           </ButtonLink>
-          <div className="min-w-0 border-l border-border pl-3 min-[1140px]:pl-4">
+          <div className="min-w-0">
             {user ? (
               <EmployerAccountMenu user={user} onLeave={onLeave} />
             ) : (
@@ -57,6 +52,6 @@ export function EmployerHeader({ user, onLeave }: EmployerHeaderProps) {
         </div>
         {user ? <EmployerMobileMenu onLeave={onLeave} /> : null}
       </div>
-    </header>
+    </FloatingHeader>
   );
 }

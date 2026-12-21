@@ -97,6 +97,8 @@
 }
 html {
   background: var(--background);
+  /* Keeps jump-to-section targets clear of the floating top bar. */
+  scroll-padding-top: 104px;
 }
 body {
   margin: 0;

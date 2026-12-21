@@ -4,19 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/layout/account-menu";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ButtonLink } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+
+import { FloatingHeader } from "./floating-header";
+import {
+  MENU_BUTTON,
+  MOBILE_LINK,
+  MOBILE_LINK_ACTIVE,
+  MOBILE_PANEL,
+  NAV_PILL,
+  NAV_PILL_ACTIVE,
+  NAV_TRACK,
+} from "./nav-styles";
 import { useAuth } from "@/services/auth";
 
 const links = [
-  { label: "FIND JOBS", href: "/vacancies" },
-  { label: "HOW IT WORKS", href: "/#about" },
-  { label: "SAFETY", href: "/safety" },
-  { label: "EMPLOYERS", href: "/employers" },
+  { label: "Find jobs", href: "/vacancies" },
+  { label: "How it works", href: "/#about" },
+  { label: "Safety", href: "/safety" },
+  { label: "Employers", href: "/employers" },
 ];
 const mobileFocusReturnKey = "dx-connect-public-menu-focus-return";
 
@@ -45,12 +56,7 @@ function HeaderLink({
       href={href}
       aria-current={current ? "page" : undefined}
       onClick={onClick}
-      className={cn(
-        "flex min-h-11 items-center border-l border-border px-[18px] label-caps text-secondary",
-        "hover:text-ink",
-        current && "text-ink underline underline-offset-[6px]",
-        className,
-      )}
+      className={cn(NAV_PILL, current && NAV_PILL_ACTIVE, className)}
     >
       {label}
     </Link>
@@ -74,7 +80,7 @@ function HeaderLinkList({
       onClick={onClick}
       className={
         mobile
-          ? "min-h-0 border-l-0 border-b border-border px-5 py-4 !text-[13px] font-semibold !tracking-[.12em]"
+          ? cn(MOBILE_LINK, isCurrentPage(pathname, link.href) && MOBILE_LINK_ACTIVE)
           : undefined
       }
     />
@@ -147,48 +153,38 @@ export function Header() {
   }
 
   return (
-    <header className="w-full border-b border-border bg-background">
+    <FloatingHeader>
       <Suspense fallback={null}>
         <RestoreFocusOnNavigation />
       </Suspense>
-      <div className="container-page flex items-center gap-[18px] py-4">
+      <div className="flex items-center gap-3 py-2 pl-5 pr-2 sm:pl-6">
         <div className="flex min-w-0 items-center gap-[18px]">
           <BrandLogo />
-          <div className="hidden border-l border-border pl-[14px] text-[10px] leading-[1.5] tracking-[.14em] text-secondary min-[1100px]:block">
-            JOBS · ACCOMMODATION
-            <br />
-            VERIFIED EMPLOYERS
-          </div>
         </div>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center min-[960px]:flex">
-          <Suspense fallback={<HeaderLinkList pathname="" />}>
-            <ActiveHeaderLinks />
-          </Suspense>
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-2 min-[960px]:flex">
+          <div className={NAV_TRACK}>
+            <Suspense fallback={<HeaderLinkList pathname="" />}>
+              <ActiveHeaderLinks />
+            </Suspense>
+          </div>
           {isLoading ? (
             <span
               role="status"
               aria-label="Restoring account"
-              className="ml-[18px] inline-block h-10 w-24 animate-pulse bg-surface-sunken"
+              className="ml-2 inline-block h-10 w-24 animate-pulse rounded-full bg-surface-sunken"
             />
           ) : user ? (
-            <div className="ml-[18px] border-l border-border pl-[18px]">
+            <div className="ml-1 pl-1">
               <AccountMenu />
             </div>
           ) : (
             <>
-              <Link
-                href="/sign-in"
-                className="flex min-h-11 items-center border-l border-border px-[18px] label-caps text-secondary hover:text-ink"
-              >
-                SIGN IN
+              <Link href="/sign-in" className={NAV_PILL}>
+                Sign in
               </Link>
-              <ButtonLink
-                href="/sign-up"
-                variant="primary"
-                className="!min-h-11 !gap-[10px] !px-[18px]"
-              >
-                SIGN UP →
+              <ButtonLink href="/sign-up" variant="primary" className="!min-h-11 !gap-[10px] !px-5">
+                Sign up →
               </ButtonLink>
             </>
           )}
@@ -199,37 +195,37 @@ export function Header() {
             <span
               role="status"
               aria-label="Restoring account"
-              className="inline-block h-10 w-20 animate-pulse bg-surface-sunken"
+              className="inline-block h-10 w-20 animate-pulse rounded-full bg-surface-sunken"
             />
           ) : !user ? (
             <ButtonLink
               href="/sign-up"
               variant="primary"
-              className="hidden !min-h-11 !gap-[10px] !px-[18px] min-[520px]:inline-flex"
+              className="hidden !min-h-11 !gap-[10px] !px-5 min-[520px]:inline-flex"
             >
-              SIGN UP →
+              Sign up →
             </ButtonLink>
           ) : null}
           <button
             ref={menuButtonRef}
             type="button"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-border bg-surface-raised"
+            className={MENU_BUTTON}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="public-mobile-menu"
             onClick={() => setOpen((value) => !value)}
           >
-            <Menu className="size-5" aria-hidden="true" />
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav
-          id="public-mobile-menu"
-          aria-label="Mobile main"
-          className="menu-in border-t border-border bg-surface min-[960px]:hidden"
-        >
+        <nav id="public-mobile-menu" aria-label="Mobile main" className={MOBILE_PANEL}>
           <Suspense fallback={<HeaderLinkList pathname="" onClick={closeMenu} mobile />}>
             <ActiveHeaderLinks onClick={closeMenu} mobile />
           </Suspense>
@@ -237,33 +233,29 @@ export function Header() {
             <span
               role="status"
               aria-label="Restoring account"
-              className="m-5 inline-block h-10 w-24 animate-pulse bg-surface-sunken"
+              className="m-3 inline-block h-10 w-24 animate-pulse rounded-full bg-surface-sunken"
             />
           ) : user ? (
-            <div className="border-b border-border px-5 py-3">
+            <div className="mt-1 border-t border-border/60 px-2 pt-3">
               <AccountMenu mode="mobile" onNavigate={closeMenu} />
             </div>
           ) : (
             <>
-              <Link
-                href="/sign-in"
-                onClick={closeMenu}
-                className="block border-b border-border px-5 py-4 text-[13px] font-semibold tracking-[.12em]"
-              >
-                SIGN IN
+              <Link href="/sign-in" onClick={closeMenu} className={MOBILE_LINK}>
+                Sign in
               </Link>
               <ButtonLink
                 href="/sign-up"
                 variant="primary"
                 onClick={closeMenu}
-                className="flex w-full justify-start px-5 py-4 !text-[13px] font-semibold !tracking-[.12em]"
+                className="mx-2 mt-1 w-auto"
               >
-                SIGN UP →
+                Sign up →
               </ButtonLink>
             </>
           )}
         </nav>
       )}
-    </header>
+    </FloatingHeader>
   );
 }

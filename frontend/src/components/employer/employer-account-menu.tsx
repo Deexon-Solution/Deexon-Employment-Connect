@@ -46,7 +46,7 @@ export function EmployerAccountMenu({ user, onLeave }: EmployerAccountMenuProps)
         <span aria-hidden="true">
           <Avatar initials={initials} size={32} />
         </span>
-        <span className="label-caps truncate text-[11px]">{nameWords.join(" ")}</span>
+        <span className="truncate text-[13.5px] font-semibold">{nameWords.join(" ")}</span>
         <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
       </button>
       {isOpen && (

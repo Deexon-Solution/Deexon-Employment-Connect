@@ -106,3 +106,13 @@ from the live API parse with the admin screens' schemas (signed in as the demo a
 - New `TRUST_PROXY` setting (set `1` on Render) so visitor addresses are read correctly.
 - Tests: `tests/csrf-agent.ts` makes test clients send the CSRF token like the website;
   new `tests/session-hardening.test.ts`. Backend: 150/150.
+
+## Floating navigation (21 Dec 2026)
+- New `components/layout/floating-header.tsx`: a rounded bar that sits below the top edge,
+  stays on screen while scrolling, and casts a deeper shadow once the page moves.
+- New `components/layout/nav-styles.ts`: shared pill links, link track, phone menu panel
+  and menu button styles.
+- Used by the public, seeker, employer and admin headers. Links are in sentence case; phone
+  menus open inside the bar with rounded rows and a full-width sign-out button.
+- Sticky side panels moved to `top-28`, and `scroll-padding-top` added, so nothing hides
+  under the bar.

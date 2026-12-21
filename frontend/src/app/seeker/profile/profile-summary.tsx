@@ -32,7 +32,7 @@ export function ProfileSummary({
   const next = completeness.missing[0];
 
   return (
-    <aside className="min-[960px]:sticky min-[960px]:top-6 min-[960px]:self-start">
+    <aside className="min-[960px]:sticky min-[960px]:top-28 min-[960px]:self-start">
       <Avatar initials={initials(profile.fullName)} size={72} alt={profile.fullName} />
       <h2 className="mt-4 font-display text-[28px] leading-none">{profile.fullName}</h2>
       <p className="mt-1 text-sm text-secondary">{profile.location || "Add your city"}</p>

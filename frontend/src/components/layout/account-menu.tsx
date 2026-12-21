@@ -125,7 +125,7 @@ export function AccountMenu({
         className="flex min-h-11 items-center gap-[10px] text-left"
       >
         <Avatar initials={initials(fullName)} size={32} alt={`${fullName} initials`} />
-        <span className="hidden max-w-32 truncate label-caps min-[960px]:block">
+        <span className="hidden max-w-32 truncate text-[13.5px] font-semibold min-[960px]:block">
           {shortName(fullName)}
         </span>
         <ChevronDown className="size-[14px]" aria-hidden="true" />

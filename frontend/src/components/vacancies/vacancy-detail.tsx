@@ -146,7 +146,7 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
           </main>
 
           <aside className="hidden min-[960px]:block">
-            <div className="sticky top-6 rounded-[20px] border border-border/70 bg-white p-[22px]">
+            <div className="sticky top-28 rounded-[20px] border border-border/70 bg-white p-[22px]">
               <div className="grid gap-3 text-[14px]">
                 <p className="font-semibold">
                   {pay.amount} / {pay.period}
