@@ -20,6 +20,21 @@ export const saved = new Set<string>(["vac-1", "vac-5"]);
 const demoInbox = [...notifications];
 const seekerInboxes = new Map<string, Notification[]>();
 
+/** Records both sides as confirmed for placements that start confirmed in the fixtures. */
+function seedPlacementConfirmations() {
+  const confirmations = new Map<string, Partial<Record<keyof PlacementConfirmations, string>>>();
+  for (const { placement } of applications) {
+    if (!placement?.confirmed || !placement.confirmedAt) {
+      continue;
+    }
+    confirmations.set(placement.id, {
+      employer: placement.confirmedAt,
+      seeker: placement.confirmedAt,
+    });
+  }
+  return confirmations;
+}
+
 export const store: {
   profile: SeekerProfile;
   applications: Application[];
@@ -39,7 +54,7 @@ export const store: {
     inbox.unshift(notification);
     seekerInboxes.set(userId, inbox);
   },
-  placementConfirmations: new Map(),
+  placementConfirmations: seedPlacementConfirmations(),
 };
 
 export function currentUserId() {

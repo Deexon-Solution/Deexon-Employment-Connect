@@ -25,6 +25,7 @@ export const employerKeys = {
       placements: [...scope, "placements"] as const,
       reviewablePlacements: [...scope, "reviewable-placements"] as const,
       workerReviews: [...scope, "worker-reviews"] as const,
+      notificationPreferences: [...scope, "notification-preferences"] as const,
     };
   },
 };

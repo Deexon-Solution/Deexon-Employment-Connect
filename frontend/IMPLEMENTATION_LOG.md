@@ -738,3 +738,158 @@ is a 404 on this branch until `feature/employer-ui` is merged; that is expected.
 
 - `getEmployer()`/`getSavedIds()` remain synchronous cache-based lookups because `vacancy.employer` and `vacancy.saved` are embedded in API responses (contract risks 1 and 9); `app/employers/[id]/page-client.tsx` was only unwrapped to match the new `Page` return type.
 - No backend code changed. No `app/employer/`, `components/employer/`, or `app/admin/` screen code changed.
+
+## 2026-12-14 — Post a job and my jobs (E2)
+
+### Added
+
+- Employer jobs list at `/employer/jobs` with status tabs and counts kept in `?status=`, the
+  verification banner, a desktop table and stacked phone blocks, row actions (View, Edit for
+  drafts and changes-requested jobs, Duplicate, and Close for live jobs behind a danger
+  confirmation), applicant totals linking to the stage-filtered applicants route, loading
+  skeleton rows, per-tab empty states, and an error retry.
+- Four-step post and edit form (Role, Requirements and pay, Accommodation, Review) with a
+  fixed-width column, a sticky live `VacancyCard` preview from 1100px and a `PREVIEW`
+  disclosure below, per-step validation against `vacancyInputSchema`, draft saving at every
+  step, submission only when complete and verified, and confirmation before leaving unsaved
+  changes. Edit prefills from the saved draft input.
+- Job detail at `/employer/jobs/[id]` with a breadcrumb, moderation badge and note, read-only
+  sections, six applicant stage count blocks, status-gated Edit, Duplicate, Close, and Submit
+  actions, and `DEV ONLY` simulated admin approval or changes-requested controls that exist
+  only in development with demo data.
+- Seven employer shots in `scripts/audit-pages.json` (jobs, drafts tab, actions menu, new job,
+  phone preview, job detail, and job edit). All four new employer pages export
+  `instant = false`.
+
+### Validation
+
+- Typechecked after each build step (list, form, detail). Route type generation, lint with
+  zero warnings, typecheck, formatting, and the production build all pass.
+- Browser QA (39 checks, no console or page errors) covered tab counts and URL state, keyboard
+  menu use, the full posting flow including deducted-amount and distance validation, review
+  edit links, the submit confirmation, demo approval followed by the job appearing on public
+  vacancies in the same session, closing a live job, draft save and reopen, simulated changes
+  requested with its note, the unsaved-changes guard, and overflow at 1440px, 960px, and 390px.
+- Production check (9 checks) signed up a fresh employer, submitted verification, and confirmed
+  the pending dashboard and a pending job show no `DEV ONLY` controls, while an unverified
+  employer sees submit disabled with its reason and verification link.
+- The screenshot audit captured 86 shots with `Problems: No problems found.` QA also fixed a
+  missing form provider, inclusion switches that recorded no answer until toggled, the
+  submitted-toast timing under strict remounting, and a full-width phone badge.
+
+### Review fixes
+
+- Fixed the unsaved-changes guard: it now pushes a history entry only while the form is dirty and
+  consumes that entry after a save or submit. Pristine Back leaves the form immediately, while
+  Back with edits still opens the leave dialog.
+- Split modules that exceeded the file guide into focused helpers for form values, location,
+  validation, preview projection, submission, watched values, detail actions, the demo panel,
+  jobs list state and empty copy, accommodation sections, stage counts, and the submitted toast.
+- Labelled the accommodation "Included" switches with a fieldset and legend, and gave the jobs
+  list a `role="tabpanel"` that matches the active tab.
+- Re-ran the gates and browser suite after the fixes. Type generation, lint with zero warnings,
+  typecheck, formatting, and the production build pass. The production browser suite passes 26
+  unique checks, including the full posting flow and the Back regression; the three `DEV ONLY`
+  moderation checks are expected to fail in a production build and were confirmed on a
+  development server instead.
+
+### Follow-up
+
+- Stage count blocks link to `/employer/jobs/[id]/applicants`, which is E3 and returns the
+  not-found page until then.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E2.
+- This machine borrowed the cached Chromium through a local `node_modules` shim for QA and the
+  audit because `playwright-core` was not installed; nothing for that is committed.
+
+## 2026-12-14 — Applicants and interviews (E3)
+
+### Added
+
+- Applicant board at `/employer/applicants` and `/employer/jobs/[id]/applicants` with an all
+  view plus the six pipeline stage tabs, live counts, stage and panel state in
+  `?stage=`/`?applicant=`, a desktop table and stacked phone blocks, job titles on the all-jobs
+  board, empty states per tab, error retry, and job-not-found handling.
+- Applicant side panel on desktop and bottom sheet on phones with the profile header, a compact
+  six-label progress strip, about, skills, accommodation, documents, and interview, offer, and
+  placement details. The footer derives its actions from `lib/status-transitions`: start review,
+  shortlist, not selected with a private note, schedule or reschedule, mark interview completed,
+  and make an offer. Every action refreshes the panel, lists, interviews, offers, placements,
+  jobs, and dashboard.
+- Interview, offer, complete-interview, and rejection dialogs validated with the existing
+  employer schemas; the offer form prefills the role and terms from the job.
+- Interviews at `/employer/interviews` with upcoming and past tabs. Upcoming means the
+  application is still `INTERVIEW_SCHEDULED` and the date is in the future; every other
+  interview, including completed ones with a future date, moves to past. Cards link back to the
+  applicant panel.
+- All three routes export `instant = false`.
+
+### Validation
+
+- Route type generation, lint with zero warnings, typecheck, formatting, and the production
+  build all pass.
+- Browser QA (16 checks at 1440px and 390px, no console or page errors) covered tab counts and
+  URL filtering, the all-jobs table, panel opening, shortlisting, scheduling with date, time,
+  mode, and notes, the upcoming card and its applicant link, marking an interview completed, the
+  prefilled offer, the completed interview moving to past, the placed applicant panel, the phone
+  sheet geometry, rejection with a private note, and the rejected applicant staying in its tab.
+- Screenshot review fixed the panel avatar, which sat against the header instead of the dark
+  cover, and replaced the long seeker progress labels with a compact six-label strip that uses
+  three columns on phones and six in the wider sheet.
+
+### Follow-up
+
+- The placed panel points to `/employer/placements`, which is E4. Only new employer files were
+  added; no shared components, services, types, or dependencies changed in E3.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E3.
+
+## 2026-12-14 — Offers, placements, reviews, company and settings (E4)
+
+### Added
+
+- Offers at `/employer/offers` with waiting, accepted and declined tabs and live counts. Each
+  card shows the applicant, job, recorded terms and start date, plus a confirm-placement action
+  once the applicant accepts. Tabs stay in the URL so a refresh keeps the chosen view.
+- Placements at `/employer/placements` with to-confirm and confirmed tabs. A card shows each
+  side's confirmation, explains the remaining step, links to the applicant panel, and confirms
+  the start through a dialog. The success toast lives on the page so it stays visible after the
+  card moves to the confirmed tab.
+- Reviews at `/employer/reviews` with to-review and written tabs. The review dialog validates a
+  1–5 rating, a comment and a description of the worker's skills or performance, then moves the
+  placement to written. Written reviews show their rating, comment, notes and date.
+- Company at `/employer/company` with the seeker-facing identity card, verification mark, star
+  rating, business details, verification documents and a link to the public profile.
+- Settings at `/employer/settings` with the account summary, role switching and sign-out, the
+  employer profile list, four notification toggles saved through the settings service, and a
+  data-request dialog that names the Nigeria Data Protection Act.
+- Employer notification settings service (`src/services/employer/settings`) with mock and HTTP
+  adapters for `NEW_APPLICANT`, `OFFER_ANSWERED`, `INTERVIEW_REMINDER` and
+  `PLACEMENT_CONFIRMED`, matching types and schemas, and a notification-preferences query key.
+- All five routes export `instant = false`.
+
+### Fixes
+
+- Seeded placements now start confirmed on both sides in the shared store, and a later seeker
+  confirmation no longer implies that the employer has confirmed. This fixes the employer
+  placement card showing a one-sided confirmation as complete.
+
+### Validation
+
+- Route type generation, lint with zero warnings, typecheck, formatting, and the production
+  build all pass.
+- Browser QA (22 checks at 1440px and 390px, no console or page errors) covered the E2 and E3
+  regressions, offer tabs and cards, the placements tabs and review link, worker review
+  validation and submission, company details and public link, payment-free employer copy,
+  settings account and toggles, saving preferences, the data dialog, and the full
+  seeker-accept → seeker-confirm → employer-confirm → worker-review loop across demo accounts.
+- Screenshot review confirmed the desktop and phone layouts for offers, placements, reviews,
+  company and settings.
+
+### Follow-up
+
+- The seeker offer card keeps its existing payment wording; no shared seeker copy changed in E4.
+- The mobile offers tabs scroll horizontally at 390px; the shared `Tabs` component already
+  supports that, so no shared change was needed.
+- The global focus-ring fix still needs separate approval; `globals.css` and `components/ui`
+  were not touched in E4.

@@ -6,6 +6,8 @@ import type {
   EmployerDashboard,
   EmployerDocument,
   EmployerDocumentInput,
+  EmployerNotificationChoice,
+  EmployerNotificationPreference,
   EmployerProfile,
 } from "@/types";
 import { dateValue } from "./employer-dates";
@@ -77,3 +79,28 @@ export const employerDashboardSchema = z.object({
   }),
   attention: z.array(z.object({ kind: z.string(), label: z.string(), href: z.string() })),
 }) satisfies z.ZodType<EmployerDashboard>;
+
+/** Validates the hiring updates that can send an employer notification. */
+export const employerNotificationEventSchema = z.enum([
+  "NEW_APPLICANT",
+  "OFFER_ANSWERED",
+  "INTERVIEW_REMINDER",
+  "PLACEMENT_CONFIRMED",
+]);
+
+/** Validates one employer notification preference returned by the API. */
+export const employerNotificationPreferenceSchema = z.object({
+  event: employerNotificationEventSchema,
+  label: z.string().trim().min(1),
+  enabled: z.boolean(),
+  explanation: z.string().optional(),
+}) satisfies z.ZodType<EmployerNotificationPreference>;
+
+/** Validates the on-off choice sent when saving notification preferences. */
+export const employerNotificationChoiceSchema = z.object({
+  event: employerNotificationEventSchema,
+  enabled: z.boolean(),
+}) satisfies z.ZodType<EmployerNotificationChoice>;
+
+/** Validates the full saved list of employer notification preferences. */
+export const employerNotificationPreferencesSchema = z.array(employerNotificationPreferenceSchema);
