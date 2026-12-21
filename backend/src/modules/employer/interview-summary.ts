@@ -1,3 +1,4 @@
+import { lagosParts } from "../../lib/lagos-time.js";
 /** A flattened interview view shared by the employer's list and detail responses. */
 export type InterviewSummary = {
   id: string;
@@ -21,8 +22,7 @@ export function serializeInterview(interview: {
   return {
     id: interview.id,
     applicationId: interview.applicationId,
-    date: interview.scheduledAt.toISOString(),
-    time: interview.scheduledAt.toISOString().slice(11, 16),
+    ...lagosParts(interview.scheduledAt),
     mode: interview.mode,
     notes: interview.notes ?? "",
     status: interview.status,

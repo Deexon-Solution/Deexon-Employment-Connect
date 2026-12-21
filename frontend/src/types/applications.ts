@@ -39,6 +39,8 @@ export type Review = {
   status: ReviewStatus;
   createdAt: string;
   role?: string;
+  /** Sent by the API on the seeker's own reviews so the list can name the business. */
+  employerName?: string;
 };
 export type Notification = {
   id: string;

@@ -9,11 +9,10 @@ import {
   scheduleInterview,
   markInterviewCompleted,
   makeOffer,
-  listOffers,
+  makeListApplicantsWith,
   confirmPlacementAsEmployer,
   listPlacements,
 } from "./applicants.controller.js";
-import { listInterviews } from "./interviews.service.js";
 import {
   employerApplicantQuerySchema,
   interviewSchema,
@@ -28,8 +27,8 @@ applicantsRouter.use(requireAuth);
 applicantsRouter.use(requireRole("EMPLOYER"));
 
 applicantsRouter.get("/", validate(employerApplicantQuerySchema, "query"), listApplicants);
-applicantsRouter.get("/interviews", listInterviews);
-applicantsRouter.get("/offers", listOffers);
+applicantsRouter.get("/interviews", makeListApplicantsWith("interview"));
+applicantsRouter.get("/offers", makeListApplicantsWith("offer"));
 applicantsRouter.get("/placements", listPlacements);
 applicantsRouter.get("/:id", getApplicant);
 applicantsRouter.patch("/:id/status", validate(moveApplicationSchema), moveApplication);

@@ -1,15 +1,11 @@
 import type { ApplicationStatus } from "../../generated/prisma/enums.js";
-import { ConflictError, InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
+import { InvalidStateTransitionError, NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
 import { recordTransition, canTransition } from "../application/application.transitions.js";
-import { serializeApplicationForEmployer } from "../application/application.serializers.js";
-
-export type PlacementOutput = {
-  application: ReturnType<typeof serializeApplicationForEmployer>;
-  confirmations: { employer: boolean; seeker: boolean };
-  placement: { id: string; confirmed: boolean; confirmedAt?: string };
-};
+import { confirmationUpdate } from "../application/placement-confirmation.js";
+import { getPlacement, type PlacementOutput } from "./placements-list.service.js";
+import { applicationJobInclude } from "../application/application-vacancy.js";
 
 /** Confirms a placement as the employer, only after the seeker accepted the offer. */
 export async function confirmPlacementAsEmployer(
@@ -20,7 +16,7 @@ export async function confirmPlacementAsEmployer(
   const application = await prisma.application.findUnique({
     where: { id: applicationId },
     include: {
-      job: { include: { employer: true } },
+      job: applicationJobInclude,
       offer: { include: { placement: true } },
       events: true,
     },
@@ -31,20 +27,18 @@ export async function confirmPlacementAsEmployer(
   if (!application.offer?.placement) {
     throw new NotFoundError("Placement not found.");
   }
+  const placement = application.offer.placement;
+  if (placement.employerConfirmedAt !== null) {
+    // Confirming twice is harmless: return the placement as it stands.
+    return getPlacement(userId, applicationId);
+  }
   const fromStatus = application.status as ApplicationStatus;
   if (!canTransition(fromStatus, "PLACEMENT")) {
     throw new InvalidStateTransitionError(`The employer can't confirm from ${fromStatus}.`, {
       to: ["Confirm after the seeker accepts the offer."],
     });
   }
-  const placement = application.offer.placement;
-  if (placement.employerConfirmedAt !== null) {
-    throw new ConflictError("This placement is already confirmed by the employer.", {
-      placement: ["The employer already confirmed this placement."],
-    });
-  }
   const placementId = placement.id;
-  const seekerAlreadyConfirmed = placement.seekerConfirmedAt !== null;
   await recordTransition({
     applicationId,
     fromStatus,
@@ -61,31 +55,8 @@ export async function confirmPlacementAsEmployer(
     extraWrites: (tx) =>
       tx.placement.update({
         where: { id: placementId },
-        data: { employerConfirmedAt: new Date() },
+        data: confirmationUpdate("EMPLOYER", placement),
       }),
   });
-  return buildPlacementOutput(application, seekerAlreadyConfirmed);
-}
-
-/** Builds a placement response from a confirmed application and the seeker flag. */
-function buildPlacementOutput(
-  application: Parameters<typeof serializeApplicationForEmployer>[0],
-  seekerAlreadyConfirmed: boolean,
-): PlacementOutput {
-  const placement = application.offer!.placement!;
-  const confirmed = placement.employerConfirmedAt !== null && seekerAlreadyConfirmed;
-  return {
-    application: serializeApplicationForEmployer(
-      application as unknown as Parameters<typeof serializeApplicationForEmployer>[0],
-    ),
-    confirmations: {
-      employer: true,
-      seeker: seekerAlreadyConfirmed,
-    },
-    placement: {
-      id: placement.id,
-      confirmed,
-      confirmedAt: placement.confirmedAt?.toISOString(),
-    },
-  };
+  return getPlacement(userId, applicationId);
 }

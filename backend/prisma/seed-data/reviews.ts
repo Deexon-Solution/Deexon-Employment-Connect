@@ -18,6 +18,12 @@ type ReviewRow = [
   daysAgo: number,
 ];
 
+/** What each employer wrote about the worker's skills or job performance, by review ID. */
+const performanceByReviewId: Record<string, string> = {
+  "review-3": "Ran the kitchen line well and trained two new staff.",
+  "review-4": "Delivered every design on schedule with few revisions.",
+};
+
 const reviewRows: ReviewRow[] = [
   [
     "review-1",
@@ -75,6 +81,7 @@ export const reviews = reviewRows.map(
     rating,
     role,
     comment,
+    performance: performanceByReviewId[id] ?? null,
     status: ReviewStatus.VISIBLE,
     createdAt: daysFromNow(daysAgo),
   }),

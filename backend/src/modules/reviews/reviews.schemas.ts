@@ -17,3 +17,15 @@ export const createReviewSchema = z.object({
 
 /** Parsed review creation body. */
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
+
+/** Body for an employer's review of a worker: adds the worker's skills or job performance. */
+export const createWorkerReviewSchema = createReviewSchema.extend({
+  performance: z
+    .string()
+    .trim()
+    .min(1, "Describe the worker's skills or job performance.")
+    .max(1000, "Performance must be no more than 1,000 characters."),
+});
+
+/** Parsed worker review creation body. */
+export type CreateWorkerReviewInput = z.infer<typeof createWorkerReviewSchema>;

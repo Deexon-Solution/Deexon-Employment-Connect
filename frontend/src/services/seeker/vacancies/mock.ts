@@ -74,6 +74,8 @@ export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (f
   });
 };
 
+export const fetchEmployer: VacancyService["fetchEmployer"] = async (id) => getEmployer(id);
+
 export const getEmployer: VacancyService["getEmployer"] = (id) => {
   const employer = employers.find((item) => item.id === id);
   if (!employer) throw new NotFoundError("Employer not found.");

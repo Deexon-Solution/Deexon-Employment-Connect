@@ -22,7 +22,7 @@ export const createReview: ReviewService["createReview"] = async (input) =>
 
 export const listReviewablePlacements: ReviewService["listReviewablePlacements"] = async () => {
   const data = await apiRequest(
-    "/v1/me/reviewable-placements",
+    "/v1/me/reviews/reviewable-placements",
     undefined,
     reviewablePlacementListResponseSchema,
   );

@@ -1,5 +1,6 @@
 import { apiRequest } from "@/lib/api";
 import { NotFoundError } from "@/lib/errors";
+import { employerSchema } from "@/schemas/data";
 import {
   matchPageSchema,
   savedResponseSchema,
@@ -113,6 +114,16 @@ export const listSavedVacancies: VacancyService["listSavedVacancies"] = async (
 export const getEmployer: VacancyService["getEmployer"] = (id) => {
   const employer = employerCache.get(id);
   if (!employer) throw new NotFoundError("Employer not found.");
+  return employer;
+};
+
+export const fetchEmployer: VacancyService["fetchEmployer"] = async (id) => {
+  const employer = await apiRequest(
+    `/v1/employers/${encodeURIComponent(id)}`,
+    undefined,
+    employerSchema,
+  );
+  employerCache.set(employer.id, employer);
   return employer;
 };
 

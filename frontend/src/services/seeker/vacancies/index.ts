@@ -20,6 +20,9 @@ export const listSavedVacancies: VacancyService["listSavedVacancies"] = USE_API
 export const getEmployer: VacancyService["getEmployer"] = USE_API
   ? http.getEmployer
   : mock.getEmployer;
+export const fetchEmployer: VacancyService["fetchEmployer"] = USE_API
+  ? http.fetchEmployer
+  : mock.fetchEmployer;
 export const getSavedIds: VacancyService["getSavedIds"] = USE_API
   ? http.getSavedIds
   : mock.getSavedIds;

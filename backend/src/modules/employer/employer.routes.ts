@@ -6,6 +6,11 @@ import { validate } from "../../middleware/validate.js";
 import { employerVacancyRouter } from "../vacancy/vacancy.routes.js";
 import { applicantsRouter } from "./applicants.routes.js";
 import {
+  getDashboard,
+  getNotificationPreferences,
+  putNotificationPreferences,
+} from "./employer-extras.controller.js";
+import {
   addEmployerDocument,
   getDocumentUrl,
   getMyEmployer,
@@ -21,7 +26,10 @@ export const employerRouter = Router();
 employerRouter.use(requireAuth);
 employerRouter.use(requireRole("EMPLOYER"));
 
+employerRouter.get("/dashboard", getDashboard);
 employerRouter.get("/me", getMyEmployer);
+employerRouter.get("/me/notification-preferences", getNotificationPreferences);
+employerRouter.put("/me/notification-preferences", putNotificationPreferences);
 employerRouter.put("/me", validate(businessSetupSchema), updateMyEmployer);
 employerRouter.post("/me/documents", uploadSingleFile, addEmployerDocument);
 employerRouter.get(

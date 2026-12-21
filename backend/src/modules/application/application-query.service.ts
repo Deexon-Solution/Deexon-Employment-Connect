@@ -3,6 +3,7 @@ import { NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { serializeApplicationForSeeker } from "./application.serializers.js";
 import { seekerApplicationInclude, type SeekerApplication } from "./application-types.js";
+import { applicationJobInclude } from "./application-vacancy.js";
 
 /** Finds one of the seeker's own applications by id, or 404. */
 export async function findSeekerApplication(
@@ -27,7 +28,7 @@ export async function listApplications(
   const applications = await prisma.application.findMany({
     where: { seekerId: userId, ...(input.status ? { status: input.status } : {}) },
     include: {
-      job: { include: { employer: true } },
+      job: applicationJobInclude,
       events: { orderBy: { createdAt: "asc" } },
     },
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],

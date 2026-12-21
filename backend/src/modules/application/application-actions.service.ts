@@ -3,6 +3,7 @@ import { InvalidStateTransitionError, NotFoundError, ValidationError } from "../
 import { prisma } from "../../lib/prisma.js";
 import { recordTransition, canTransition } from "./application.transitions.js";
 import { serializeApplicationForSeeker } from "./application.serializers.js";
+import { confirmationUpdate } from "./placement-confirmation.js";
 import { findSeekerApplication } from "./application-query.service.js";
 import { seekerApplicationInclude } from "./application-types.js";
 import type { SeekerApplication } from "./application-types.js";
@@ -134,7 +135,7 @@ export async function confirmPlacement(userId: string, id: string) {
     extraWrites: (tx) =>
       tx.placement.update({
         where: { id: placementId },
-        data: { seekerConfirmedAt: new Date() },
+        data: confirmationUpdate("SEEKER", placement),
       }),
   });
   return reloadApplication(id);

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PublicShell } from "@/components/shells";
 import { isNotFoundError } from "@/lib/errors";
 import { pageMetadata } from "@/lib/metadata";
-import { getEmployer } from "@/services/seeker";
+import { fetchEmployer } from "@/services/seeker";
 import type { Metadata } from "next";
 
 import EmployerProfileClient from "./page-client";
@@ -15,7 +15,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
-    const employer = getEmployer(id);
+    const employer = await fetchEmployer(id);
     return pageMetadata(
       `${employer.name} — DX Connect`,
       `Open jobs and worker reviews for ${employer.name} in ${employer.location}.`,

@@ -1,17 +1,8 @@
 import { NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { requireEmployerForUser } from "./employer-context.js";
-import { serializeInterview, type InterviewSummary } from "./interview-summary.js";
-
-/** Lists the employer's upcoming and past interviews across their vacancies. */
-export async function listInterviews(userId: string): Promise<InterviewSummary[]> {
-  const employer = await requireEmployerForUser(userId);
-  const interviews = await prisma.interview.findMany({
-    where: { application: { job: { employerId: employer.id } } },
-    orderBy: { scheduledAt: "asc" },
-  });
-  return interviews.map((interview) => serializeInterview(interview));
-}
+import { serializeInterview } from "./interview-summary.js";
+import { applicationJobInclude } from "../application/application-vacancy.js";
 
 /** Returns the interview for one of the employer's applications, or 404. */
 export async function getInterview(userId: string, applicationId: string) {
@@ -19,7 +10,7 @@ export async function getInterview(userId: string, applicationId: string) {
   const interview = await prisma.interview.findUnique({
     where: { applicationId },
     include: {
-      application: { include: { job: { include: { employer: true } } } },
+      application: { include: { job: applicationJobInclude } },
     },
   });
   if (!interview || interview.application.job.employerId !== employer.id) {

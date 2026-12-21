@@ -7,13 +7,14 @@ import { recordTransition, canTransition } from "../application/application.tran
 import { serializeApplicant } from "../application/application.serializers.js";
 import { stageToStatuses } from "./pipeline.js";
 import { type EmployerApplicantQuery, type MoveApplicationInput } from "./applicants.schemas.js";
+import { applicationJobInclude } from "../application/application-vacancy.js";
 
 const allowedMoves = ["UNDER_REVIEW", "SHORTLISTED", "REJECTED"] as const;
 
 /** Relations loaded for an applicant, including the seeker profile and documents. */
-function applicantInclude() {
+export function applicantInclude() {
   return {
-    job: { include: { employer: true } },
+    job: applicationJobInclude,
     events: true,
     interview: true,
     offer: { include: { placement: true } },
@@ -84,7 +85,7 @@ export async function moveApplication(
   const employer = await employerFor(userId);
   const application = await prisma.application.findUnique({
     where: { id: applicationId },
-    include: { job: { include: { employer: true } } },
+    include: { job: applicationJobInclude },
   });
   if (!application || application.job.employerId !== employer.id) {
     throw new NotFoundError("Applicant not found.");

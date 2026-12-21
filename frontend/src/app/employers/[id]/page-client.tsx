@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Avatar, Modal, RatingMarks, VerifiedMark } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancies/vacancy-card";
-import { getEmployer, listEmployerReviews, listVacancies } from "@/services/seeker";
+import { fetchEmployer, listEmployerReviews, listVacancies } from "@/services/seeker";
 import { isNotFoundError } from "@/lib/errors";
 import { formatReviewCount } from "@/lib/format";
 import type { Employer, Review, Vacancy } from "@/types";
@@ -109,22 +109,11 @@ export default function EmployerProfileClient() {
   const [openVacancies, setOpenVacancies] = useState<Vacancy[]>([]);
   const [error, setError] = useState<Error | null>(null);
 
-  // A missing employer must surface as a 404, not an empty page, so guard here
-  // during render (runs on the server as well as the client).
-  try {
-    getEmployer(id);
-  } catch (err) {
-    if (isNotFoundError(err)) {
-      notFound();
-    }
-    throw err;
-  }
-
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const employer = getEmployer(id);
+        const employer = await fetchEmployer(id);
         if (!cancelled) setEmployer(employer);
         const [reviewList, allVacancies] = await Promise.all([
           listEmployerReviews(id),
@@ -149,10 +138,11 @@ export default function EmployerProfileClient() {
   }, [id]);
 
   if (error) {
-    if ((error as { name?: string }).name === "NotFoundError") {
+    // A missing business is a 404 page; any other failure goes to the error page.
+    if (isNotFoundError(error)) {
       notFound();
     }
-    setEmployer(null);
+    throw error;
   }
 
   if (!employer) {

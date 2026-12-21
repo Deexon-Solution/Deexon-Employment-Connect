@@ -15,6 +15,7 @@ import {
   loadSeekerForApply,
   profileMissingFields,
 } from "./application-apply.helpers.js";
+import { applicationJobInclude } from "./application-vacancy.js";
 
 /** Validates and returns the attached CV document id, or null when none was chosen. */
 async function resolveCvDocument(cvDocumentId: string | undefined, userId: string) {
@@ -135,7 +136,7 @@ export async function apply(
   const full = await prisma.application.findUnique({
     where: { id: createdId },
     include: {
-      job: { include: { employer: true } },
+      job: applicationJobInclude,
       events: { orderBy: { createdAt: "asc" } },
     },
   });

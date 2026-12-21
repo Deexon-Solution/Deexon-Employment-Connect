@@ -67,21 +67,23 @@ export async function markAllNotificationsRead(userId: string, role: ActiveRole)
   return { updated: result.count };
 }
 
-/** Creates the default preference rows for a user that has none yet. */
+/** Creates any missing seeker preference rows for the user, keeping saved choices. */
 async function ensurePreferences(userId: string): Promise<void> {
-  const existing = await prisma.notificationPreference.count({ where: { userId } });
-  if (existing > 0) {
-    return;
-  }
   await prisma.notificationPreference.createMany({
     data: PREFERENCE_DEFAULTS.map((preference) => ({ ...preference, userId })),
+    skipDuplicates: true,
   });
 }
+
+/** Only the seeker catalog's events; employer rows for the same user stay out of seeker lists. */
+const seekerEvents = { in: PREFERENCE_DEFAULTS.map((item) => item.event) };
 
 /** Lists the user's notification preferences in catalog order. */
 export async function listPreferences(userId: string) {
   await ensurePreferences(userId);
-  const rows = await prisma.notificationPreference.findMany({ where: { userId } });
+  const rows = await prisma.notificationPreference.findMany({
+    where: { userId, event: seekerEvents },
+  });
   const order = new Map(PREFERENCE_DEFAULTS.map((item, index) => [item.event, index]));
   const items = [...rows]
     .sort((a, b) => (order.get(a.event) ?? 99) - (order.get(b.event) ?? 99))

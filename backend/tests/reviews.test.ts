@@ -243,16 +243,27 @@ describe("employer reviews worker", () => {
 
     const reviewable = await employer.get("/v1/employer/reviews/reviewable-placements").expect(200);
     expect(reviewable.body.items).toHaveLength(1);
+    expect(reviewable.body.items[0].confirmations).toEqual({ employer: true, seeker: true });
+    expect(reviewable.body.items[0].seeker.profileId).toBeTruthy();
 
     const created = await employer
       .post("/v1/employer/reviews")
-      .send({ placementId: "placement-review", rating: 4, comment: "Reliable worker." })
+      .send({
+        placementId: "placement-review",
+        rating: 4,
+        comment: "Reliable worker.",
+        performance: "Kept the stock room organised.",
+      })
       .expect(201);
     expect(created.body.rating).toBe(4);
-    expect(created.body.employerId).toBe(employerId);
+    expect(created.body.performance).toBe("Kept the stock room organised.");
+    expect(created.body.seekerProfileId).toBeTruthy();
 
     const mine = await employer.get("/v1/employer/reviews").expect(200);
     expect(mine.body.items).toHaveLength(1);
+    expect(mine.body.pageInfo.total).toBe(1);
+    const after = await employer.get("/v1/employer/reviews/reviewable-placements").expect(200);
+    expect(after.body.items).toHaveLength(0);
   });
 
   it("rejects a body that names a different employer via placement ownership", async () => {
@@ -270,7 +281,12 @@ describe("employer reviews worker", () => {
 
     const res = await another
       .post("/v1/employer/reviews")
-      .send({ placementId: "placement-review", rating: 1, comment: "Not my worker." })
+      .send({
+        placementId: "placement-review",
+        rating: 1,
+        comment: "Not my worker.",
+        performance: "Not applicable.",
+      })
       .expect(404);
     expect(res.body.code).toBe("NOT_FOUND");
   });

@@ -92,6 +92,7 @@ export const reviewResponseSchema = z.object({
   comment: z.string().min(10).max(1000),
   status: z.enum(["VISIBLE", "REPORTED", "HIDDEN", "REMOVED"]),
   createdAt: z.string(),
+  employerName: z.string().optional(),
 });
 
 export const reviewablePlacementSchema = z.object({

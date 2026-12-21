@@ -3,17 +3,29 @@ import { formatDate } from "@/lib/format";
 import { getEmployer } from "@/services/seeker";
 import type { Review } from "@/types";
 
+/** Names the reviewed business: the API sends it; demo data falls back to the employer lookup. */
+function businessName(review: Review): string {
+  if (review.employerName) {
+    return review.employerName;
+  }
+  try {
+    return getEmployer(review.employerId).name;
+  } catch {
+    return "Business";
+  }
+}
+
+/** Lists the seeker's own reviews with rating, status and date. */
 export function ReviewList({ reviews }: { reviews: Review[] }) {
   return (
     <div className="grid gap-4">
       {reviews.map((review) => {
-        const employer = getEmployer(review.employerId);
         return (
           <article key={review.id} className="border border-border bg-surface-raised p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-[24px] uppercase leading-tight">
-                  {employer.name}
+                  {businessName(review)}
                 </h3>
                 <div className="mt-2">
                   <RatingMarks rating={review.rating} />

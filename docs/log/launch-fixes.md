@@ -1,0 +1,64 @@
+# Launch fixes (branch `claude/launch-fixes`)
+
+Built on `feature/backend` with PR #4 (`feature/employer-ui`, E2–E4) merged in. The only merge
+conflict was `frontend/IMPLEMENTATION_LOG.md`; both sides were kept.
+
+## How it was checked
+
+- Backend: lint, typecheck, format check, build and 141/141 tests (20 files) on a local PostgreSQL.
+- Frontend: typegen, lint, typecheck, format check and production build.
+- Live: the demo seeker and demo employer were signed in against the running API, and all 13
+  screens' replies were parsed with the frontend's own Zod schemas. All 13 parse.
+
+## Seeker side (phase 0)
+
+- `apiRequest` now treats a string body as JSON, so every form sends `Content-Type: application/json`
+  (before, forms got 422).
+- The request timeout uses `globalThis.setTimeout`, so server rendering of guest pages no longer
+  crashes on `window`.
+- `GET /v1/me/applications` embeds the full public vacancy (category, accommodation, skills,
+  employer), which the applications, offers and dashboard screens need.
+- The reviewable placements path is `/v1/me/reviews/reviewable-placements`.
+- `GET /v1/me/reviews` sends `employerName`, so the reviews list names the business.
+- The public business page loads the business from `GET /v1/employers/:id` (it read an empty
+  cache before, so a direct visit showed a 404).
+
+## Employer side (B1–B8, S1)
+
+- B1: `GET /v1/employer/applications/interviews` no longer crashes.
+- B2: applicant replies embed the full public vacancy.
+- B3/B4: the interviews and offers lists return paged applicants with `application.interview`
+  or `application.offer`.
+- Scheduling an interview, completing it and making an offer now reply with the applicant, as the
+  screens expect. Confirming a placement replies with the applicant and both confirmations;
+  confirming twice returns the placement instead of 409.
+- B5: `GET /v1/employer/dashboard` (six counts and the attention list; the week is Monday–Sunday in
+  Lagos time).
+- B6: `GET` and `PUT /v1/employer/me/notification-preferences` (four events, all on by default;
+  unknown, repeated or missing events give 422).
+- B7: employer reviewable placements are paged placements.
+- B8: migration `20261221090000_review_performance` adds `Review.performance`; worker reviews
+  require it and return `seekerProfileId`; the list is paged.
+- S1: seeded businesses have a state, so the company page loads for them.
+
+## Bugs found while testing
+
+- The interview time was ignored: the server stored only the date. Date and time are now read as
+  Lagos time (10:00 in Lagos is stored as 09:00 UTC) and shown back in Lagos time.
+- The interview and offer forms send a plain date (`2026-12-23`), which the server refused with 422,
+  so scheduling or offering from the screens always failed. Plain dates are now accepted; interview
+  notes may be empty, as the form allows.
+- Neither side set `Placement.confirmedAt` when both had confirmed, so no real placement ever
+  became reviewable. The second confirmation now sets it.
+- Employer reviews of workers counted towards the business's public star rating and showed on its
+  public page. Only seeker reviews count now.
+- A person with both roles could see employer notification settings in the seeker list. Each side
+  now reads only its own events.
+- Applicant documents sent `kind`; the screens read `type`. Both are sent now.
+
+## For the lead
+
+- Run `npx.cmd prisma migrate deploy` (or `npm.cmd run db:migrate`) after pulling, then reseed if
+  you want the demo data refreshed.
+- Test helpers for the hiring pipeline moved to `backend/tests/pipeline-helpers.ts`.
+- Rules broken on purpose: none. Untouched older lines in edited files were left as they were.

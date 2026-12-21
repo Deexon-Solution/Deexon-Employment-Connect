@@ -11,12 +11,10 @@ import {
   scheduleInterview as scheduleInterviewService,
   markInterviewCompleted as markInterviewCompletedService,
 } from "./interviews.service.js";
-import {
-  makeOffer as makeOfferService,
-  listOffers as listOffersService,
-} from "./offers.service.js";
-import { confirmPlacementAsEmployer as confirmPlacementAsEmployerService } from "./placements.service.js";
+import { makeOffer as makeOfferService } from "./offers.service.js";
+import { confirmPlacementAsEmployer as confirmPlacement } from "./placements.service.js";
 import { listPlacements as listPlacementsService } from "./placements-list.service.js";
+import { type ApplicantListKind, listApplicantsWith } from "./applicant-lists.service.js";
 import { UnauthenticatedError, ValidationError } from "../../lib/errors.js";
 import {
   employerApplicantQuerySchema,
@@ -94,40 +92,37 @@ export const moveApplication: RequestHandler = async (req, res) => {
 export const scheduleInterview: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const input = parseBody(interviewSchema, req.body);
-  const result = await scheduleInterviewService(userId, String(req.params.id), input);
-  res.status(200).json(result);
+  await scheduleInterviewService(userId, String(req.params.id), input);
+  res.status(200).json(await getApplicantService(userId, String(req.params.id)));
 };
 
 /** Marks a scheduled interview as completed. */
 export const markInterviewCompleted: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
-  const result = await markInterviewCompletedService(userId, String(req.params.id));
-  res.status(200).json(result);
+  await markInterviewCompletedService(userId, String(req.params.id));
+  res.status(200).json(await getApplicantService(userId, String(req.params.id)));
 };
 
 /** Makes a job offer to an applicant. */
 export const makeOffer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
   const input = parseBody(offerSchema, req.body);
-  const result = await makeOfferService(userId, String(req.params.id), input);
-  res.status(200).json(result);
+  await makeOfferService(userId, String(req.params.id), input);
+  res.status(200).json(await getApplicantService(userId, String(req.params.id)));
 };
 
-/** Lists the employer's offers. */
-export const listOffers: RequestHandler = async (req, res) => {
-  const userId = authUserId(req);
-  const query = parseQuery(employerApplicantQuerySchema, req.query);
-  const result = await listOffersService(userId, {
-    limit: query.limit,
-    cursor: query.cursor,
-  });
-  res.status(200).json(result);
-};
+/** Lists applicants with an interview or an offer, in the applicant shape, paged. */
+export function makeListApplicantsWith(kind: ApplicantListKind): RequestHandler {
+  return async (req, res) => {
+    const query = parseQuery(employerApplicantQuerySchema, req.query);
+    res.status(200).json(await listApplicantsWith(authUserId(req), kind, query));
+  };
+}
 
 /** Confirms the employer side of a placement. */
 export const confirmPlacementAsEmployer: RequestHandler = async (req, res) => {
   const userId = authUserId(req);
-  const result = await confirmPlacementAsEmployerService(userId, String(req.params.id));
+  const result = await confirmPlacement(userId, String(req.params.id));
   res.status(200).json(result);
 };
 

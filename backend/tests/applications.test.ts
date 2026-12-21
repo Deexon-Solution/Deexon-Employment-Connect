@@ -2,166 +2,17 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.js";
+import {
+  registerSeeker,
+  registerEmployer,
+  verifyEmail,
+  completeEmployer,
+  completeSeekerProfile,
+  createLiveVacancy,
+  shortlistedApplication,
+} from "./pipeline-helpers.js";
 import { prisma } from "../src/lib/prisma.js";
-import { hashToken } from "../src/lib/tokens.js";
 import type { JobStatus, JobType, Prisma } from "../src/generated/prisma/client.js";
-import { randomUUID } from "node:crypto";
-
-const PASSWORD = "Password123!";
-
-let helperCall = 0;
-
-type Agent = ReturnType<typeof request.agent>;
-
-async function registerSeeker(email = "seeker@example.com") {
-  const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Test Seeker", email, password: PASSWORD })
-    .expect(201);
-  return agent;
-}
-
-async function registerEmployer(email = "employer@example.com") {
-  const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register")
-    .send({ role: "employer", businessName: "Acme Care", email, password: PASSWORD })
-    .expect(201);
-  return agent;
-}
-
-async function verifyEmail(agent: Agent, email: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-  const raw = `verify-${randomUUID()}`;
-  await prisma.emailToken.deleteMany({ where: { tokenHash: hashToken(raw) } });
-  await prisma.emailToken.create({
-    data: {
-      userId: user.id,
-      type: "VERIFY_EMAIL",
-      tokenHash: hashToken(raw),
-      expiresAt: new Date(Date.now() + 60_000),
-    },
-  });
-  await agent.post("/v1/auth/email-verification/confirm").send({ token: raw }).expect(200);
-}
-
-async function completeEmployer(agent: Agent) {
-  await agent
-    .put("/v1/employer/me")
-    .send({
-      businessName: "Acme Care",
-      registrationNumber: "RC-1234567",
-      industry: "Healthcare",
-      description: "Community healthcare support.",
-      address: "12 Adeola Odeku Street",
-      city: "Lagos",
-      state: "Lagos",
-      contactName: "Ada Obi",
-      contactPhone: "08012345678",
-      contactEmail: "hello@acmecare.example",
-      website: "https://acmecare.example",
-    })
-    .expect(200);
-  await agent
-    .post("/v1/employer/me/documents")
-    .send({ name: "CAC certificate.pdf", kind: "CAC_CERTIFICATE", size: 1024 })
-    .expect(201);
-  await agent.post("/v1/employer/me/verification/submit").expect(200);
-  const profile = await agent.get("/v1/employer/me").expect(200);
-  await request(app)
-    .post(`/v1/dev/employers/${profile.body.id}/verification`)
-    .send({ status: "VERIFIED" })
-    .expect(200);
-}
-
-async function completeSeekerProfile(agent: Agent, email: string) {
-  const user = await prisma.user.findUniqueOrThrow({ where: { email } });
-  const profile = await prisma.seekerProfile.findUniqueOrThrow({ where: { userId: user.id } });
-  let skill = await prisma.skill.findFirst({ where: { name: "React" } });
-  if (!skill) {
-    skill = await prisma.skill.create({ data: { name: "React", slug: "react" } });
-  }
-  await prisma.seekerProfile.update({
-    where: { userId: user.id },
-    data: { phone: "08012345678", location: "Lagos" },
-  });
-  if (skill) {
-    await prisma.seekerSkill.create({
-      data: { seekerProfileId: profile.id, skillId: skill.id },
-    });
-  }
-  await prisma.document.create({
-    data: {
-      ownerUserId: user.id,
-      name: "CV.pdf",
-      type: "CV",
-      size: 1024,
-      mimeType: "application/pdf",
-      storageKey: "seekers/cv.pdf",
-      status: "READY",
-    },
-  });
-}
-
-async function createLiveVacancy(agent: Agent) {
-  const created = await agent
-    .post("/v1/employer/vacancies")
-    .send({
-      title: "Frontend Developer",
-      category: "Technology",
-      description: "Build accessible interfaces.",
-      location: "Lagos",
-      jobType: "Full-time",
-      requirements: ["Three years with React"],
-      skills: ["React", "TypeScript"],
-      salaryTerms: "NGN 500,000 monthly",
-      closingDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      accommodation: {
-        provided: true,
-        sharing: "shared",
-        cost: "free",
-        distance: "on_site",
-        meals: true,
-        utilities: true,
-        transport: false,
-      },
-    })
-    .expect(201);
-  await agent.post(`/v1/employer/vacancies/${created.body.id}/submit`).expect(200);
-  const moderated = await request(app)
-    .post(`/v1/dev/vacancies/${created.body.id}/moderation`)
-    .send({ status: "LIVE" })
-    .expect(200);
-  return moderated.body as { id: string };
-}
-
-/** Registers a verified employer with a live vacancy, a verified complete seeker, applies,
- * and moves the application to SHORTLISTED. Returns the employer agent and application id. */
-async function shortlistedApplication() {
-  helperCall += 1;
-  const suffix = helperCall;
-  const employer = await registerEmployer(`emp-short-${suffix}@example.com`);
-  await verifyEmail(employer, `emp-short-${suffix}@example.com`);
-  await completeEmployer(employer);
-  const vacancy = await createLiveVacancy(employer);
-
-  const seeker = await registerSeeker(`seeker-short-${suffix}@example.com`);
-  await verifyEmail(seeker, `seeker-short-${suffix}@example.com`);
-  await completeSeekerProfile(seeker, `seeker-short-${suffix}@example.com`);
-  const created = await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(201);
-
-  await employer
-    .patch(`/v1/employer/applications/${created.body.id}/status`)
-    .send({ to: "UNDER_REVIEW" })
-    .expect(200);
-  await employer
-    .patch(`/v1/employer/applications/${created.body.id}/status`)
-    .send({ to: "SHORTLISTED" })
-    .expect(200);
-
-  return { employer, applicationId: created.body.id };
-}
 
 describe("applications pipeline", () => {
   it("applies to a live vacancy as a verified, complete seeker", async () => {
@@ -386,7 +237,9 @@ describe("applications pipeline", () => {
         notes: "Link will be shared.",
       })
       .expect(200);
-    expect(interview.body.status).toBe("SCHEDULED");
+    expect(interview.body.application.status).toBe("INTERVIEW_SCHEDULED");
+    expect(interview.body.application.interview).toMatchObject({ time: "10:00", mode: "VIDEO" });
+    expect(interview.body.seeker.fullName).toBeTruthy();
 
     await employer
       .post(`/v1/employer/applications/${applicationId}/interview/complete`)
@@ -401,7 +254,8 @@ describe("applications pipeline", () => {
         accommodationTerms: "Shared apartment near office.",
       })
       .expect(200);
-    expect(offer.body.status).toBe("WAITING");
+    expect(offer.body.application.status).toBe("OFFER");
+    expect(offer.body.application.offer.role).toBe("Frontend Developer");
 
     const detailBefore = await seeker.get(`/v1/me/applications/${applicationId}`).expect(200);
     expect(detailBefore.body.status).toBe("OFFER");
@@ -497,7 +351,9 @@ describe("applications pipeline", () => {
         notes: "Link will be shared.",
       })
       .expect(200);
-    expect(interview.body.status).toBe("SCHEDULED");
+    expect(interview.body.application.status).toBe("INTERVIEW_SCHEDULED");
+    expect(interview.body.application.interview).toMatchObject({ time: "10:00", mode: "VIDEO" });
+    expect(interview.body.seeker.fullName).toBeTruthy();
   });
 
   it("completes an interview and refuses when none is scheduled", async () => {
@@ -556,10 +412,13 @@ describe("applications pipeline", () => {
         accommodationTerms: "Shared apartment near office.",
       })
       .expect(200);
-    expect(offer.body.status).toBe("WAITING");
+    expect(offer.body.application.status).toBe("OFFER");
+    expect(offer.body.application.offer.role).toBe("Frontend Developer");
 
     const listed = await employer.get("/v1/employer/applications/offers").expect(200);
     expect(listed.body.items).toHaveLength(1);
+    expect(listed.body.items[0].application.offer.role).toBe("Frontend Developer");
+    expect(listed.body.pageInfo.total).toBe(1);
   });
 
   it("confirms a placement as employer and refuses before the seeker accepts", async () => {

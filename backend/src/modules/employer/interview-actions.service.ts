@@ -1,3 +1,4 @@
+import { lagosMoment } from "../../lib/lagos-time.js";
 import type {
   ApplicationStatus,
   InterviewMode,
@@ -9,6 +10,7 @@ import { requireEmployerForUser } from "./employer-context.js";
 import { recordTransition, canTransition } from "../application/application.transitions.js";
 import type { InterviewInput } from "./applicants.schemas.js";
 import { getInterview } from "./interview-query.service.js";
+import { applicationJobInclude } from "../application/application-vacancy.js";
 
 /** Loads an application owned by the employer's vacancies, or 404s. */
 async function loadEmployerApplication(userId: string, applicationId: string) {
@@ -16,7 +18,7 @@ async function loadEmployerApplication(userId: string, applicationId: string) {
   const application = await prisma.application.findUnique({
     where: { id: applicationId },
     include: {
-      job: { include: { employer: true } },
+      job: applicationJobInclude,
       interview: true,
     },
   });
@@ -33,7 +35,7 @@ export async function scheduleInterview(
   input: InterviewInput,
 ) {
   const application = await loadEmployerApplication(userId, applicationId);
-  const scheduledAt = new Date(input.date);
+  const scheduledAt = lagosMoment(input.date, input.time);
   const interviewId = application.interview?.id;
   const isReschedule = Boolean(interviewId);
   if (isReschedule && application.interview!.status !== "SCHEDULED") {

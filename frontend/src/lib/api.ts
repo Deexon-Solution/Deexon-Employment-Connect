@@ -52,7 +52,14 @@ async function readBody(response: Response): Promise<unknown> {
   return response.text();
 }
 
+/**
+ * Tells whether a request body is JSON: a pre-serialised string or a plain object.
+ * Form data, URL params and blobs set their own content type.
+ */
 function isJsonBody(body: unknown): boolean {
+  if (typeof body === "string") {
+    return true;
+  }
   return (
     body !== null &&
     typeof body === "object" &&
@@ -132,7 +139,7 @@ export async function apiRequest<T>(
   }
 
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -219,6 +226,6 @@ export async function apiRequest<T>(
       requestId,
     });
   } finally {
-    window.clearTimeout(timeoutId);
+    globalThis.clearTimeout(timeoutId);
   }
 }

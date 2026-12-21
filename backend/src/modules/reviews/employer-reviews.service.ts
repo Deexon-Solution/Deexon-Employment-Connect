@@ -41,7 +41,7 @@ export async function listEmployerReviews(employerId: string): Promise<{
   reviewCount: number;
 }> {
   const reviews = await prisma.review.findMany({
-    where: { employerId, status: "VISIBLE" },
+    where: { employerId, status: "VISIBLE", authorSide: "SEEKER" },
     orderBy: { createdAt: "desc" },
   });
   const items = reviews.map(serializeReview);
@@ -56,7 +56,7 @@ export async function listEmployerReviews(employerId: string): Promise<{
 /** Recomputes an employer's average rating and review count from visible reviews. */
 export async function updateEmployerRating(employerId: string): Promise<void> {
   const aggregation = await prisma.review.aggregate({
-    where: { employerId, status: "VISIBLE" },
+    where: { employerId, status: "VISIBLE", authorSide: "SEEKER" },
     _avg: { rating: true },
     _count: true,
   });

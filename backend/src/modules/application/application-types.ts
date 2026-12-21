@@ -1,8 +1,9 @@
 import type { Prisma } from "../../generated/prisma/client.js";
+import { applicationJobInclude } from "./application-vacancy.js";
 
 /** Relations loaded for a single application shown to the seeker. */
 export const seekerApplicationInclude = {
-  job: { include: { employer: true } },
+  job: applicationJobInclude,
   events: { orderBy: { createdAt: "asc" as const } },
   interview: true,
   offer: { include: { placement: true } },

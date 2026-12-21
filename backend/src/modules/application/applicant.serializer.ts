@@ -35,6 +35,8 @@ export function serializeSeekerDocument(
   return {
     id: document.id,
     name: document.name,
+    type: document.type,
+    // Older clients read `kind`; the employer screens read `type`.
     kind: document.type,
     size: document.size,
     status: document.status,
@@ -57,7 +59,7 @@ export function serializeApplicant(application: ApplicantApplication): Applicant
       needsAccommodation: profile ? profile.needsAccommodation : false,
       accommodationSharing: profile ? (profile.accommodationSharing ?? "either") : "either",
       documents: application.seeker.documents
-        .filter((document) => document.type !== "OTHER")
+        .filter((document) => document.type === "CV" || document.type === "CERTIFICATE")
         .map((document) => serializeSeekerDocument(document, application.seekerId)),
     },
   };

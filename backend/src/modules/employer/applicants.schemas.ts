@@ -1,3 +1,4 @@
+import { lagosMoment, lagosParts } from "../../lib/lagos-time.js";
 import { z } from "zod";
 
 const interviewMode = z.enum(["VIDEO", "PHONE", "IN_PERSON"]);
@@ -23,29 +24,32 @@ const pipelineStage = z.enum([
 ]);
 
 /** Body for scheduling or rescheduling an interview. */
-export const interviewSchema = z.object({
-  date: z
-    .string()
-    .datetime({ offset: true })
-    .refine(
-      (value) => new Date(value) > new Date(),
-      "Choose an interview date and time that is not in the past.",
-    ),
-  time: z.string().min(1, "Enter the interview time."),
-  mode: interviewMode,
-  notes: z.string().trim().min(1, "Enter interview details."),
-});
+export const interviewSchema = z
+  .object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}/, "Choose the interview date.")
+      .refine((value) => !Number.isNaN(Date.parse(value.slice(0, 10))), "Choose a real date."),
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d/, "Enter the interview time as HH:mm."),
+    mode: interviewMode,
+    notes: z.string().trim().default(""),
+  })
+  .refine((value) => lagosMoment(value.date, value.time) > new Date(), {
+    path: ["date"],
+    message: "Choose an interview date and time that is not in the past.",
+  });
 
 /** Body for making an offer. */
 export const offerSchema = z.object({
   role: z.string().trim().min(1, "Enter the role."),
   salaryTerms: z.string().trim().min(1, "Enter the salary terms."),
+  // The form sends a plain Lagos date; older clients send a timestamp, so only its date counts.
   startDate: z
     .string()
-    .datetime({ offset: true })
+    .regex(/^\d{4}-\d{2}-\d{2}/, "Choose the start date.")
     .refine(
-      (value) => new Date(value) > new Date(),
-      "Choose a start date that is not in the past.",
+      (value) => value.slice(0, 10) >= lagosParts(new Date()).date,
+      "Choose today or a later start date.",
     ),
   accommodationTerms: z.string().trim().min(1, "Enter the accommodation terms."),
 });

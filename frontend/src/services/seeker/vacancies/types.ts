@@ -20,6 +20,9 @@ export type VacancyService = {
     cursor?: string,
     limit?: number,
   ) => Promise<Page<Vacancy>>;
+  /** Reads a business already loaded with a job (no request). Throws NotFoundError if absent. */
   getEmployer: (id: string) => Employer;
+  /** Loads a business's public profile. Rejects with NotFoundError when it does not exist. */
+  fetchEmployer: (id: string) => Promise<Employer>;
   getSavedIds: () => Set<string>;
 };

@@ -30,7 +30,7 @@ type PlacementRow = {
 export async function createReview(
   userId: string,
   authorSide: ReviewAuthorSide,
-  input: { placementId: string; rating: number; comment: string },
+  input: { placementId: string; rating: number; comment: string; performance?: string },
 ): Promise<ReviewOutput> {
   let placement: PlacementRow | null;
   let employerId: string;
@@ -95,6 +95,7 @@ export async function createReview(
       authorSide,
       rating: input.rating,
       comment: input.comment,
+      performance: input.performance ?? null,
       status: "VISIBLE",
     },
   });
@@ -108,12 +109,16 @@ export async function createReview(
 export async function listMyReviews(
   userId: string,
   authorSide: ReviewAuthorSide,
-): Promise<ReviewOutput[]> {
+): Promise<(ReviewOutput & { employerName: string })[]> {
   const reviews = await prisma.review.findMany({
     where: { reviewerId: userId, authorSide },
+    include: { employer: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
   });
-  return reviews.map(serializeReview);
+  return reviews.map((review) => ({
+    ...serializeReview(review),
+    employerName: review.employer.name,
+  }));
 }
 
 /** Serializes a stored review row into the API review shape. */

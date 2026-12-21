@@ -1,9 +1,7 @@
-import type { Application, Job } from "../../generated/prisma/client.js";
-import type {
-  ApplicationOutput,
-  EventRow,
-  VacancySummary,
-} from "./application-serializer.types.js";
+import { lagosParts } from "../../lib/lagos-time.js";
+import type { Application } from "../../generated/prisma/client.js";
+import type { ApplicationOutput, EventRow } from "./application-serializer.types.js";
+import { type ApplicationJob, vacancyForApplication } from "./application-vacancy.js";
 
 type InterviewRow = {
   scheduledAt: Date | null;
@@ -29,7 +27,7 @@ type OfferRow = {
 
 /** An application with the relations needed to serialize a full API view. */
 export type ApplicationWithRelations = Application & {
-  job: Job;
+  job: ApplicationJob;
   events: EventRow[];
   interview?: InterviewRow | null;
   offer?: OfferRow | null;
@@ -38,27 +36,6 @@ export type ApplicationWithRelations = Application & {
 /** Converts a date to an ISO date-only string, or an empty string when null. */
 function toDateString(value: Date | null): string {
   return value ? value.toISOString().slice(0, 10) : "";
-}
-
-/** Converts a date to an ISO time-only string (`HH:mm`), or an empty string when null. */
-function toTimeString(value: Date | null): string {
-  return value ? value.toISOString().slice(11, 16) : "";
-}
-
-/** Condenses a job row into the vacancy summary embedded in application responses. */
-function summarizeVacancy(
-  job: Job & { employer?: { id: string; name: string } | null },
-): VacancySummary {
-  return {
-    id: job.id,
-    slug: job.slug,
-    title: job.title,
-    location: job.location,
-    employerId: job.employerId,
-    employer: job.employer
-      ? { id: job.employer.id, name: job.employer.name }
-      : { id: "", name: "" },
-  };
 }
 
 /** Maps stored status events to the API history, oldest first, optionally including notes. */
@@ -87,8 +64,9 @@ export function buildApplicationOutput(
     statusHistory: historyFromEvents(application.events, includeNote),
     interview: application.interview
       ? {
-          date: toDateString(application.interview.scheduledAt),
-          time: toTimeString(application.interview.scheduledAt),
+          ...(application.interview.scheduledAt
+            ? lagosParts(application.interview.scheduledAt)
+            : { date: "", time: "" }),
           mode: application.interview.mode,
           notes: application.interview.notes ?? "",
         }
@@ -113,6 +91,6 @@ export function buildApplicationOutput(
             : undefined,
         }
       : undefined,
-    vacancy: summarizeVacancy(application.job),
+    vacancy: vacancyForApplication(application.job),
   };
 }

@@ -1,3 +1,4 @@
+import type { serializePublicVacancy } from "../vacancy/public-vacancy.serializers.js";
 import type { ApplicationStatus, DocumentType } from "../../generated/prisma/client.js";
 
 /** A seeker-facing status history entry; employer private notes are never included. */
@@ -52,12 +53,13 @@ export type ApplicationOutput = {
     confirmed: boolean;
     confirmedAt?: string;
   };
-  vacancy?: VacancySummary;
+  vacancy?: VacancySummary | ReturnType<typeof serializePublicVacancy>;
 };
 
 export type SeekerDocumentOutput = {
   id: string;
   name: string;
+  type: DocumentType;
   kind: DocumentType;
   size: number;
   status: string;
