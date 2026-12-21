@@ -8,6 +8,8 @@ export type Employer = {
   verificationStatus: "VERIFIED" | "PENDING" | "REJECTED";
   averageRating: number;
   reviewCount: number;
+  /** A photo or logo the business uploaded; job cards show it when present. */
+  logoUrl?: string | null;
 };
 
 export type Vacancy = {

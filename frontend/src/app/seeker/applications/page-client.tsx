@@ -57,7 +57,7 @@ function ApplicationsView() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="YOUR PROGRESS" title="APPLICATIONS" />
+      <PageHeader eyebrow="YOUR PROGRESS" title="Applications" />
       <Tabs
         tabs={tabs}
         active={active}

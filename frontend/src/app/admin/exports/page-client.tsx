@@ -69,7 +69,7 @@ export default function ExportsPageClient() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="DX CONNECT STAFF" title="EXPORTS" />
+      <PageHeader eyebrow="DX CONNECT STAFF" title="Exports" />
       <Card className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="From" hint="Leave blank for the earliest records.">

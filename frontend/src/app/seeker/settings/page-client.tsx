@@ -32,10 +32,10 @@ export default function Settings() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="ACCOUNT" title="SETTINGS" />
+      <PageHeader eyebrow="ACCOUNT" title="Settings" />
       <div className="grid max-w-3xl gap-5">
         <Card>
-          <h2 className="font-display text-[28px] uppercase leading-none">Account</h2>
+          <h2 className="font-display text-[28px] leading-none">Account</h2>
           <div className="mt-5 grid gap-4">
             <Field label="Email">
               <Input value={user?.email ?? ""} readOnly disabled />
@@ -47,7 +47,7 @@ export default function Settings() {
         </Card>
 
         <Card>
-          <h2 className="font-display text-[28px] uppercase leading-none">Profiles</h2>
+          <h2 className="font-display text-[28px] leading-none">Profiles</h2>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-semibold">Job seeker</p>
@@ -79,7 +79,7 @@ export default function Settings() {
         </Card>
 
         <Card>
-          <h2 className="font-display text-[28px] uppercase leading-none">Notifications</h2>
+          <h2 className="font-display text-[28px] leading-none">Notifications</h2>
           <p className="mt-4 text-sm text-secondary">Choose which updates you receive.</p>
           <ButtonLink
             href="/seeker/settings/notifications"
@@ -91,7 +91,7 @@ export default function Settings() {
         </Card>
 
         <Card>
-          <h2 className="font-display text-[28px] uppercase leading-none">Your data</h2>
+          <h2 className="font-display text-[28px] leading-none">Your data</h2>
           <p className="mt-4 text-sm text-secondary">
             Download a copy of your data or ask us to delete your account.
           </p>

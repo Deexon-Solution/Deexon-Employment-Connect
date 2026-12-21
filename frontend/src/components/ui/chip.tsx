@@ -22,11 +22,11 @@ export function Chip({
     <span
       className={cn(
         compact
-          ? "inline-flex items-center gap-1.5 px-2 py-1.5 font-body text-[11px] font-semibold uppercase tracking-[.1em]"
-          : "inline-flex items-center gap-1 px-2.5 py-1.5 label-caps",
-        variant === "outline" && "border border-ink text-ink",
+          ? "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-body text-[11px] font-semibold uppercase tracking-[.08em]"
+          : "inline-flex items-center gap-1 rounded-full px-3 py-1.5 label-caps",
+        variant === "outline" && "border border-border bg-surface-raised text-ink",
         variant === "selected" && "bg-ink text-white",
-        variant === "stay" && "bg-accent text-ink",
+        variant === "stay" && "bg-accent-soft text-accent-soft-text",
       )}
     >
       {children}

@@ -48,7 +48,9 @@ export function SignUpRoleChoice() {
                 "relative grid cursor-pointer content-start gap-2 bg-surface p-5",
                 "focus-within:outline-2 focus-within:outline-focus-ring",
                 "focus-within:outline-offset-2",
-                selected ? "border-2 border-ink" : "border border-ink hover:bg-surface-raised",
+                selected
+                  ? "border-2 border-border"
+                  : "border border-border hover:bg-surface-raised",
               )}
             >
               <input

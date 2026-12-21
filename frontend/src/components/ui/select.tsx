@@ -12,7 +12,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
     <span className="relative block w-full">
       <select
         className={cn(
-          "h-[50px] w-full appearance-none rounded-none border border-ink bg-surface px-3.5 pr-10",
+          "h-[50px] w-full appearance-none rounded-[14px] border border-border bg-surface-raised hover:border-[#bdb4a6] focus:border-ink px-3.5 pr-10",
           "text-[15px] text-ink",
           "focus-visible:outline-[3px] focus-visible:outline-accent focus-visible:outline-offset-0",
           "focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ink",

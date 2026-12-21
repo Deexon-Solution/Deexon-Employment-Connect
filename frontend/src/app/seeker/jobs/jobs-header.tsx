@@ -20,7 +20,7 @@ export function JobsHeader({
   return (
     <PageHeader
       eyebrow="JOBS ACROSS NIGERIA"
-      title="FIND JOBS"
+      title="Find jobs"
       actions={
         <Tabs id={tabsId} tabs={TABS} active={tab} onChange={onTabChange} label="Job lists" />
       }

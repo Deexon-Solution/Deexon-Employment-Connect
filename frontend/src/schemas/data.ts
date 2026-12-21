@@ -42,6 +42,8 @@ export const employerSchema = z.object({
   verificationStatus: z.enum(["VERIFIED", "PENDING", "REJECTED"]),
   averageRating: z.number().min(0).max(5),
   reviewCount: z.number().int().nonnegative(),
+  /** A photo or logo the business uploaded; shown on job cards when present. */
+  logoUrl: z.string().url().nullable().optional(),
 });
 
 export const interviewSchema = z.object({

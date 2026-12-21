@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Skeleton } from "@/components/ui";
+import Image from "next/image";
+
+import { Skeleton, VerifiedMark } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { formatDate } from "@/lib/format";
 import { parsePayTerms } from "@/lib/pay";
 import { closingLabel, postedLabel, stayTag } from "@/lib/vacancy-labels";
-import type { Vacancy } from "@/types";
+import type { Employer, Vacancy } from "@/types";
 import { useNow } from "@/hooks/use-now";
+import { cardToneFor, workPhotoFor } from "@/lib/work-photos";
 
 type VacancyCardProps = {
   vacancy: Vacancy;
@@ -19,17 +22,66 @@ type VacancyCardProps = {
 };
 
 const cardClassName = cn(
-  "flex w-full flex-col justify-between overflow-hidden bg-card p-6 text-left text-on-dark on-dark shadow-card",
-  "aspect-[1.6] transition-transform duration-200 ease-out hover:-translate-y-[3px]",
-  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-accent focus-visible:outline-offset-[3px]",
+  "group flex h-full w-full flex-col overflow-hidden rounded-[26px] border border-border/60 p-2 text-left",
+  "shadow-card transition-transform duration-200 ease-out hover:-translate-y-[3px]",
+  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px]",
   "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-  "max-[639px]:aspect-auto max-[639px]:gap-[22px]",
 );
+
+/** Small white label over the card photo. */
+function PhotoTag({ children, isAlert = false }: { children: string; isAlert?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[.08em] backdrop-blur",
+        isAlert ? "text-danger" : "text-ink",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Renders the business's uploaded photo, or a work photo that fits the job. */
+function CardPhoto({ vacancy, employer }: { vacancy: Vacancy; employer: Employer }) {
+  const photo = employer.logoUrl
+    ? { src: employer.logoUrl, alt: `${employer.name} photo` }
+    : workPhotoFor({ id: vacancy.id, title: vacancy.title, category: vacancy.category });
+  return (
+    <span className="relative block aspect-[16/10] overflow-hidden rounded-[20px] bg-surface-sunken">
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+      />
+    </span>
+  );
+}
+
+/** Renders the business name with its first letters and verified tick. */
+function EmployerLine({ employer }: { employer: Employer }) {
+  const initials = employer.name
+    .split(" ")
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("");
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">
+        {initials}
+      </span>
+      <span className="truncate text-[13px] font-semibold text-secondary">{employer.name}</span>
+      {employer.verificationStatus === "VERIFIED" && <VerifiedMark size={15} />}
+    </span>
+  );
+}
 
 export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
   const pathname = usePathname() ?? "/vacancies";
   const now = useNow();
-  const employer = vacancy.employer ?? {
+  const employer: Employer = vacancy.employer ?? {
     id: vacancy.employerId,
     name: "",
     description: "",
@@ -39,8 +91,8 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
     reviewCount: 0,
   };
   const closing = now === null ? null : closingLabel(vacancy.closingDate, vacancy.status, now);
-  const closed = closing?.tone === "closed" || vacancy.status === "CLOSED";
-  const topRightLabel = closed
+  const isClosed = closing?.tone === "closed" || vacancy.status === "CLOSED";
+  const topRightLabel = isClosed
     ? "CLOSED"
     : closing?.tone === "soon"
       ? closing.text
@@ -55,52 +107,34 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
     : `/vacancies/${vacancy.slug}`;
 
   const content = (
-    <div className={cardClassName}>
-      <div className="flex min-w-0 justify-between gap-3 text-[11px] font-semibold uppercase tracking-[.16em] text-on-dark-muted">
-        <span className="min-w-0 leading-snug">
-          {vacancy.location} · {vacancy.jobType}
+    <div className={cn(cardClassName, cardToneFor(vacancy.id), isClosed && "opacity-75")}>
+      <span className="relative block">
+        <CardPhoto vacancy={vacancy} employer={employer} />
+        <span className="absolute inset-x-3 top-3 flex flex-wrap justify-between gap-2">
+          <PhotoTag>{`${vacancy.location} · ${vacancy.jobType}`}</PhotoTag>
+          <PhotoTag isAlert={closing?.tone === "soon" || isClosed}>{topRightLabel}</PhotoTag>
         </span>
-        <span className={cn("shrink-0 leading-snug", closing?.tone === "soon" && "text-accent")}>
-          {topRightLabel}
-        </span>
-      </div>
-      <div className="flex flex-col">
-        <span
-          className={cn(
-            "font-display text-[36px] uppercase leading-none max-[639px]:text-[32px]",
-            closed && "opacity-70",
-          )}
-        >
+      </span>
+      <span className="flex flex-1 flex-col gap-3 px-3 pb-3 pt-4">
+        <EmployerLine employer={employer} />
+        <span className="text-[19px] font-bold leading-snug tracking-[-0.01em] text-ink">
           {vacancy.title}
         </span>
-        <span
-          aria-hidden="true"
-          className="mt-[-2px] mr-1.5 max-w-full self-end overflow-hidden text-ellipsis whitespace-nowrap font-script text-[40px] leading-none text-accent [transform:rotate(-6deg)]"
-        >
-          {employer.name}
+        <span className="mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-ink/10 pt-3">
+          <span className="min-w-0 truncate text-[15px] font-bold text-ink" title={payTitle}>
+            {pay.amount}
+            <span className="font-medium text-muted"> / {pay.period}</span>
+          </span>
+          <span
+            className={cn(
+              "shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-bold tracking-[.08em]",
+              stay === "NO ROOM" ? "bg-ink/5 text-muted" : "bg-accent-soft text-accent-soft-text",
+            )}
+          >
+            {stay}
+          </span>
         </span>
-      </div>
-      <div
-        className={cn(
-          "flex min-w-0 items-end justify-between gap-3 border-t border-line-dark pt-[14px]",
-          closed && "opacity-70",
-        )}
-      >
-        <span
-          className="line-clamp-2 min-w-0 flex-1 whitespace-nowrap text-base font-semibold"
-          title={payTitle}
-        >
-          {pay.amount} / {pay.period}
-        </span>
-        <span
-          className={cn(
-            "shrink-0 whitespace-nowrap text-[11px] font-semibold tracking-[.14em]",
-            stay === "NO ROOM" ? "text-on-dark-muted" : "text-accent",
-          )}
-        >
-          {stay}
-        </span>
-      </div>
+      </span>
     </div>
   );
 
@@ -109,7 +143,7 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
       type="button"
       aria-haspopup="dialog"
       aria-label={`${vacancy.title}, ${employer.name}`}
-      className="block w-full text-left"
+      className="block h-full w-full text-left"
       onClick={() => onOpen(vacancy)}
     >
       {content}
@@ -118,7 +152,7 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
     <Link
       href={href ?? detailHref}
       aria-label={`${vacancy.title}, ${employer.name}`}
-      className="block w-full"
+      className="block h-full w-full"
     >
       {content}
     </Link>
@@ -129,16 +163,13 @@ export function VacancyCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex aspect-[1.6] flex-col justify-between bg-card p-6 max-[639px]:aspect-auto max-[639px]:gap-[22px]"
+      className="flex flex-col gap-3 rounded-[26px] border border-border/60 bg-surface-raised p-2"
     >
-      <Skeleton tone="dark" className="h-[10px] w-[40%]" />
-      <div className="flex flex-col gap-2">
-        <Skeleton tone="dark" className="h-[26px] w-[80%]" />
-        <Skeleton tone="dark" className="h-[26px] w-[55%]" />
-      </div>
-      <div className="flex justify-between border-t border-line-dark pt-3">
-        <Skeleton tone="dark" className="h-[14px] w-[35%]" />
-        <Skeleton tone="dark" className="h-[10px] w-[25%]" />
+      <Skeleton className="aspect-[16/10] w-full rounded-[20px]" />
+      <div className="flex flex-col gap-3 px-3 pb-3 pt-1">
+        <Skeleton className="h-[14px] w-[45%]" />
+        <Skeleton className="h-[22px] w-[80%]" />
+        <Skeleton className="h-[14px] w-[35%]" />
       </div>
     </div>
   );

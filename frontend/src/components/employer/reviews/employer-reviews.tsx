@@ -32,7 +32,7 @@ export function EmployerReviews() {
 
   return (
     <div className="grid gap-7">
-      <EmployerPageHeader eyebrow="AFTER A PLACEMENT" title="REVIEWS" />
+      <EmployerPageHeader eyebrow="AFTER A PLACEMENT" title="Reviews" />
       <Tabs
         id={TABS_ID}
         label="Worker reviews"
@@ -60,7 +60,7 @@ export function EmployerReviews() {
             ))
           ) : (
             <EmptyState
-              title="NO PLACEMENTS TO REVIEW"
+              title="No placements to review"
               message="Reviews open after both sides confirm a placement."
               action={<ButtonLink href={EMPLOYER_ROUTES.placements}>VIEW PLACEMENTS</ButtonLink>}
             />
@@ -75,7 +75,7 @@ export function EmployerReviews() {
           ))
         ) : (
           <EmptyState
-            title="NO REVIEWS YET"
+            title="No reviews yet"
             message="Reviews you write about a worker appear here."
           />
         )}

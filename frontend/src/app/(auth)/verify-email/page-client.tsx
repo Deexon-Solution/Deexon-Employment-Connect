@@ -60,7 +60,7 @@ function VerifyEmailView() {
   return (
     <div>
       <SectionLabel label="EMAIL VERIFICATION" />
-      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">CHECK YOUR EMAIL</h1>
+      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Check your email</h1>
       <p className="mt-6 text-secondary">
         We sent a verification link to{" "}
         <span className="font-semibold text-ink">{user?.email ?? "your email address"}</span>.

@@ -54,7 +54,7 @@ export function FilterPopover({
       ref={popoverRef}
       id={popoverId}
       aria-label={`${groupLabels[group]} filters`}
-      className="grid w-80 gap-4 border border-ink bg-white p-[18px] shadow-panel max-[639px]:w-full"
+      className="grid w-80 gap-4 rounded-[22px] border border-border/70 bg-white p-5 shadow-panel max-[639px]:w-full"
     >
       {group === "category" && (
         <CategoryFilter value={values.category} onChange={(category) => update({ category })} />

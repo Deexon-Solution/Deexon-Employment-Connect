@@ -29,7 +29,7 @@ function getSaveError(error: unknown) {
 function NoBusinessProfile() {
   return (
     <Card>
-      <h2 className="font-display text-[28px] uppercase leading-none">Notifications</h2>
+      <h2 className="font-display text-[28px] leading-none">Notifications</h2>
       <p className="mt-4 text-sm text-secondary">
         Set up your business profile to choose which hiring updates you receive.
       </p>
@@ -117,7 +117,7 @@ export function SettingsNotifications({ userId, hasProfile }: SettingsNotificati
 
   return (
     <Card>
-      <h2 className="font-display text-[28px] uppercase leading-none">Notifications</h2>
+      <h2 className="font-display text-[28px] leading-none">Notifications</h2>
       <p className="mt-2 text-sm text-secondary">Choose which updates you receive.</p>
       <PreferenceList preferences={preferences} onToggle={handleToggle} />
       <div className="mt-6 flex justify-end">

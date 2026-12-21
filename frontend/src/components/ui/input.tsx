@@ -8,7 +8,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "h-[50px] w-full rounded-none border border-ink bg-surface px-3.5",
+        "h-[50px] w-full rounded-[14px] border border-border bg-surface-raised hover:border-[#bdb4a6] focus:border-ink px-3.5",
         "text-[15px] text-ink placeholder:text-muted",
         "focus-visible:outline-[3px] focus-visible:outline-accent focus-visible:outline-offset-0",
         "focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ink",

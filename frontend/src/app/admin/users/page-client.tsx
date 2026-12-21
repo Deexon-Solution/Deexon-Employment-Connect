@@ -92,7 +92,7 @@ function UsersView() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="DX CONNECT STAFF" title="USERS" />
+      <PageHeader eyebrow="DX CONNECT STAFF" title="Users" />
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
@@ -119,7 +119,7 @@ function UsersView() {
         <AdminErrorState error={query.error} onRetry={() => void query.refetch()} />
       )}
       {query.data && users.length === 0 && (
-        <EmptyState title="NO USERS FOUND" message="No users match this search." />
+        <EmptyState title="No users found" message="No users match this search." />
       )}
       {users.length > 0 && (
         <>

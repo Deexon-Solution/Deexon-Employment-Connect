@@ -16,10 +16,10 @@ export function Card({
   return (
     <section
       className={cn(
-        "border p-6",
+        "rounded-[24px] border p-6",
         tone === "dark"
-          ? "border-0 bg-card text-on-dark on-dark"
-          : "border-border bg-surface-raised",
+          ? "border-transparent bg-card text-on-dark on-dark"
+          : "border-border/70 bg-surface-raised shadow-card",
         className,
       )}
     >

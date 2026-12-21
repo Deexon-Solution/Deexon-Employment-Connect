@@ -12,7 +12,12 @@ export function Table({
   ...props
 }: ComponentPropsWithoutRef<"table"> & { wrapperClassName?: string }) {
   return (
-    <div className={cn("overflow-x-auto border border-ink bg-white", wrapperClassName)}>
+    <div
+      className={cn(
+        "overflow-x-auto rounded-[22px] border border-border/70 bg-white shadow-card",
+        wrapperClassName,
+      )}
+    >
       <table className={cn("w-full border-collapse", className)} {...props}>
         {children}
       </table>
@@ -27,7 +32,7 @@ export function TableHead({ className, ...props }: ComponentPropsWithoutRef<"the
 
 /** Use to group related cells into one data-table row. */
 export function TableRow({ className, ...props }: ComponentPropsWithoutRef<"tr">) {
-  return <tr className={cn("border-b border-surface-sunken", className)} {...props} />;
+  return <tr className={cn("border-b border-border/60 last:border-b-0", className)} {...props} />;
 }
 
 /** Use to label a data-table column. */
@@ -35,7 +40,10 @@ export function TableHeaderCell({ className, ...props }: ComponentPropsWithoutRe
   return (
     <th
       scope="col"
-      className={cn("border-b border-ink px-4 py-3.5 text-left label-caps text-[11px]", className)}
+      className={cn(
+        "border-b border-border/70 bg-surface px-4 py-3.5 text-left label-caps text-[10.5px] text-muted",
+        className,
+      )}
       {...props}
     />
   );

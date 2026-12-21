@@ -248,7 +248,7 @@ export function Footer() {
           aria-hidden="true"
           className="mt-8 mb-[-.2em] whitespace-nowrap text-center font-display text-[21vw] leading-[.8] tracking-[-.01em] text-[#18181A]"
         >
-          DX CONNECT
+          Dx connect
         </div>
       </div>
     </footer>

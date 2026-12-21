@@ -20,7 +20,7 @@ export function EmployerReviews({ employer, reviews }: { employer: Employer; rev
   return (
     <section className="mt-[60px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 font-display text-[28px] leading-none uppercase">WHAT WORKERS SAY</h2>
+        <h2 className="m-0 font-display text-[28px] leading-none">What workers say</h2>
         <p className="shrink-0 text-[13px] text-muted">
           Reviews come only from confirmed placements.
         </p>
@@ -32,9 +32,7 @@ export function EmployerReviews({ employer, reviews }: { employer: Employer; rev
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <h3 className="m-0 font-display text-[24px] uppercase leading-tight">
-                      {employer.name}
-                    </h3>
+                    <h3 className="m-0 font-display text-[24px] leading-tight">{employer.name}</h3>
                     <RatingMarks rating={review.rating} />
                   </div>
                 </div>

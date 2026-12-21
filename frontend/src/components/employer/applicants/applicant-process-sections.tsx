@@ -19,7 +19,7 @@ export function ApplicantProcessSections({ application }: ApplicantProcessSectio
   return (
     <div className="grid gap-5">
       {interview && (
-        <ApplicantPanelSection title="INTERVIEW">
+        <ApplicantPanelSection title="Interview">
           <p className="text-sm font-semibold">
             <time dateTime={`${interview.date}T${interview.time}`}>
               {formatDate(interview.date)} · {interview.time}
@@ -32,7 +32,7 @@ export function ApplicantProcessSections({ application }: ApplicantProcessSectio
       )}
 
       {offer && (
-        <ApplicantPanelSection title="OFFER">
+        <ApplicantPanelSection title="Offer">
           <dl className="grid gap-2 text-sm">
             <DetailRow label="Role" value={offer.role} />
             <DetailRow label="Terms" value={offer.salaryTerms} />
@@ -43,7 +43,7 @@ export function ApplicantProcessSections({ application }: ApplicantProcessSectio
       )}
 
       {placement && (
-        <ApplicantPanelSection title="PLACEMENT">
+        <ApplicantPanelSection title="Placement">
           <p className="text-sm">
             {placement.confirmed
               ? "Both sides confirmed the placement."

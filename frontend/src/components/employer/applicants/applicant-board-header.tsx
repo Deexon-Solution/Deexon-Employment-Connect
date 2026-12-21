@@ -27,7 +27,7 @@ export function ApplicantBoardHeader({ eyebrow, job, actions }: ApplicantBoardHe
           ]}
         />
       )}
-      <EmployerPageHeader eyebrow={eyebrow} title="APPLICANTS" actions={actions} />
+      <EmployerPageHeader eyebrow={eyebrow} title="Applicants" actions={actions} />
     </div>
   );
 }

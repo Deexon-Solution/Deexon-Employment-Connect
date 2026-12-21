@@ -83,7 +83,7 @@ export default function Notifications() {
     <div className="grid gap-8">
       <PageHeader
         eyebrow="UPDATES"
-        title="NOTIFICATIONS"
+        title="Notifications"
         actions={
           unread ? (
             <Button variant="ghost" onClick={() => void markAll()}>
@@ -149,7 +149,7 @@ export default function Notifications() {
         </div>
       ) : (
         <EmptyState
-          title="NO NOTIFICATIONS YET"
+          title="No notifications yet"
           message="We'll tell you here when an employer moves your application."
         />
       )}

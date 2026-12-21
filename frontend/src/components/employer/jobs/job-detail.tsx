@@ -48,7 +48,7 @@ export function JobDetail({ vacancyId }: JobDetailProps) {
   if (isError && error instanceof Error && error.message === "Job not found.") {
     return (
       <NotFoundState
-        title="JOB NOT FOUND"
+        title="Job not found"
         message="This job does not exist or is not yours."
         href={EMPLOYER_ROUTES.jobs}
         actionLabel="VIEW YOUR JOBS"
@@ -67,9 +67,7 @@ export function JobDetail({ vacancyId }: JobDetailProps) {
       <Breadcrumb items={[{ label: "Jobs", href: EMPLOYER_ROUTES.jobs }, { label: title }]} />
       <header className="grid gap-3">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <h1 className="font-display text-[44px] uppercase leading-[0.95] sm:text-[56px]">
-            {title}
-          </h1>
+          <h1 className="font-display text-[44px] leading-[0.95] sm:text-[56px]">{title}</h1>
           <ModerationBadge status={vacancy.moderationStatus} />
         </div>
         {summaryParts.length > 0 && (

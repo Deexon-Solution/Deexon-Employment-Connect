@@ -77,9 +77,7 @@ function ApplicationView() {
       />
       <header className="flex flex-wrap items-start justify-between gap-5">
         <div className="min-w-0">
-          <h1 className="font-display text-[44px] uppercase leading-[.95] sm:text-[56px]">
-            {title}
-          </h1>
+          <h1 className="font-display text-[44px] leading-[.95] sm:text-[56px]">{title}</h1>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-secondary">
             {employer?.name ?? "Employer unavailable"}
             {employer?.verificationStatus === "VERIFIED" && <VerifiedMark />}
@@ -145,7 +143,7 @@ function ApplicationView() {
           )}
         </main>
 
-        <aside className="border border-ink bg-white p-[22px]">
+        <aside className="border border-border bg-white p-[22px]">
           <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
             APPLICATION DETAILS
           </h2>

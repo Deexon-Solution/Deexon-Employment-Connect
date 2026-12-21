@@ -49,7 +49,7 @@ function RatingField({ rating, name, onChange, onBlur, error }: RatingFieldProps
             <span
               aria-hidden="true"
               className={cn(
-                "block size-10 border border-ink transition-colors",
+                "block size-10 border border-border transition-colors",
                 value <= rating ? "bg-accent" : "bg-surface",
                 "peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring",
                 "peer-focus-visible:outline-offset-2",

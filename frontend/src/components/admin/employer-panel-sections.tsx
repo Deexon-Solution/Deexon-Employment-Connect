@@ -56,7 +56,7 @@ function EmployerBusinessFields({ business }: { business: AdminEmployerDetail["b
 export function EmployerDocuments({ detail }: { detail: AdminEmployerDetail }) {
   return (
     <section className="grid gap-3">
-      <h3 className="font-display text-[20px] uppercase leading-none">Documents</h3>
+      <h3 className="font-display text-[20px] leading-none">Documents</h3>
       {detail.documents.length === 0 ? (
         <p className="text-sm text-secondary">No documents submitted.</p>
       ) : (
@@ -89,7 +89,7 @@ export function EmployerDocuments({ detail }: { detail: AdminEmployerDetail }) {
 export function EmployerHistory({ detail }: { detail: AdminEmployerDetail }) {
   return (
     <section className="grid gap-3">
-      <h3 className="font-display text-[20px] uppercase leading-none">History</h3>
+      <h3 className="font-display text-[20px] leading-none">History</h3>
       {detail.history.length === 0 ? (
         <p className="text-sm text-secondary">No admin actions recorded yet.</p>
       ) : (

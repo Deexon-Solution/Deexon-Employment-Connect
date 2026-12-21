@@ -25,7 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <AdminShell>
         <div className="grid gap-6">
-          <h1 className="font-display text-[40px] uppercase leading-none max-sm:text-[32px]">
+          <h1 className="font-display text-[40px] leading-none max-sm:text-[32px]">
             This area is for DX Connect staff
           </h1>
           <p className="max-w-prose text-sm text-secondary">

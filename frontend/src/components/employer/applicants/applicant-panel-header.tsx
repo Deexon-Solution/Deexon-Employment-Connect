@@ -24,7 +24,7 @@ export function ApplicantPanelHeader({ applicant }: ApplicantPanelHeaderProps) {
         </div>
       </div>
       <div className="px-6 pt-[52px]">
-        <h2 className="font-display text-[32px] uppercase leading-none">{seeker.fullName}</h2>
+        <h2 className="font-display text-[32px] leading-none">{seeker.fullName}</h2>
         <p className="mt-2 text-[13px] text-secondary">
           {seeker.location} · Applied {formatDate(application.appliedAt)}
           {jobTitle ? ` for ${jobTitle}` : ""}

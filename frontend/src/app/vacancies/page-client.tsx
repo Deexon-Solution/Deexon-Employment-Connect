@@ -67,7 +67,7 @@ function PublicVacancyList() {
 
   return (
     <div className="container-page flex flex-col gap-[22px] pt-[44px] pb-16 max-[639px]:pt-7">
-      <PageHeader eyebrow="JOBS ACROSS NIGERIA" title="FIND JOBS" />
+      <PageHeader eyebrow="JOBS ACROSS NIGERIA" title="Find jobs" />
       <JobSearchForm
         initialValue={values.search}
         onSearch={(search) => go({ ...values, search })}

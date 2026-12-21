@@ -112,7 +112,7 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
                   </p>
                 )}
               </div>
-              <h1 className="font-display text-[32px] uppercase leading-[1.02] min-[640px]:text-[40px]">
+              <h1 className="font-display text-[32px] leading-[1.02] min-[640px]:text-[40px]">
                 {vacancy.title}
               </h1>
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
@@ -140,7 +140,7 @@ export function VacancyDetail({ vacancy, reasons }: { vacancy: Vacancy; reasons?
           </main>
 
           <aside className="hidden min-[960px]:block">
-            <div className="sticky top-6 border border-ink bg-white p-[22px]">
+            <div className="sticky top-6 border border-border bg-white p-[22px]">
               <div className="grid gap-3 text-[14px]">
                 <p className="font-semibold">
                   {pay.amount} / {pay.period}

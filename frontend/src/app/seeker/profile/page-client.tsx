@@ -38,7 +38,7 @@ export default function Profile() {
 
   return (
     <div>
-      <PageHeader eyebrow="WHAT EMPLOYERS SEE" title="PROFILE" />
+      <PageHeader eyebrow="WHAT EMPLOYERS SEE" title="Profile" />
       <div className="mt-8 grid gap-6 min-[960px]:grid-cols-[280px_minmax(0,1fr)]">
         <ProfileSummary profile={profile} completeness={completeness} />
         <div className="grid gap-5">

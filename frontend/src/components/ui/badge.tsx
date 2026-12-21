@@ -8,7 +8,7 @@ export function Badge({ children, className }: { children: ReactNode; className?
   return (
     <span
       className={cn(
-        "inline-flex px-2.5 py-1.5 label-caps text-[11px] font-bold bg-accent text-ink",
+        "inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] bg-accent-soft text-accent-soft-text",
         className,
       )}
     >
@@ -21,13 +21,13 @@ type StatusTone = "outline" | "gold" | "ink" | "success" | "neutral" | "dashed" 
 type LegacyStatusTone = StatusTone | "info" | "warning";
 
 const tones: Record<StatusTone, string> = {
-  outline: "border border-ink text-ink",
-  gold: "bg-accent text-ink",
+  outline: "border border-border bg-surface-raised text-ink",
+  gold: "bg-accent-soft text-accent-soft-text",
   ink: "bg-ink text-white",
-  success: "bg-success text-white",
-  neutral: "bg-surface-sunken text-secondary",
-  dashed: "border border-dashed border-muted text-[#4A4A4E]",
-  danger: "bg-surface-sunken text-danger",
+  success: "bg-[var(--tone-success-soft)] text-[var(--tone-success-text)]",
+  neutral: "bg-[var(--tone-neutral-soft)] text-secondary",
+  dashed: "border border-dashed border-muted text-secondary",
+  danger: "bg-[var(--tone-danger-soft)] text-[var(--tone-danger-text)]",
 };
 
 const statusTones: Record<string, StatusTone> = {

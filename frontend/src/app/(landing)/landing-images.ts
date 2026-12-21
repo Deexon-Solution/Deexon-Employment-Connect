@@ -1,69 +1,65 @@
-// The team can add licensed image paths to src when approved.
+/** A landing photo shipped with the site; credits are in public/images/CREDITS.md. */
 export type LandingImage = {
   id: string;
   alt: string;
-  src: string | null;
+  src: string;
 };
 
+/** Every photo on the landing page. */
 export const landingImages = {
   heroMain: {
     id: "hero-main",
-    alt: "View from a train window across open land",
-    src: null,
+    alt: "Two colleagues in Lagos looking at a laptop together",
+    src: "/images/landing/hero-main.webp",
   },
-  heroWorkplace: {
-    id: "hero-workplace",
-    alt: "A welcoming workplace",
-    src: null,
-  },
-  heroStaffRoom: {
-    id: "hero-staff-room",
-    alt: "A staff room",
-    src: null,
+  heroRoom: {
+    id: "hero-room",
+    alt: "A bright, tidy bedroom offered with a job",
+    src: "/images/landing/hero-room.webp",
   },
   profileStep: {
     id: "profile-step",
-    alt: "A job seeker creating a profile on a phone",
-    src: null,
+    alt: "A job seeker on a phone call",
+    src: "/images/landing/step-profile.webp",
   },
   offerStep: {
     id: "offer-step",
-    alt: "A staff room shown with a job offer",
-    src: null,
+    alt: "A calm, simple bedroom",
+    src: "/images/landing/step-offer.webp",
   },
   moveStep: {
     id: "move-step",
-    alt: "A worker on their first day at work",
-    src: null,
-  },
-  storyPortrait: {
-    id: "story-portrait",
-    alt: "A worker sharing their story",
-    src: null,
+    alt: "A chef smiling on his first day at work",
+    src: "/images/landing/step-move.webp",
   },
   cityLagos: {
     id: "city-lagos",
-    alt: "A view of Lagos",
-    src: null,
+    alt: "Lekki in Lagos from above",
+    src: "/images/landing/city-lagos.webp",
   },
   cityAbuja: {
     id: "city-abuja",
-    alt: "A view of Abuja",
-    src: null,
+    alt: "Homes across Abuja",
+    src: "/images/landing/city-abuja.webp",
   },
   cityPortHarcourt: {
     id: "city-port-harcourt",
-    alt: "A view of Port Harcourt",
-    src: null,
+    alt: "A woman smiling in Port Harcourt",
+    src: "/images/landing/city-port-harcourt.webp",
   },
   cityKano: {
     id: "city-kano",
-    alt: "A view of Kano",
-    src: null,
+    alt: "Leather workers in Kano",
+    src: "/images/landing/city-kano.webp",
   },
-  numbers: {
-    id: "numbers",
-    alt: "A photo texture for the section numbers",
-    src: null,
+  story: {
+    id: "story",
+    alt: "A cafe worker smiling at the counter",
+    src: "/images/landing/story.webp",
+  },
+  skyline: {
+    id: "skyline",
+    alt: "The Lagos skyline from Yaba",
+    src: "/images/landing/skyline.webp",
   },
 } satisfies Record<string, LandingImage>;

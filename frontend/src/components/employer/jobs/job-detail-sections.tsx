@@ -16,7 +16,7 @@ type DetailSectionProps = {
 function DetailSection({ title, children }: DetailSectionProps) {
   return (
     <section aria-label={title} className="grid gap-3">
-      <h2 className="label-caps border-b-2 border-ink pb-2 text-[11px] font-bold">{title}</h2>
+      <h2 className="label-caps border-b-2 border-border pb-2 text-[11px] font-bold">{title}</h2>
       {children}
     </section>
   );

@@ -201,7 +201,7 @@ export default function Welcome() {
     return (
       <div className="grid gap-6">
         <SectionLabel label="PROFILE COMPLETE" />
-        <h1 className="font-display text-[56px] uppercase leading-[0.9]">YOU&apos;RE READY</h1>
+        <h1 className="font-display text-[56px] leading-[0.9]">YOU&apos;RE READY</h1>
         <p className="max-w-xl text-secondary">
           Your profile is {completeness.percent}% complete. Employers see it when you apply.
         </p>
@@ -220,7 +220,7 @@ export default function Welcome() {
   return (
     <div className="grid gap-8">
       <div>
-        <PageHeader eyebrow="WELCOME TO DX CONNECT" title="LET'S SET UP YOUR PROFILE" />
+        <PageHeader eyebrow="WELCOME TO DX CONNECT" title="Let's set up your profile" />
         <p className="mt-4 max-w-2xl text-sm text-secondary">
           It takes about three minutes. Employers see this when you apply.
         </p>

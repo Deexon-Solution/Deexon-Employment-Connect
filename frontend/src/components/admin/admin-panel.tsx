@@ -63,7 +63,7 @@ export function AdminPanel({
           }
         />
         <div className="flex shrink-0 items-start justify-between gap-3 px-6 pb-2 pt-5 max-sm:px-4">
-          <h2 id={titleId} className="font-display text-[28px] uppercase leading-tight">
+          <h2 id={titleId} className="font-display text-[28px] leading-tight">
             {title}
           </h2>
           <button

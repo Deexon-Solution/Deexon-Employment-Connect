@@ -109,7 +109,7 @@ function EmployersView() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="DX CONNECT STAFF" title="EMPLOYERS" />
+      <PageHeader eyebrow="DX CONNECT STAFF" title="Employers" />
       <Tabs
         tabs={STATUS_TABS}
         active={activeStatus}

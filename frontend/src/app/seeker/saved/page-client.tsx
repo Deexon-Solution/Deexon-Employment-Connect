@@ -15,7 +15,7 @@ export default function SavedVacancies() {
 
   return (
     <div className="flex flex-col gap-[22px]">
-      <PageHeader eyebrow="YOUR LIST" title="SAVED JOBS" />
+      <PageHeader eyebrow="YOUR LIST" title="Saved jobs" />
       {query.isLoading ? (
         <VacancyGridSkeleton />
       ) : query.isError ? (

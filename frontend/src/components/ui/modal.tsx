@@ -47,10 +47,10 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[440px] bg-white p-[26px] shadow-panel"
+        className="relative w-full max-w-[460px] rounded-[28px] bg-white p-7 shadow-panel"
       >
         <div className="flex items-center justify-between">
-          <h2 id={titleId} className="font-display text-[28px] uppercase leading-none">
+          <h2 id={titleId} className="font-display text-[30px] leading-tight">
             {title}
           </h2>
           <button

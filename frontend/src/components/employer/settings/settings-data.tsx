@@ -12,7 +12,7 @@ export function SettingsData() {
 
   return (
     <Card>
-      <h2 className="font-display text-[28px] uppercase leading-none">Your data</h2>
+      <h2 className="font-display text-[28px] leading-none">Your data</h2>
       <p className="mt-4 text-sm text-secondary">
         Download a copy of your hiring records or ask us to delete your account.
       </p>

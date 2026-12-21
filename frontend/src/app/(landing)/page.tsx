@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 
 import { PublicShell } from "@/components/shells";
 
-import { AboutSection } from "./about-section";
 import { CitiesSection } from "./cities-section";
 import { CtaSection } from "./cta-section";
+import { GuidesSection } from "./guides-section";
 import { HeroSection } from "./hero-section";
+import { HowSection } from "./how-section";
 import { LatestJobsSection } from "./latest-jobs-section";
-import { SafetySection } from "./safety-section";
+import { LiveBand } from "./live-band";
 
 export const metadata: Metadata = {
   title: { absolute: "DX Connect: jobs with a place to stay, across Nigeria" },
@@ -19,10 +20,11 @@ export default function LandingPage() {
   return (
     <PublicShell>
       <HeroSection />
-      <AboutSection />
+      <LiveBand />
+      <HowSection />
       <LatestJobsSection />
       <CitiesSection />
-      <SafetySection />
+      <GuidesSection />
       <CtaSection />
     </PublicShell>
   );

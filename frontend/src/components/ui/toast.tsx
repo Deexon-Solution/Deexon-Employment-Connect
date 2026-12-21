@@ -36,7 +36,9 @@ export function Toast({
       className={cn(
         "fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 px-4 py-3 text-sm",
         "sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-sm",
-        tone === "status" ? "bg-ink text-on-dark" : "border border-danger bg-white text-ink",
+        tone === "status"
+          ? "rounded-2xl bg-ink text-on-dark shadow-panel"
+          : "rounded-2xl border border-danger bg-white text-ink shadow-panel",
         className,
       )}
     >

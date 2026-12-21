@@ -46,7 +46,7 @@ export function EmployerOffers() {
 
   return (
     <div className="grid gap-7">
-      <EmployerPageHeader eyebrow="YOUR PIPELINE" title="OFFERS" />
+      <EmployerPageHeader eyebrow="YOUR PIPELINE" title="Offers" />
       <Tabs
         id={TABS_ID}
         label="Offer answers"

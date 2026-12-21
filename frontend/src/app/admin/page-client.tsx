@@ -10,6 +10,7 @@ import {
   AdminListSkeleton,
 } from "@/components/admin/list-states";
 import { Card, PageHeader } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 import { formatDate } from "@/lib/format";
 import { adminKeys, fetchDashboardCounts } from "@/services/admin";
 import type { DashboardCounts } from "@/types/admin";
@@ -29,14 +30,27 @@ function CountBlock({
   label,
   count,
   href,
+  isFeatured = false,
 }: {
   label: string;
   count: number;
   href: string;
+  /** Shows the tile in the dark style, for the first and most urgent queue. */
+  isFeatured?: boolean;
 }) {
   return (
-    <Link href={href} className="block border border-border bg-white p-5 hover:border-ink">
-      <span className="label-caps text-[11px] text-muted">{label}</span>
+    <Link
+      href={href}
+      className={cn(
+        "block rounded-[24px] border p-5 shadow-card transition-transform hover:-translate-y-0.5",
+        isFeatured
+          ? "on-dark border-transparent bg-ink text-on-dark"
+          : "border-border/70 bg-surface-raised",
+      )}
+    >
+      <span className={cn("label-caps text-[11px]", isFeatured ? "text-on-dark-muted" : "text-muted")}>
+        {label}
+      </span>
       <span className="mt-2 block font-display text-[44px] leading-none">{count}</span>
       <span className="label-caps mt-3 block text-[11px] underline underline-offset-4">
         Review →
@@ -57,11 +71,11 @@ function OldestQueueItem({
 }) {
   return (
     <Card className="grid gap-3">
-      <h2 className="font-display text-[24px] uppercase leading-none">{title}</h2>
+      <h2 className="font-display text-[24px] leading-none">{title}</h2>
       {waiting ? (
         <>
           <p className="text-sm text-secondary">
-            Waiting since {formatDate(waiting.createdAt)} · {waiting.id}
+            Waiting since {formatDate(waiting.createdAt)}
           </p>
           <Link href={href} className="label-caps text-[12px] underline underline-offset-4">
             Review →
@@ -81,7 +95,7 @@ export default function AdminDashboard() {
   if (query.isPending) {
     return (
       <div className="grid gap-6">
-        <PageHeader eyebrow="DX CONNECT STAFF" title="DASHBOARD" />
+        <PageHeader eyebrow="DX CONNECT STAFF" title="Dashboard" />
         <AdminListSkeleton rowCount={3} />
       </div>
     );
@@ -89,7 +103,7 @@ export default function AdminDashboard() {
   if (query.isError) {
     return (
       <div className="grid gap-6">
-        <PageHeader eyebrow="DX CONNECT STAFF" title="DASHBOARD" />
+        <PageHeader eyebrow="DX CONNECT STAFF" title="Dashboard" />
         <AdminErrorState error={query.error} onRetry={() => void query.refetch()} />
       </div>
     );
@@ -101,9 +115,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="DX CONNECT STAFF" title="DASHBOARD" />
+      <PageHeader eyebrow="DX CONNECT STAFF" title="Dashboard" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <CountBlock
+          isFeatured
           label="Employers waiting"
           count={counts.employersByVerificationStatus.PENDING ?? 0}
           href="/admin/employers"

@@ -27,7 +27,7 @@ export function EmployerSettings() {
 
   return (
     <div className="grid gap-7">
-      <EmployerPageHeader eyebrow="ACCOUNT" title="SETTINGS" />
+      <EmployerPageHeader eyebrow="ACCOUNT" title="Settings" />
       <div className="grid max-w-3xl gap-5">
         <SettingsAccount email={user.email} />
         <SettingsProfiles businessName={query.data?.businessName} />

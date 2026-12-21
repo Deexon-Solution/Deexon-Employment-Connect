@@ -51,7 +51,8 @@ export function AdminAccountMenu({ onNavigate }: { onNavigate?: () => void }) {
           role="menu"
           aria-label="Account menu"
           className={
-            "absolute right-0 top-full z-50 w-[240px] border border-ink bg-white " + "shadow-panel"
+            "absolute right-0 top-full z-50 w-[240px] border border-border bg-white " +
+            "shadow-panel"
           }
         >
           <p className="break-all border-b border-border p-4 text-sm text-secondary">

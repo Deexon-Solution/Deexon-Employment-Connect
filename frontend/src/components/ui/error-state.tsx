@@ -18,7 +18,9 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={cn("grid justify-items-start gap-4 border border-danger bg-white p-5")}
+      className={cn(
+        "grid justify-items-start gap-4 rounded-[22px] border border-[var(--tone-danger-soft)] bg-white p-5 shadow-card",
+      )}
     >
       <p className="flex items-start gap-2 text-ink">
         <AlertCircle className="size-4 shrink-0 text-danger" aria-hidden="true" />

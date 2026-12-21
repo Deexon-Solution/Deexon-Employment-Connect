@@ -19,7 +19,7 @@ export function ProfileSection({
 }) {
   return (
     <Card className="scroll-mt-24">
-      <h2 id={id} className="font-display text-[28px] uppercase leading-none">
+      <h2 id={id} className="font-display text-[28px] leading-none">
         {title}
       </h2>
       <div className="mt-5 grid gap-4">{children}</div>

@@ -29,7 +29,7 @@ export function Switch({ checked, onChange, label, disabled = false }: SwitchPro
           aria-hidden="true"
           className={cn(
             "relative h-6 w-11 rounded-full border",
-            checked ? "border-ink bg-ink" : "border-ink bg-surface",
+            checked ? "border-border bg-ink" : "border-border bg-surface",
           )}
         >
           <span

@@ -45,7 +45,7 @@ export function EmployerPlacements() {
 
   return (
     <div className="grid gap-7">
-      <EmployerPageHeader eyebrow="YOUR PIPELINE" title="PLACEMENTS" />
+      <EmployerPageHeader eyebrow="YOUR PIPELINE" title="Placements" />
       <Tabs
         id={TABS_ID}
         label="Placement confirmations"

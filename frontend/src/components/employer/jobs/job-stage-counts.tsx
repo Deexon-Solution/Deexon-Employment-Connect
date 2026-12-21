@@ -4,7 +4,7 @@ import { EMPLOYER_ROUTES } from "@/components/employer/employer-routes";
 import type { EmployerVacancy, PipelineStage } from "@/types";
 
 const STAGE_BLOCK_CLASS_NAME =
-  "grid min-h-24 content-start border border-ink bg-white p-4 " + "hover:bg-surface-sunken";
+  "grid min-h-24 content-start border border-border bg-white p-4 " + "hover:bg-surface-sunken";
 
 const STAGE_BLOCKS: Array<{ stage: PipelineStage; label: string }> = [
   { stage: "NEW", label: "New" },
@@ -26,7 +26,7 @@ export function JobStageCounts({ vacancy }: JobStageCountsProps) {
 
   return (
     <section aria-label="Applicants by stage" className="grid gap-3">
-      <h2 className="label-caps border-b-2 border-ink pb-2 text-[11px] font-bold">
+      <h2 className="label-caps border-b-2 border-border pb-2 text-[11px] font-bold">
         Applicants by stage
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

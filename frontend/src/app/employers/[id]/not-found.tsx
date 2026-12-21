@@ -6,7 +6,7 @@ export default function EmployerNotFound() {
     <PublicShell>
       <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
         <NotFoundState
-          title="EMPLOYER NOT FOUND"
+          title="Employer not found"
           message="This employer profile is not available."
           href="/vacancies"
           actionLabel="FIND JOBS"

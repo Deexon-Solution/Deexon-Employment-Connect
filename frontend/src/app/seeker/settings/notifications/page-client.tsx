@@ -60,7 +60,7 @@ export default function NotificationSettings() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="SETTINGS" title="NOTIFICATIONS" />
+      <PageHeader eyebrow="SETTINGS" title="Notifications" />
       <Card className="max-w-2xl">
         <div className="grid divide-y divide-border">
           {items.map((item) => (

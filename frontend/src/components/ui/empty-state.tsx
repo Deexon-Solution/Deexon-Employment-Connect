@@ -14,8 +14,12 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className={cn("grid justify-items-start gap-3 border border-border px-[22px] py-7")}>
-      <p className="font-display text-[28px] uppercase leading-none">{title}</p>
+    <div
+      className={cn(
+        "grid justify-items-start gap-3 rounded-[22px] border border-dashed border-[#cfc7ba] bg-surface px-6 py-8",
+      )}
+    >
+      <p className="font-display text-[28px] leading-tight">{title}</p>
       {message && <p className="text-sm text-secondary">{message}</p>}
       {action}
     </div>

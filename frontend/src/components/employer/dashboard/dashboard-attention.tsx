@@ -12,7 +12,10 @@ type DashboardAttentionProps = {
 export function DashboardAttention({ attention }: DashboardAttentionProps) {
   return (
     <section aria-labelledby="dashboard-attention">
-      <h2 id="dashboard-attention" className="label-caps border-b-2 border-ink pb-2.5 text-[11px]">
+      <h2
+        id="dashboard-attention"
+        className="label-caps border-b-2 border-border pb-2.5 text-[11px]"
+      >
         Needs your attention
       </h2>
       {attention.length === 0 ? (

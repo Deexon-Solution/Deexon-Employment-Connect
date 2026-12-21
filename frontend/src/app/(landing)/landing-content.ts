@@ -21,20 +21,20 @@ export const landingContent: LandingContent = {
   ],
   steps: [
     {
-      title: "CREATE A PROFILE",
+      title: "Create a profile",
       description: "Add your skills and CV, and say if you need a place to stay.",
     },
     {
-      title: "COMPARE THE OFFER",
+      title: "Compare the offer",
       description: "Pay, room, sharing, cost and distance on every listing.",
     },
     {
-      title: "APPLY AND MOVE",
+      title: "Apply and move",
       description: "Track every stage from shortlist to offer to your start date.",
     },
   ],
   safety:
     "No real employer asks you to pay to apply, to train or to get a room. Every employer here is checked by our team, and you can report any listing in one tap.",
-  callToAction: ["FREE FOR JOB SEEKERS.", "EMPLOYERS ARE VERIFIED BEFORE THEY POST."],
+  callToAction: ["Free for job seekers.", "Employers are verified before they post."],
   story: null,
 };

@@ -1,89 +1,98 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
-import { ErrorState, SectionLabel } from "@/components/ui";
+import { EmptyState, ErrorState, SectionLabel } from "@/components/ui";
 import { VacancyCard, VacancyCardSkeleton } from "@/components/vacancies";
 import { useNow } from "@/hooks/use-now";
 import { jobsHref } from "@/lib/job-filters";
 import { closingLabel } from "@/lib/vacancy-labels";
+import type { Vacancy } from "@/types";
+
 import { useLandingVacancies } from "./use-landing-vacancies";
 
-const gridStyle = {
-  gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))",
-};
+/** How many of the newest jobs the landing page shows. */
+const LATEST_COUNT = 3;
+const GRID_CLASS = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
-function JobsGrid({
-  vacancies,
+/** Picks the newest jobs that are still open, newest first. */
+function pickLatest(vacancies: Vacancy[], now: Date): Vacancy[] {
+  return vacancies
+    .filter(
+      (vacancy) =>
+        vacancy.status === "OPEN" &&
+        closingLabel(vacancy.closingDate, vacancy.status, now).tone !== "closed",
+    )
+    .sort((first, second) => Date.parse(second.postedDate) - Date.parse(first.postedDate))
+    .slice(0, LATEST_COUNT);
+}
+
+/** Renders the jobs grid, its loading cards, an error with retry, or a clear empty message. */
+function LatestJobs({
+  query,
+  latest,
 }: {
-  vacancies: NonNullable<ReturnType<typeof useLandingVacancies>["data"]>;
+  query: ReturnType<typeof useLandingVacancies>;
+  latest: Vacancy[];
 }) {
+  if (query.isLoading) {
+    return (
+      <div className={GRID_CLASS} role="status" aria-label="Loading latest jobs">
+        <VacancyCardSkeleton />
+        <VacancyCardSkeleton />
+        <VacancyCardSkeleton />
+      </div>
+    );
+  }
+  if (query.isError) {
+    return <ErrorState onRetry={() => void query.refetch()} />;
+  }
+  if (latest.length === 0) {
+    return (
+      <EmptyState
+        title="New jobs are on the way"
+        message="Verified employers add jobs every week. Create a free profile to hear first."
+      />
+    );
+  }
   return (
-    <div className="grid gap-5" style={gridStyle}>
-      {vacancies.map((vacancy) => {
-        const params = new URLSearchParams({ job: vacancy.slug });
-        return (
-          <VacancyCard key={vacancy.id} vacancy={vacancy} href={jobsHref("/vacancies", params)} />
-        );
-      })}
+    <div className={GRID_CLASS}>
+      {latest.map((vacancy) => (
+        <VacancyCard
+          key={vacancy.id}
+          vacancy={vacancy}
+          href={jobsHref("/vacancies", new URLSearchParams({ job: vacancy.slug }))}
+        />
+      ))}
     </div>
   );
 }
 
-function JobsLoading() {
-  return (
-    <div className="grid gap-5" style={gridStyle} role="status" aria-label="Loading latest jobs">
-      <VacancyCardSkeleton />
-      <VacancyCardSkeleton />
-      <VacancyCardSkeleton />
-    </div>
-  );
-}
-
+/** The newest open jobs, with a link to all of them. */
 export function LatestJobsSection() {
   const query = useLandingVacancies();
   const now = useNow();
-  const latest = useMemo(() => {
-    if (!now) {
-      return [];
-    }
-
-    return (query.data ?? [])
-      .filter(
-        (vacancy) =>
-          vacancy.status === "OPEN" &&
-          closingLabel(vacancy.closingDate, vacancy.status, now).tone !== "closed",
-      )
-      .sort(
-        (left, right) => new Date(right.postedDate).getTime() - new Date(left.postedDate).getTime(),
-      )
-      .slice(0, 3);
-  }, [now, query.data]);
-
-  if (query.isSuccess && latest.length === 0) {
-    return null;
-  }
+  const latest = useMemo(
+    () => (now ? pickLatest(query.data?.items ?? [], now) : []),
+    [now, query.data],
+  );
 
   return (
-    <section className="border-b border-border">
-      <div className="container-page flex flex-col gap-7 py-16">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <SectionLabel index="02 / 03" label="LATEST JOBS" />
-          <Link
-            href="/vacancies"
-            className="flex min-h-11 items-center text-[12px] font-semibold tracking-[.12em]"
-          >
-            VIEW ALL JOBS →
+    <section>
+      <div className="container-page flex flex-col gap-8 py-16 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-4">
+            <SectionLabel label="Latest jobs" />
+            <h2 className="m-0">Fresh from verified employers.</h2>
+          </div>
+          <Link href="/vacancies" className="inline-flex min-h-11 items-center gap-1.5 label-caps">
+            View all jobs
+            <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        {query.isLoading ? (
-          <JobsLoading />
-        ) : query.isError ? (
-          <ErrorState onRetry={() => void query.refetch()} />
-        ) : (
-          <JobsGrid vacancies={latest} />
-        )}
+        <LatestJobs query={query} latest={latest} />
       </div>
     </section>
   );

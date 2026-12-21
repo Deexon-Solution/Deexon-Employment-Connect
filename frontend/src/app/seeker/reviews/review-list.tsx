@@ -24,9 +24,7 @@ export function ReviewList({ reviews }: { reviews: Review[] }) {
           <article key={review.id} className="border border-border bg-surface-raised p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="font-display text-[24px] uppercase leading-tight">
-                  {businessName(review)}
-                </h3>
+                <h3 className="font-display text-[24px] leading-tight">{businessName(review)}</h3>
                 <div className="mt-2">
                   <RatingMarks rating={review.rating} />
                 </div>

@@ -8,7 +8,7 @@ export function VerifiedMark({ size = 18 }: { size?: number }) {
     <span
       role="img"
       aria-label="Verified employer"
-      className="inline-grid shrink-0 place-items-center rounded-full bg-accent text-ink"
+      className="inline-grid shrink-0 place-items-center rounded-full bg-accent text-white"
       style={{ width: size, height: size }}
     >
       <Check size={Math.round(size * 0.62)} strokeWidth={3} aria-hidden="true" />

@@ -1,47 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #eceae4;
-  --surface: #f7f6f2;
+  /* Warm editorial palette (cream, ink, bronze) with soft dashboard greys. */
+  --background: #efebe4;
+  --surface: #f7f4ef;
   --surface-raised: #ffffff;
-  --surface-sunken: #e2ded2;
-  --border: #c9c6bc;
-  --text: #0b0b0d;
-  --text-secondary: #3a3a3e;
-  --text-muted: #5e5e63;
-  --accent: #d4af37;
-  --accent-hover: #c29e2c;
-  --accent-contrast: #0b0b0d;
-  --accent-text: #0b0b0d;
-  --accent-soft: #0b0b0d;
-  --accent-soft-text: #ffffff;
-  --success: #0a7f47;
-  --danger: #c62828;
-  --warning: #8a4a08;
-  --info: #0b0b0d;
-  --focus-ring: #0b0b0d;
-  --scrim: rgb(11 11 13 / 0.55);
+  --surface-sunken: #e7e1d7;
+  --border: #ddd6ca;
+  --text: #151413;
+  --text-secondary: #45413b;
+  --text-muted: #6f685e;
+  --accent: #a3845a;
+  --accent-hover: #8c6f47;
+  --accent-contrast: #ffffff;
+  --accent-text: #7a5f3a;
+  --accent-soft: #f1e9dc;
+  --accent-soft-text: #5e4828;
+  --success: #1f7a4d;
+  --danger: #b3261e;
+  --warning: #8a5a12;
+  --info: #151413;
+  --focus-ring: #151413;
+  --scrim: rgb(21 20 19 / 0.5);
   --on-danger: #ffffff;
-  --tone-neutral-soft: #e2ded2;
-  --tone-neutral-text: #3a3a3e;
-  --tone-info-soft: transparent;
-  --tone-info-text: #0b0b0d;
-  --tone-gold-soft: #d4af37;
-  --tone-gold-text: #0b0b0d;
-  --tone-success-soft: #0a7f47;
-  --tone-success-text: #ffffff;
-  --tone-warning-soft: #e2ded2;
-  --tone-warning-text: #8a4a08;
-  --tone-danger-soft: #e2ded2;
-  --tone-danger-text: #c62828;
-  --ink: #0b0b0d;
-  --card: #141416;
-  --card-raised: #1a1a1c;
-  --on-dark: #f2f0ea;
-  --on-dark-muted: #a2a2a0;
-  --footer-muted: #8e8e93;
-  --line-dark: #2e2e31;
-  --script: #b8921f;
+  --tone-neutral-soft: #eee8de;
+  --tone-neutral-text: #45413b;
+  --tone-info-soft: #e9eef5;
+  --tone-info-text: #223349;
+  --tone-gold-soft: #f1e9dc;
+  --tone-gold-text: #5e4828;
+  --tone-success-soft: #e3f1e8;
+  --tone-success-text: #1a5e3c;
+  --tone-warning-soft: #f6ecd9;
+  --tone-warning-text: #7a4e0e;
+  --tone-danger-soft: #f7e3e1;
+  --tone-danger-text: #9a2019;
+  --ink: #151413;
+  --card: #1c1b19;
+  --card-raised: #262421;
+  --on-dark: #f4f1eb;
+  --on-dark-muted: #b4ada2;
+  --footer-muted: #9b948a;
+  --line-dark: #34312d;
+  --script: #a3845a;
   --white: #ffffff;
 }
 
@@ -76,20 +77,19 @@
   --color-line-dark: var(--line-dark);
   --color-script: var(--script);
   --color-white: var(--white);
-  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-display: var(--font-display), Georgia, serif;
   --font-body: var(--font-body), system-ui, sans-serif;
-  --font-script: var(--font-script), cursive;
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-panel: 24px;
-  --shadow-card: 0 18px 34px rgb(11 11 13 / 0.22);
-  --shadow-panel: 0 30px 60px rgb(0 0 0 / 0.35);
-  --shadow-stack: 0 40px 80px rgb(0 0 0 / 0.6);
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 26px;
+  --radius-3xl: 32px;
+  --radius-panel: 28px;
+  --shadow-card: 0 1px 2px rgb(21 20 19 / 0.04), 0 8px 24px rgb(21 20 19 / 0.06);
+  --shadow-panel: 0 24px 60px rgb(21 20 19 / 0.18);
+  --shadow-stack: 0 30px 70px rgb(21 20 19 / 0.25);
 }
 
 * {
@@ -109,41 +109,49 @@ body {
 }
 
 @layer base {
+  /* Page titles and section headlines use the editorial serif in normal capitalisation. */
   h1,
-  h2,
-  h3 {
-    font-family: var(--font-display), system-ui, sans-serif;
+  h2 {
+    font-family: var(--font-display), Georgia, serif;
     font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0;
-    line-height: 0.95;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
   }
 
   h1 {
-    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    font-size: clamp(2.5rem, 5.5vw, 4.25rem);
   }
 
   h2 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.875rem, 3.6vw, 2.75rem);
   }
 
+  /* Card and panel titles use the sans, like the dashboard reference. */
   h3 {
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
   }
 }
 
 @utility label-caps {
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
 }
 
+/* Former handwriting accent: now an italic serif in bronze, never cursive. */
 @utility script-accent {
-  font-family: var(--font-script), cursive;
-  color: var(--script);
-  line-height: 1;
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  color: var(--accent);
+  line-height: 1.05;
   font-weight: 400;
   text-transform: none;
 }
@@ -161,12 +169,14 @@ body {
 }
 
 @utility on-dark {
-  --focus-ring: #d4af37;
+  --focus-ring: #d9c3a0;
   color: var(--on-dark);
 }
 
 @utility font-display {
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-display), Georgia, serif;
+  text-transform: none;
+  font-weight: 400;
 }
 @utility font-body {
   font-family: var(--font-body), system-ui, sans-serif;
@@ -196,7 +206,7 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--accent-soft);
   color: var(--ink);
 }
 

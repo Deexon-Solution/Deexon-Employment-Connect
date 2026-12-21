@@ -42,7 +42,7 @@ export default function Reviews() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="AFTER A PLACEMENT" title="REVIEWS" />
+      <PageHeader eyebrow="AFTER A PLACEMENT" title="Reviews" />
       <Tabs
         tabs={[
           { id: "to-review", label: "TO REVIEW" },
@@ -67,7 +67,7 @@ export default function Reviews() {
                 className="flex flex-wrap items-start justify-between gap-4 border border-border bg-surface-raised p-6"
               >
                 <div>
-                  <h2 className="font-display text-[24px] uppercase leading-tight">
+                  <h2 className="font-display text-[24px] leading-tight">
                     {placement.employerName}
                   </h2>
                   <p className="mt-1 text-sm">{placement.vacancyTitle}</p>
@@ -83,7 +83,7 @@ export default function Reviews() {
           </div>
         ) : (
           <EmptyState
-            title="NO PLACEMENTS TO REVIEW"
+            title="No placements to review"
             message="Reviews open after both sides confirm a placement."
           />
         )
@@ -91,12 +91,12 @@ export default function Reviews() {
         <ReviewList reviews={reviews} />
       ) : (
         <EmptyState
-          title="NO REVIEWS YET"
+          title="No reviews yet"
           message="Reviews you write about a placement appear here."
         />
       )}
 
-      <Modal open={Boolean(selected)} title="WRITE A REVIEW" onClose={() => setSelected(null)}>
+      <Modal open={Boolean(selected)} title="Write a review" onClose={() => setSelected(null)}>
         {selected && (
           <ReviewSubmissionForm
             placement={selected}

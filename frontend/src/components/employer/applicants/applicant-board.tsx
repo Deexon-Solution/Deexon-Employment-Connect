@@ -35,7 +35,7 @@ function ApplicantBoardContent({ vacancyId }: ApplicantBoardProps) {
   if (board.vacancyError) {
     return isNotFoundError(board.vacancyError) ? (
       <NotFoundState
-        title="JOB NOT FOUND"
+        title="Job not found"
         message="This job does not exist or is not yours."
         href={EMPLOYER_ROUTES.jobs}
         actionLabel="VIEW YOUR JOBS"

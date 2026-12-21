@@ -42,7 +42,7 @@ export default function Safety() {
     <PublicShell>
       <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
         <SectionLabel label="SAFETY" />
-        <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">STAY SAFE</h1>
+        <h1 className="m-0 font-display text-[56px] leading-[0.9]">Stay safe</h1>
         <p className="mt-5 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
           DX Connect is free for job seekers. Real employers never ask you to pay to apply, to
           train, or for a room. Here is how to stay safe while using the platform.
@@ -61,8 +61,8 @@ export default function Safety() {
           ))}
         </div>
         <Card tone="dark" className="mt-[60px] p-[30px]">
-          <p className="m-0 font-display text-[40px] leading-none uppercase text-on-dark">
-            NO UPFRONT FEES. EVER.
+          <p className="m-0 font-display text-[40px] leading-none text-on-dark">
+            No upfront fees. ever.
           </p>
         </Card>
         {email && (

@@ -18,7 +18,7 @@ export function AdminListSkeleton({ rowCount = 4 }: { rowCount?: number }) {
 
 /** Renders the shared empty queue state used across admin screens. */
 export function AdminEmptyState() {
-  return <EmptyState title="NOTHING WAITING" message="Nothing waiting. Good work." />;
+  return <EmptyState title="Nothing waiting" message="Nothing waiting. Good work." />;
 }
 
 /** Renders an admin error state with the API message and a retry action. */

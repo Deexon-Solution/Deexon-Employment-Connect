@@ -33,7 +33,7 @@ export function NewPasswordForm({ token }: { token: string }) {
     return (
       <div>
         <SectionLabel label="ACCOUNT RECOVERY" />
-        <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">PASSWORD UPDATED</h1>
+        <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Password updated</h1>
         <p className="mt-6 text-secondary">Your password has been updated.</p>
         <ButtonLink href="/sign-in" className="mt-6">
           SIGN IN
@@ -45,9 +45,7 @@ export function NewPasswordForm({ token }: { token: string }) {
   return (
     <div>
       <SectionLabel label="ACCOUNT RECOVERY" />
-      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">
-        CHOOSE A NEW PASSWORD
-      </h1>
+      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Choose a new password</h1>
       <form
         className="mt-8 grid gap-5"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}

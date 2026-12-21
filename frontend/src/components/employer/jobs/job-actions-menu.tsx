@@ -14,10 +14,11 @@ const ITEM_CLASS_NAME =
   "flex min-h-11 w-full items-center px-4 text-left text-sm text-ink hover:bg-surface-sunken";
 
 const MENU_BUTTON_CLASS_NAME =
-  "grid size-11 place-items-center border border-ink bg-white " + "hover:bg-surface-sunken";
+  "grid size-11 place-items-center border border-border bg-white " + "hover:bg-surface-sunken";
 
 const MENU_PANEL_CLASS_NAME =
-  "absolute right-0 top-full z-30 mt-1 min-w-48 border border-ink " + "bg-white py-1 shadow-panel";
+  "absolute right-0 top-full z-30 mt-1 min-w-48 border border-border " +
+  "bg-white py-1 shadow-panel";
 
 type JobActionsMenuProps = {
   /** Supplies the job title and the actions allowed for its status. */

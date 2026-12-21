@@ -32,7 +32,7 @@ export default function Offers() {
 
   return (
     <div className="grid gap-8">
-      <PageHeader eyebrow="NEARLY THERE" title="OFFERS" />
+      <PageHeader eyebrow="NEARLY THERE" title="Offers" />
       <section className="grid gap-4">
         <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
           WAITING FOR YOUR ANSWER
@@ -59,7 +59,7 @@ export default function Offers() {
 
       {!waiting.length && !placements.length && (
         <EmptyState
-          title="NO OFFERS YET"
+          title="No offers yet"
           message="When an employer makes you an offer, it appears here."
           action={<ButtonLink href="/seeker/applications">SEE APPLICATIONS</ButtonLink>}
         />
@@ -73,7 +73,7 @@ function JobHeading({ application }: { application: Application }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h3 className="font-display text-[24px] uppercase leading-tight">
+        <h3 className="font-display text-[24px] leading-tight">
           {vacancy?.title ?? "Job unavailable"}
         </h3>
         <p className="mt-1 text-sm text-secondary">

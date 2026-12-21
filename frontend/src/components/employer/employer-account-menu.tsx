@@ -67,7 +67,7 @@ export function EmployerAccountMenu({ user, onLeave }: EmployerAccountMenuProps)
             tabIndex={-1}
             className={
               "absolute top-full right-0 z-50 max-h-[calc(100dvh-76px)] w-[260px] " +
-              "overflow-y-auto border border-ink bg-white shadow-panel"
+              "overflow-y-auto border border-border bg-white shadow-panel"
             }
           >
             <EmployerAccountLinks onNavigate={handleClose} onLeave={onLeave} />

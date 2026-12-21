@@ -51,7 +51,7 @@ function MyJobsContent() {
     <div className="grid gap-7">
       <EmployerPageHeader
         eyebrow="YOUR LISTINGS"
-        title="JOBS"
+        title="Jobs"
         actions={
           <ButtonLink href={EMPLOYER_ROUTES.newJob} prefetch={false}>
             POST A JOB

@@ -20,7 +20,7 @@ export function WrittenReviewCard({ review, placement }: WrittenReviewCardProps)
     <article className="grid gap-3 border border-border bg-surface-raised p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-[24px] uppercase leading-tight">{workerName}</h3>
+          <h3 className="font-display text-[24px] leading-tight">{workerName}</h3>
           <p className="mt-1 text-sm text-secondary">
             {job ? [job.title, job.location].filter(Boolean).join(" · ") : "Placement"}
           </p>

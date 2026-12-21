@@ -22,7 +22,7 @@ export function RecentVacancies({ vacancies }: RecentVacanciesProps) {
 
   return (
     <section aria-labelledby="recent-vacancies">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-ink">
+      <div className="flex items-center justify-between gap-3 border-b-2 border-border">
         <h2 id="recent-vacancies" className="label-caps text-[11px]">
           Your jobs
         </h2>

@@ -11,7 +11,7 @@ type AttentionItem = { label: string; href: string };
 export function NeedsAttention({ items }: { items: AttentionItem[] }) {
   return (
     <section className="border border-border bg-white p-5">
-      <h2 className="font-display text-[28px] uppercase leading-none">Needs your attention</h2>
+      <h2 className="font-display text-[28px] leading-none">Needs your attention</h2>
       {items.length ? (
         <ul className="mt-4 divide-y divide-border">
           {items.map((item, index) => (
@@ -41,7 +41,7 @@ export function MatchCard({ count }: { count: number }) {
         <p className="mt-2 font-display text-[40px] leading-none text-on-dark">
           {count} NEW {count === 1 ? "MATCH" : "MATCHES"}
         </p>
-        <p aria-hidden="true" className="mt-3 font-script text-3xl text-accent">
+        <p aria-hidden="true" className="mt-3 script-accent text-3xl">
           waiting for you
         </p>
       </div>
@@ -111,7 +111,7 @@ export function RecentApplications({ applications }: { applications: Application
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-display text-[28px] uppercase leading-none">Recent applications</h2>
+        <h2 className="font-display text-[28px] leading-none">Recent applications</h2>
         <Link
           href="/seeker/applications"
           className="label-caps text-[11px] font-semibold hover:underline"

@@ -4,96 +4,111 @@ import { useId, useState } from "react";
 import Link from "next/link";
 
 import { ErrorState, SectionLabel, Skeleton, Tabs } from "@/components/ui";
-import { jobsHref, emptyJobFilters, jobFiltersToParams, JOB_CATEGORIES } from "@/lib/job-filters";
+import { emptyJobFilters, JOB_CATEGORIES, jobFiltersToParams, jobsHref } from "@/lib/job-filters";
+import type { Vacancy } from "@/types";
 
-import { landingImages } from "./landing-images";
+import { landingImages, type LandingImage } from "./landing-images";
 import { PhotoBlock } from "./photo-block";
 import { useLandingVacancies } from "./use-landing-vacancies";
 
-const cities = [
-  { name: "Lagos", image: landingImages.cityLagos, tone: "bg-[#1C1C1E]" },
-  { name: "Abuja", image: landingImages.cityAbuja, tone: "bg-[#2A2A2D]" },
-  {
-    name: "Port Harcourt",
-    image: landingImages.cityPortHarcourt,
-    tone: "bg-[#232325]",
-  },
-  { name: "Kano", image: landingImages.cityKano, tone: "bg-[#303033]" },
+/** How many job fields get their own tab beside "All fields". */
+const FIELD_TAB_COUNT = 3;
+
+const CITIES: Array<{ name: string; image: LandingImage }> = [
+  { name: "Lagos", image: landingImages.cityLagos },
+  { name: "Abuja", image: landingImages.cityAbuja },
+  { name: "Port Harcourt", image: landingImages.cityPortHarcourt },
+  { name: "Kano", image: landingImages.cityKano },
 ];
 
-const fields = [
-  { id: "all", label: "ALL FIELDS" },
-  ...JOB_CATEGORIES.slice(0, 3).map((category) => ({
+const FIELDS = [
+  { id: "all", label: "All fields" },
+  ...JOB_CATEGORIES.slice(0, FIELD_TAB_COUNT).map((category) => ({
     id: category,
-    label: category.toUpperCase(),
+    label: category,
   })),
 ];
 
+/** Counts open jobs in a city, optionally in one field. */
+function countJobs(vacancies: Vacancy[], city: string, category: string): number {
+  return vacancies.filter(
+    (vacancy) =>
+      vacancy.status === "OPEN" &&
+      vacancy.location === city &&
+      (!category || vacancy.category === category),
+  ).length;
+}
+
+/** Renders one city as a photo card with its job count over the photo. */
+function CityCard({
+  city,
+  count,
+  category,
+}: {
+  city: (typeof CITIES)[number];
+  count: number | null;
+  category: string;
+}) {
+  const filters = { ...emptyJobFilters(), location: city.name, category };
+  return (
+    <Link
+      href={jobsHref("/vacancies", jobFiltersToParams(filters))}
+      className="group relative block"
+    >
+      <PhotoBlock
+        image={city.image}
+        sizes="(max-width: 639px) 50vw, 25vw"
+        className="aspect-[3/4] w-full"
+      />
+      <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-[18px] bg-surface-raised/95 px-4 py-3 backdrop-blur">
+        <span className="min-w-0 truncate text-[15px] font-bold">{city.name}</span>
+        {count === null ? (
+          <Skeleton className="h-4 w-12" />
+        ) : (
+          <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-muted">
+            {count === 1 ? "1 job" : `${count} jobs`}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+/** Jobs by city, filterable by field. */
 export function CitiesSection() {
   const query = useLandingVacancies();
   const tabsId = useId();
   const [field, setField] = useState("all");
   const category = field === "all" ? "" : field;
-  const vacancies = query.data ?? [];
+  const vacancies = query.data?.items ?? [];
 
   return (
-    <section className="border-b border-border">
-      <div className="container-page flex flex-col gap-6 py-16">
+    <section className="bg-surface-raised">
+      <div className="container-page flex flex-col gap-8 py-16 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="flex flex-col gap-3">
-            <SectionLabel index="03 / 03" label="BY CITY" />
-            <h2 className="m-0 font-display text-5xl leading-none">WHERE THE WORK IS</h2>
+          <div className="flex flex-col gap-4">
+            <SectionLabel label="By city" />
+            <h2 className="m-0">Where the work is.</h2>
           </div>
-          <Tabs
-            id={tabsId}
-            label="Job fields"
-            tabs={fields}
-            active={field}
-            onChange={setField}
-            className="flex-wrap"
-          />
+          <Tabs id={tabsId} label="Job fields" tabs={FIELDS} active={field} onChange={setField} />
         </div>
         <div
           role="tabpanel"
           id={`${tabsId}-panel-${field}`}
           aria-labelledby={`${tabsId}-tab-${field}`}
-          tabIndex={0}
         >
           {query.isError ? (
             <ErrorState onRetry={() => void query.refetch()} />
           ) : (
-            <div className="grid grid-cols-4 gap-4 max-[639px]:grid-cols-2">
-              {cities.map((city) => {
-                const count = vacancies.filter(
-                  (vacancy) =>
-                    vacancy.status === "OPEN" &&
-                    vacancy.location === city.name &&
-                    (!category || vacancy.category === category),
-                ).length;
-                const filters = { ...emptyJobFilters(), location: city.name, category };
-
-                return (
-                  <Link
-                    key={city.name}
-                    href={jobsHref("/vacancies", jobFiltersToParams(filters))}
-                    className="flex min-w-0 flex-col gap-2.5"
-                  >
-                    <PhotoBlock
-                      image={city.image}
-                      tone={city.tone}
-                      className="aspect-[3/4] w-full"
-                    />
-                    <span className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-display text-[22px]">{city.name.toUpperCase()}</span>
-                      {query.isLoading ? (
-                        <Skeleton className="h-4 w-16" />
-                      ) : (
-                        <span className="text-[12px] text-secondary">{count} jobs</span>
-                      )}
-                    </span>
-                  </Link>
-                );
-              })}
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {CITIES.map((city) => (
+                <CityCard
+                  key={city.name}
+                  city={city}
+                  category={category}
+                  count={query.isLoading ? null : countJobs(vacancies, city.name, category)}
+                />
+              ))}
             </div>
           )}
         </div>

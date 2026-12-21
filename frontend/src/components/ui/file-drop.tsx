@@ -27,8 +27,8 @@ export function FileDrop({ label, hint, accept, onFile, disabled = false }: File
   return (
     <label
       className={cn(
-        "relative flex min-h-20 items-center gap-4 border border-dashed border-ink",
-        "bg-surface p-[18px]",
+        "relative flex min-h-20 items-center gap-4 border border-dashed border-border",
+        "rounded-[18px] bg-surface p-[18px]",
         disabled && "cursor-not-allowed border-border bg-surface-sunken text-muted",
       )}
     >
@@ -83,7 +83,7 @@ export function UploadedFile({
   onRemove: () => void;
 }) {
   return (
-    <div className="flex min-h-14 items-center gap-3 border border-border bg-white px-3 py-2">
+    <div className="flex min-h-14 items-center gap-3 rounded-[14px] border border-border bg-white px-3 py-2">
       <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink">{name}</p>

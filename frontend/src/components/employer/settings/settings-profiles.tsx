@@ -36,7 +36,7 @@ export function SettingsProfiles({ businessName }: SettingsProfilesProps) {
 
   return (
     <Card>
-      <h2 className="font-display text-[28px] uppercase leading-none">Profiles</h2>
+      <h2 className="font-display text-[28px] leading-none">Profiles</h2>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold">{businessName ?? "Employer"}</p>

@@ -19,7 +19,7 @@ export function PrefixInput({
     <div
       className={cn(
         "flex h-[50px] w-full items-center border bg-surface",
-        isInvalid ? "border-danger" : "border-ink",
+        isInvalid ? "border-danger" : "border-border",
         disabled && "border-border bg-surface-sunken",
       )}
     >

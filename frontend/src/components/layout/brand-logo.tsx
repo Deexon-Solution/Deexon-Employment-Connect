@@ -33,7 +33,9 @@ export function BrandLogo({
         priority
       />
       {showName && (
-        <span className="font-display text-[22px] leading-none tracking-[.02em]">DX CONNECT</span>
+        <span className="font-body text-[19px] font-extrabold leading-none tracking-[-0.02em]">
+          DX Connect
+        </span>
       )}
     </Link>
   );

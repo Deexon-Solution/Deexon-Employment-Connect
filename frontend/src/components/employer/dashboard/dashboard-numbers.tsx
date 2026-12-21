@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { cn } from "@/components/ui/cn";
+
 import { EMPLOYER_ROUTES } from "@/components/employer/employer-routes";
 import type { EmployerDashboard } from "@/types";
 
@@ -37,18 +39,29 @@ export function DashboardNumbers({ counts }: DashboardNumbersProps) {
         At a glance
       </h2>
       <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
-        {STATS.map(({ count, label, href }) => (
+        {STATS.map(({ count, label, href }, index) => (
           <li key={count} className="min-w-0">
             <Link
               href={href}
               prefetch={false}
-              className={
-                "grid h-full content-start gap-2 border border-border " +
-                "bg-surface-raised px-[22px] py-5 hover:border-ink"
-              }
+              className={cn(
+                "grid h-full content-start gap-2 rounded-[24px] border px-[22px] py-5 shadow-card",
+                "transition-transform hover:-translate-y-0.5",
+                // The first tile is dark, like the dashboard reference's summary card.
+                index === 0
+                  ? "on-dark border-transparent bg-ink text-on-dark"
+                  : "border-border/70 bg-surface-raised",
+              )}
             >
               <span className="font-display text-5xl leading-none">{counts[count]}</span>
-              <span className="label-caps text-[11px] leading-tight text-secondary">{label}</span>
+              <span
+                className={cn(
+                  "label-caps text-[11px] leading-tight",
+                  index === 0 ? "text-on-dark-muted" : "text-secondary",
+                )}
+              >
+                {label}
+              </span>
             </Link>
           </li>
         ))}

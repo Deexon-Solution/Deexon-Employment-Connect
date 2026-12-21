@@ -15,7 +15,7 @@ export default function ErrorPage({
       <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
         <div className={cn("grid justify-items-start gap-4 bg-card p-8 text-left on-dark")}>
           <p className="font-display text-[96px] leading-none text-accent">500</p>
-          <p className="font-display text-[32px] uppercase leading-none">SOMETHING WENT WRONG</p>
+          <p className="font-display text-[32px] leading-none">Something went wrong</p>
           <p className="text-on-dark-muted">
             We could not load this page. Try again, or go home if the problem continues.
           </p>

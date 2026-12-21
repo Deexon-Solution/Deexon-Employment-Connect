@@ -26,12 +26,12 @@ export function JobDetailFields({ job }: { job: AdminJobDetail }) {
         <DetailField label="Moderation note" value={job.moderationNote ?? ""} />
       </div>
       <section className="grid gap-2">
-        <h3 className="font-display text-[20px] uppercase leading-none">Description</h3>
+        <h3 className="font-display text-[20px] leading-none">Description</h3>
         <p className="whitespace-pre-wrap text-sm text-secondary">{job.description}</p>
       </section>
       {job.requirements.length > 0 && (
         <section className="grid gap-2">
-          <h3 className="font-display text-[20px] uppercase leading-none">Requirements</h3>
+          <h3 className="font-display text-[20px] leading-none">Requirements</h3>
           <ul className="grid gap-1 text-sm text-secondary">
             {job.requirements.map((requirement) => (
               <li key={requirement}>· {requirement}</li>
@@ -41,12 +41,12 @@ export function JobDetailFields({ job }: { job: AdminJobDetail }) {
       )}
       {job.skills.length > 0 && (
         <section className="grid gap-2">
-          <h3 className="font-display text-[20px] uppercase leading-none">Skills</h3>
+          <h3 className="font-display text-[20px] leading-none">Skills</h3>
           <p className="text-sm text-secondary">{job.skills.join(", ")}</p>
         </section>
       )}
       <section className="grid gap-2">
-        <h3 className="font-display text-[20px] uppercase leading-none">Accommodation</h3>
+        <h3 className="font-display text-[20px] leading-none">Accommodation</h3>
         <ul className="grid gap-1 text-sm text-secondary">
           {listAccommodationLines(job.accommodation).map((line) => (
             <li key={line}>· {line}</li>

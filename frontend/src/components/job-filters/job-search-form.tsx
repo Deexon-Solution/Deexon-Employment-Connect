@@ -21,7 +21,7 @@ export function JobSearchForm({
 
   return (
     <form
-      className="flex flex-wrap border border-ink bg-surface"
+      className="flex flex-wrap items-center gap-2 rounded-[26px] border border-border/70 bg-surface-raised p-1.5 shadow-card sm:rounded-full"
       onSubmit={(event) => {
         event.preventDefault();
         onSearch(value);
@@ -37,11 +37,8 @@ export function JobSearchForm({
           onChange={(event) => setState({ ...state, value: event.target.value })}
         />
       </label>
-      <Button
-        type="submit"
-        className="max-[639px]:w-full max-[639px]:border-t max-[639px]:border-border"
-      >
-        Find jobs →
+      <Button type="submit" className="max-[639px]:w-full">
+        Find jobs
       </Button>
     </form>
   );

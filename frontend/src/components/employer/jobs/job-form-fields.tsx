@@ -76,11 +76,7 @@ export function JobFormFields({
       <JobStepper currentStep={stepIndex + 1} />
       <div className={FORM_GRID_CLASS_NAME}>
         <div className="grid w-full max-w-[640px] min-w-0 gap-7">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-display text-[34px] uppercase leading-none"
-          >
+          <h2 ref={headingRef} tabIndex={-1} className="font-display text-[34px] leading-none">
             {stepTitle}
           </h2>
           <FormProvider {...form}>
@@ -108,7 +104,7 @@ export function JobFormFields({
             onNext={onNext}
             onSubmit={onSubmit}
           />
-          <details className="border border-ink bg-white min-[1100px]:hidden">
+          <details className="border border-border bg-white min-[1100px]:hidden">
             <summary className={PREVIEW_SUMMARY_CLASS_NAME}>Preview</summary>
             <div className="p-4 pt-1">
               <JobPreview

@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { cn } from "./cn";
+import { toTitleCase } from "./title-case";
 
 /** Use to switch between related views without leaving the current page. */
 export function Tabs({
@@ -48,7 +49,8 @@ export function Tabs({
       role="tablist"
       aria-label={label}
       className={cn(
-        "flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]",
+        "flex w-full max-w-full gap-1 overflow-x-auto rounded-full bg-surface-sunken/70 p-1 sm:w-fit",
+        "[scrollbar-width:none]",
         "[&::-webkit-scrollbar]:hidden",
         className,
       )}
@@ -68,11 +70,14 @@ export function Tabs({
           onKeyDown={onKeyDown}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "min-h-11 shrink-0 whitespace-nowrap border-b-2 px-1 pb-2 pt-3 label-caps",
-            active === tab.id ? "border-ink font-bold text-ink" : "border-transparent text-muted",
+            "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold",
+            "transition-colors",
+            active === tab.id
+              ? "bg-surface-raised text-ink shadow-[0_1px_3px_rgb(21_20_19/0.12)]"
+              : "text-muted hover:text-ink",
           )}
         >
-          {tab.label}
+          {toTitleCase(tab.label)}
         </button>
       ))}
     </div>

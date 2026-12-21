@@ -17,14 +17,14 @@ export function ApplicantSummarySections({ applicant }: ApplicantSummarySections
 
   return (
     <div className="grid gap-5">
-      <ApplicantPanelSection title="ABOUT">
+      <ApplicantPanelSection title="About">
         <p className="text-sm leading-6 text-secondary">
           {seeker.experience || "No summary provided."}
         </p>
         {seeker.education && <p className="text-sm text-secondary">{seeker.education}</p>}
       </ApplicantPanelSection>
 
-      <ApplicantPanelSection title="SKILLS">
+      <ApplicantPanelSection title="Skills">
         {seeker.skills.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {seeker.skills.map((skill) => (
@@ -38,11 +38,11 @@ export function ApplicantSummarySections({ applicant }: ApplicantSummarySections
         )}
       </ApplicantPanelSection>
 
-      <ApplicantPanelSection title="ACCOMMODATION NEEDS">
+      <ApplicantPanelSection title="Accommodation needs">
         <p className="text-sm">{getRoomNeedDetail(seeker)}</p>
       </ApplicantPanelSection>
 
-      <ApplicantPanelSection title="DOCUMENTS">
+      <ApplicantPanelSection title="Documents">
         {documents.length > 0 ? (
           <ul className="grid gap-2">
             {documents.map((document) => (

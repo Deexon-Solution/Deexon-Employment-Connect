@@ -1,27 +1,24 @@
 import type { Metadata } from "next";
-import { Anton, Inter, Mrs_Saint_Delafield } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 
 import "./globals.css";
 
 import { siteName, siteUrl } from "@/lib/site";
 import { Providers } from "./providers";
 
-const display = Anton({
+/** Editorial serif for page titles and big headlines. */
+const display = Instrument_Serif({
   variable: "--font-display",
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
-const body = Inter({
+/** Clean, readable sans for everything else. */
+const body = Manrope({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-const script = Mrs_Saint_Delafield({
-  variable: "--font-script",
-  subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -38,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${script.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

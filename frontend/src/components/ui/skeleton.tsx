@@ -13,7 +13,7 @@ export function Skeleton({
   return (
     <div
       className={cn(
-        "animate-pulse",
+        "animate-pulse rounded-[14px]",
         tone === "dark" ? "bg-[#2A2A2D]" : "bg-surface-sunken",
         className,
       )}

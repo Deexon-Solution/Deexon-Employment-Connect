@@ -21,7 +21,7 @@ export function NotFoundState({
   return (
     <div className={cn("grid justify-items-start gap-4 bg-card p-8 text-left on-dark")}>
       <p className="font-display text-[96px] leading-none text-accent">{code}</p>
-      <p className="font-display text-[32px] uppercase leading-none">{title}</p>
+      <p className="font-display text-[32px] leading-none">{title}</p>
       <p className="text-on-dark-muted">{message}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         {actions ?? (

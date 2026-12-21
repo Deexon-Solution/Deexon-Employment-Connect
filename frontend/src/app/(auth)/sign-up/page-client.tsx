@@ -35,7 +35,7 @@ function SignUpView() {
   return (
     <div>
       <SectionLabel label="CREATE AN ACCOUNT" />
-      <h1 className="mt-4 font-display text-[56px] uppercase leading-[0.9]">JOIN DX CONNECT</h1>
+      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Join DX Connect</h1>
       {role ? <SignUpForm role={role} /> : <SignUpRoleChoice />}
       <p className="mt-8 text-sm text-secondary">
         Already have an account?{" "}

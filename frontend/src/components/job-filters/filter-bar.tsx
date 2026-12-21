@@ -161,13 +161,16 @@ export function FilterBar({
   } as CSSProperties & Record<"--filter-popover-left" | "--filter-popover-top", string>;
 
   return (
-    <div ref={barRef} className="relative border border-ink bg-surface">
+    <div
+      ref={barRef}
+      className="relative rounded-[22px] border border-border/70 bg-surface-raised shadow-card"
+    >
       <div className="flex flex-wrap items-center">
         <span
           aria-live="polite"
           className="px-[18px] py-3 font-display text-[20px] leading-none max-[639px]:w-full"
         >
-          {total} {total === 1 ? "JOB" : "JOBS"}
+          {total} {total === 1 ? "job" : "jobs"}
         </span>
         <div
           ref={filterRowRef}

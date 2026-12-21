@@ -26,7 +26,7 @@ export function CompanyDocuments({ profile }: CompanyDocumentsProps) {
   return (
     <Card className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="font-display text-[28px] uppercase leading-none">Verification documents</h2>
+        <h2 className="font-display text-[28px] leading-none">Verification documents</h2>
         {canEdit && (
           <ButtonLink href={EMPLOYER_ROUTES.setup} variant="outline">
             UPDATE DOCUMENTS
@@ -73,7 +73,7 @@ function DocumentRow({ document }: DocumentRowProps) {
       <span
         className={cn(
           "label-caps border px-2 py-1 text-[10px] font-bold",
-          document.status === "REJECTED" ? "border-danger text-danger" : "border-ink text-ink",
+          document.status === "REJECTED" ? "border-danger text-danger" : "border-border text-ink",
         )}
       >
         {DOCUMENT_STATUS_LABELS[document.status]}

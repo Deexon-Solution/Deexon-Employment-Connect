@@ -4,10 +4,11 @@ import { notFound, useParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Avatar, Modal, RatingMarks, VerifiedMark } from "@/components/ui";
+import { Avatar, CoverPhoto, Modal, RatingMarks, VerifiedMark } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancies/vacancy-card";
 import { fetchEmployer, listEmployerReviews, listVacancies } from "@/services/seeker";
 import { isNotFoundError } from "@/lib/errors";
+import { coverPhotoFor } from "@/lib/city-photos";
 import { formatReviewCount } from "@/lib/format";
 import type { Employer, Review, Vacancy } from "@/types";
 
@@ -36,7 +37,7 @@ function EmployerReviews({
   return (
     <section className="mt-[60px]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 font-display text-[28px] leading-none uppercase">WHAT WORKERS SAY</h2>
+        <h2 className="m-0 font-display text-[28px] leading-none">What workers say</h2>
         <p className="shrink-0 text-[13px] text-muted">
           Reviews come only from confirmed placements.
         </p>
@@ -48,7 +49,7 @@ function EmployerReviews({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-baseline gap-2">
-                    <h3 className="m-0 font-display text-[24px] uppercase leading-tight">
+                    <h3 className="m-0 font-display text-[24px] leading-tight">
                       {review.role ?? "Worker"}
                     </h3>
                     <RatingMarks rating={review.rating} />
@@ -151,7 +152,12 @@ export default function EmployerProfileClient() {
 
   return (
     <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
-      <section className="relative bg-card h-[170px] sm:h-[130px]">
+      <section className="relative">
+        <CoverPhoto
+          src={coverPhotoFor(employer)}
+          alt={`${employer.location || "City"} view`}
+          className="h-[180px] sm:h-[240px]"
+        />
         <div className="absolute -bottom-12 left-[22px] hidden rounded-full ring-[5px] ring-white sm:block">
           <Avatar initials={initials(employer.name)} alt={employer.name} size={96} />
         </div>
@@ -162,7 +168,7 @@ export default function EmployerProfileClient() {
 
       <div className="px-6 pt-[64px] pb-8 sm:pt-[52px]">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="m-0 font-display text-[32px] leading-none uppercase">{employer.name}</h1>
+          <h1 className="m-0 font-display text-[32px] leading-none">{employer.name}</h1>
           {employer.verificationStatus === "VERIFIED" && (
             <>
               <VerifiedMark size={20} />
@@ -182,7 +188,7 @@ export default function EmployerProfileClient() {
       </div>
 
       <section className="mt-[48px]">
-        <h2 className="m-0 font-display text-[28px] leading-none uppercase">
+        <h2 className="m-0 font-display text-[28px] leading-none">
           OPEN JOBS ({openVacancies.length})
         </h2>
         <div

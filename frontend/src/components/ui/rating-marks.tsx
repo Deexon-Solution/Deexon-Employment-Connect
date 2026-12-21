@@ -10,7 +10,10 @@ export function RatingMarks({ rating }: { rating: number }) {
         <span
           key={value}
           aria-hidden="true"
-          className={cn("size-4 border border-ink", value <= rating ? "bg-accent" : "bg-surface")}
+          className={cn(
+            "size-4 border border-border",
+            value <= rating ? "bg-accent" : "bg-surface",
+          )}
         />
       ))}
     </div>

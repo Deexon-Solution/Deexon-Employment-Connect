@@ -140,10 +140,7 @@ export function JobDetailPanel({
               )}
             </div>
 
-            <h2
-              id={titleId}
-              className="font-display text-[40px] uppercase leading-[1.02] max-sm:text-[32px]"
-            >
+            <h2 id={titleId} className="font-display text-[40px] leading-[1.02] max-sm:text-[32px]">
               {vacancy.title}
             </h2>
             <Link

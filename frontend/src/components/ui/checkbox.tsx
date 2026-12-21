@@ -18,7 +18,7 @@ export function Checkbox({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-5 shrink-0 place-items-center border border-ink bg-surface",
+          "grid size-5 shrink-0 place-items-center rounded-[6px] border border-[#bdb4a6] bg-surface-raised",
           "peer-checked:border-ink peer-checked:bg-ink",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring",
           "peer-focus-visible:outline-offset-3",

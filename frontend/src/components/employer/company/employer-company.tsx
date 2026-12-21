@@ -31,9 +31,9 @@ export function EmployerCompany() {
   if (!query.data) {
     return (
       <div className="grid gap-7">
-        <EmployerPageHeader eyebrow="YOUR BUSINESS" title="COMPANY" />
+        <EmployerPageHeader eyebrow="YOUR BUSINESS" title="Company" />
         <EmptyState
-          title="NO BUSINESS PROFILE YET"
+          title="No business profile yet"
           message="Set up your business details before your company page can appear."
           action={<ButtonLink href={EMPLOYER_ROUTES.setup}>SET UP YOUR BUSINESS</ButtonLink>}
         />
@@ -45,7 +45,7 @@ export function EmployerCompany() {
 
   return (
     <div className="grid gap-7">
-      <EmployerPageHeader eyebrow="YOUR BUSINESS" title="COMPANY" />
+      <EmployerPageHeader eyebrow="YOUR BUSINESS" title="Company" />
       <VerificationBanner
         status={profile.verificationStatus}
         note={profile.verificationNote}

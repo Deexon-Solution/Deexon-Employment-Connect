@@ -16,9 +16,7 @@ export function ApplicationRow({ application }: { application: Application }) {
       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border p-4 hover:bg-surface max-[639px]:grid-cols-1"
     >
       <span className="min-w-0">
-        <span className="block truncate font-display text-[20px] uppercase leading-tight">
-          {title}
-        </span>
+        <span className="block truncate font-display text-[20px] leading-tight">{title}</span>
         <span className="mt-1 block truncate text-[13px] text-secondary">
           {employer}
           {location && ` · ${location}`}

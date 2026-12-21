@@ -136,7 +136,7 @@ export function SeekerShell({
             <button
               ref={menuButtonRef}
               type="button"
-              className="grid size-11 shrink-0 place-items-center border border-ink min-[960px]:hidden"
+              className="grid size-11 shrink-0 place-items-center border border-border min-[960px]:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="seeker-mobile-menu"

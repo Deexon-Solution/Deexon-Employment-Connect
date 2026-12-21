@@ -13,12 +13,10 @@ export function DashboardWeekly({ applicants }: DashboardWeeklyProps) {
   return (
     <Card tone="dark" className="min-w-0 px-7 pt-7 pb-3">
       <h2 className="label-caps text-[11px] leading-normal text-accent">This week</h2>
-      <p className="mt-3 font-display text-[40px] leading-none uppercase">
+      <p className="mt-3 font-display text-[40px] leading-none">
         {applicants === 1 ? "1 person applied" : `${applicants} people applied`}
       </p>
-      <p className="script-accent mt-1 ml-auto w-fit -rotate-6 text-right text-[42px]">
-        to work with you
-      </p>
+      <p className="script-accent mt-1 text-[32px]">to work with you</p>
       <ButtonLink
         href={EMPLOYER_ROUTES.applicants}
         prefetch={false}

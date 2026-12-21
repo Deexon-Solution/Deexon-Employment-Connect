@@ -41,14 +41,14 @@ export default function EmployersPage() {
         <section className="flex flex-col gap-4">
           <SectionLabel label="FOR EMPLOYERS" />
           <div className="inline-block relative self-start mb-[44px]">
-            <h1 className="m-0 font-display text-[56px] leading-[0.9] uppercase">
-              HIRE PEOPLE
+            <h1 className="m-0 font-display text-[56px] leading-[0.9]">
+              Hire people
               <br />
               WHO CAN START
             </h1>
             <p
               aria-hidden="true"
-              className="absolute right-0 top-[100%] -mt-[1px] font-script script-accent text-[44px] leading-none"
+              className="absolute right-0 top-[100%] -mt-[1px] script-accent text-[44px] leading-none"
             >
               and settle in
             </p>
@@ -85,8 +85,8 @@ export default function EmployersPage() {
         </section>
 
         <Card tone="dark" className="mt-[60px] p-[30px]">
-          <p className="m-0 font-display text-[28px] leading-none uppercase text-on-dark">
-            NO FEES TO JOB SEEKERS. NO PAYMENTS ON THE PLATFORM.
+          <p className="m-0 font-display text-[28px] leading-none text-on-dark">
+            No fees to job seekers. no payments on the platform.
           </p>
           <p className="mt-4 text-[15px] leading-[1.7] text-on-dark-muted max-w-[36em]">
             Verification protects job seekers: we check business details and documents before any
@@ -96,8 +96,8 @@ export default function EmployersPage() {
         </Card>
 
         <section className="mt-[60px]">
-          <h2 className="m-0 font-display text-[28px] leading-none uppercase">
-            WHAT YOU NEED TO GET VERIFIED
+          <h2 className="m-0 font-display text-[28px] leading-none">
+            What you need to get verified
           </h2>
           <ul className="mt-5 gap-3 text-[15px] leading-[1.7] list-disc list-inside text-secondary max-w-[36em]">
             <li>Your business name and address.</li>
@@ -108,7 +108,7 @@ export default function EmployersPage() {
         </section>
 
         <section className="mt-[60px] flex flex-col gap-4 items-start">
-          <h2 className="m-0 font-display text-[28px] leading-none uppercase">READY TO HIRE?</h2>
+          <h2 className="m-0 font-display text-[28px] leading-none">Ready to hire?</h2>
           <div className="mt-5 flex flex-wrap gap-3">
             <ButtonLink href="/sign-up?role=employer" variant="primary">
               GET STARTED →

@@ -66,7 +66,7 @@ export function ApplicantPanelProgress({ application }: ApplicantPanelProgressPr
   return (
     <section className="border-t border-border pt-4">
       <h2 className="mb-3.5 font-body text-[11px] font-bold tracking-[.14em]">
-        APPLICATION PROGRESS
+        Application progress
       </h2>
       <ol className="grid grid-cols-3 gap-x-1.5 gap-y-4 sm:grid-cols-6">
         {PANEL_STAGES.map((stage, index) => {

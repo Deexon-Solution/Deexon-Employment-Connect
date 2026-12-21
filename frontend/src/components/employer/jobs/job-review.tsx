@@ -23,7 +23,7 @@ type ReviewSectionProps = {
 function ReviewSection({ title, onEdit, children }: ReviewSectionProps) {
   return (
     <section aria-label={title} className="grid gap-1">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-ink pb-2">
+      <div className="flex items-center justify-between gap-3 border-b-2 border-border pb-2">
         <h3 className="label-caps text-[11px] font-bold">{title}</h3>
         <Button
           type="button"

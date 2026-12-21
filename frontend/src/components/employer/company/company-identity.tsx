@@ -1,6 +1,7 @@
 "use client";
 
-import { Avatar, VerifiedMark } from "@/components/ui";
+import { Avatar, CoverPhoto, VerifiedMark } from "@/components/ui";
+import { coverPhotoFor } from "@/lib/city-photos";
 import { formatReviewCount } from "@/lib/format";
 import type { EmployerProfile } from "@/types";
 
@@ -18,8 +19,13 @@ export function CompanyIdentity({ profile }: CompanyIdentityProps) {
       <h2 id="company-identity" className="label-caps mb-3 text-[11px] text-secondary">
         WHAT JOB SEEKERS SEE
       </h2>
-      <div className="border border-border bg-surface-raised">
-        <div className="relative h-[130px] bg-card">
+      <div className="rounded-[28px] border border-border/70 bg-surface-raised p-2 shadow-card">
+        <div className="relative">
+          <CoverPhoto
+            src={coverPhotoFor({ location: profile.city })}
+            alt={`${profile.city || "City"} view`}
+            className="h-[150px] rounded-[22px]"
+          />
           <div className="absolute -bottom-9 left-[22px] rounded-full ring-[5px] ring-white">
             <Avatar
               initials={getInitials(profile.businessName)}
@@ -30,9 +36,7 @@ export function CompanyIdentity({ profile }: CompanyIdentityProps) {
         </div>
         <div className="px-6 pt-[52px] pb-6">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="m-0 font-display text-[32px] uppercase leading-none">
-              {profile.businessName}
-            </h3>
+            <h3 className="m-0 font-display text-[32px] leading-none">{profile.businessName}</h3>
             {profile.verificationStatus === "VERIFIED" && (
               <>
                 <VerifiedMark size={20} />

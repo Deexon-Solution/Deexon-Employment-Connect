@@ -136,7 +136,7 @@ function ReportsView() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader eyebrow="DX CONNECT STAFF" title="REPORTS" />
+      <PageHeader eyebrow="DX CONNECT STAFF" title="Reports" />
       <Tabs tabs={KIND_TABS} active={activeKind} onChange={handleKindChange} label="Report type" />
       <Tabs
         tabs={STATUS_TABS}
