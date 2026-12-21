@@ -78,8 +78,9 @@ export async function createReview(
     });
   }
 
+  // One review per side per placement, the same rule the database enforces.
   const existing = await prisma.review.findFirst({
-    where: { placementId: placement.id, reviewerId: userId },
+    where: { placementId: placement.id, authorSide },
   });
   if (existing) {
     throw new ConflictError("You have already reviewed this placement.", {

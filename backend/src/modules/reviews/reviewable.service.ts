@@ -45,7 +45,7 @@ export async function listReviewablePlacements(
 
   const placementIds = placements.map((row) => row.id);
   const reviewed = await prisma.review.findMany({
-    where: { reviewerId: userId, placementId: { in: placementIds } },
+    where: { authorSide, placementId: { in: placementIds } },
     select: { placementId: true },
   });
   const reviewedIds = new Set(reviewed.map((row) => row.placementId));

@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from "express";
 
 import { env } from "../config/env.js";
-import { AppError } from "../lib/errors.js";
+import { AppError, ConflictError } from "../lib/errors.js";
 import { logger } from "../lib/logger.js";
 
 /** Detects the Express body-parser error raised for malformed JSON. */
@@ -11,6 +11,19 @@ function isJsonSyntaxError(error: unknown): boolean {
     error !== null &&
     "type" in error &&
     (error as { type?: unknown }).type === "entity.parse.failed"
+  );
+}
+
+/**
+ * Detects Prisma's unique-constraint error (code P2002): two requests created the same record,
+ * for example a double-clicked review. It is a conflict, not a server fault.
+ */
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2002"
   );
 }
 
@@ -25,6 +38,12 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
       requestId,
       details: { body: ["The JSON body is malformed."] },
     });
+    return;
+  }
+
+  if (isUniqueConstraintError(error)) {
+    const conflict = new ConflictError("This was already saved. Refresh to see the latest.");
+    res.status(conflict.status).json({ code: conflict.code, message: conflict.message, requestId });
     return;
   }
 

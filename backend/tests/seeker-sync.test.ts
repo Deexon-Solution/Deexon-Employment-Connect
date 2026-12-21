@@ -27,6 +27,15 @@ describe("seeker screens against the API", () => {
     expect(vacancy.employer.verificationStatus).toBe("VERIFIED");
   });
 
+  it("lists the offer and placement on each application", async () => {
+    const { seeker, applicationId } = await confirmedPlacement();
+    const response = await seeker.get("/v1/me/applications").expect(200);
+    const placed = response.body.items.find((item: { id: string }) => item.id === applicationId);
+    expect(placed.offer.role).toBe("Frontend Developer");
+    expect(placed.placement).toMatchObject({ confirmed: true });
+    expect(placed.placement.confirmedAt).toBeTruthy();
+  });
+
   it("names the business on the seeker's own reviews", async () => {
     const { seeker } = await confirmedPlacement();
     const reviewable = await seeker.get("/v1/me/reviews/reviewable-placements").expect(200);
@@ -69,5 +78,24 @@ describe("seeker screens against the API", () => {
     const events = response.body.items.map((item: { event: string }) => item.event);
     expect(events).not.toContain("NEW_APPLICANT");
     expect(events).toContain("email_verification");
+  });
+
+  it("answers a double-clicked review with one 201 and one 409, never 500", async () => {
+    const { seeker } = await confirmedPlacement();
+    const reviewable = await seeker.get("/v1/me/reviews/reviewable-placements").expect(200);
+    const body = {
+      placementId: reviewable.body.items[0].id,
+      rating: 4,
+      comment: "Good team and the room was ready.",
+    };
+    const statuses = (
+      await Promise.all([
+        seeker.post("/v1/me/reviews").send(body),
+        seeker.post("/v1/me/reviews").send(body),
+      ])
+    )
+      .map((response) => response.status)
+      .sort();
+    expect(statuses).toEqual([201, 409]);
   });
 });

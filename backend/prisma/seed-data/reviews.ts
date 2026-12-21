@@ -39,7 +39,8 @@ const reviewRows: ReviewRow[] = [
   [
     "review-2",
     "placement-2",
-    "usr-reviewer-2",
+    // The demo seeker is the worker on placement-2 (app-9), so the seeker review is theirs.
+    "usr-seeker",
     "emp-ibadan-foods",
     ReviewAuthorSide.SEEKER,
     4,
