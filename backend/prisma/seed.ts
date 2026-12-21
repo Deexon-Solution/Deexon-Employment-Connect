@@ -83,7 +83,10 @@ async function seed() {
   await prisma.notificationPreference.createMany({ data: notificationPreferences });
 
   for (const employer of employers) {
-    const own = reviews.filter((review) => review.employerId === employer.id);
+    // Only seekers' reviews of the business count towards its public rating.
+    const own = reviews.filter(
+      (review) => review.employerId === employer.id && review.authorSide === "SEEKER",
+    );
     const average = own.length
       ? Math.round((own.reduce((sum, review) => sum + review.rating, 0) / own.length) * 10) / 10
       : 0;
