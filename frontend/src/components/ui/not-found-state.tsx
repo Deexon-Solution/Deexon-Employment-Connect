@@ -19,8 +19,10 @@ export function NotFoundState({
   actions?: ReactNode;
 }) {
   return (
-    <div className={cn("grid justify-items-start gap-4 bg-card p-8 text-left on-dark")}>
-      <p className="font-display text-[96px] leading-none text-accent">{code}</p>
+    <div
+      className={cn("grid justify-items-start gap-4 rounded-[32px] bg-card p-10 text-left on-dark")}
+    >
+      <p className="font-display text-[96px] leading-none text-[#d9c3a0]">{code}</p>
       <p className="font-display text-[32px] leading-none">{title}</p>
       <p className="text-on-dark-muted">{message}</p>
       <div className="mt-6 flex flex-wrap gap-3">

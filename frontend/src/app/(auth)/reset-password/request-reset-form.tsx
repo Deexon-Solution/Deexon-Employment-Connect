@@ -24,7 +24,9 @@ export function RequestResetForm() {
   return (
     <div>
       <SectionLabel label="ACCOUNT RECOVERY" />
-      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Reset your password</h1>
+      <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">
+        Reset your password
+      </h1>
       {mutation.isSuccess ? (
         <div className="mt-6 grid gap-4">
           <p className="text-secondary">

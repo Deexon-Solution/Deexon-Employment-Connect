@@ -104,7 +104,7 @@ export function JobFormFields({
             onNext={onNext}
             onSubmit={onSubmit}
           />
-          <details className="border border-border bg-white min-[1100px]:hidden">
+          <details className="rounded-[20px] border border-border/70 bg-white min-[1100px]:hidden">
             <summary className={PREVIEW_SUMMARY_CLASS_NAME}>Preview</summary>
             <div className="p-4 pt-1">
               <JobPreview

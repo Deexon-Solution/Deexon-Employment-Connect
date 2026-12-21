@@ -14,7 +14,7 @@ export default function Help() {
     <PublicShell>
       <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
         <SectionLabel label="HELP" />
-        <h1 className="m-0 font-display text-[56px] leading-[0.9]">Help</h1>
+        <h1 className="m-0 font-display text-[48px] leading-[1.02] sm:text-[56px]">Help</h1>
         <p className="mt-5 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
           Browse the questions below. If you cannot find what you need, contact us at the bottom.
         </p>

@@ -50,7 +50,7 @@ export function SignInForm() {
   return (
     <div>
       <SectionLabel label="WELCOME BACK" />
-      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Sign in</h1>
+      <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">Sign in</h1>
       <form className="mt-8 grid gap-5" onSubmit={handleSubmit(submit)}>
         <Field label="Email" error={errors.email?.message}>
           <Input type="email" autoComplete="email" {...register("email")} />

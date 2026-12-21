@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 
 import { Loader2 } from "lucide-react";
 
 import { cn } from "./cn";
+import { toSentenceCase } from "./title-case";
 
 export type ButtonVariant =
   "primary" | "gold" | "outline" | "ghost" | "danger" | "danger-solid" | "pill" | "pill-outline";
@@ -56,6 +57,17 @@ function buttonClasses(variant: ButtonVariant, className?: string, size: ButtonS
 }
 
 /** Use for immediate actions; use gold once per screen and pills only inside job detail panels. */
+/** Shows ALL-CAPS button text in sentence case; anything else is left as it is. */
+function formatLabel(children: ReactNode): ReactNode {
+  if (typeof children === "string") {
+    return toSentenceCase(children);
+  }
+  if (Array.isArray(children)) {
+    return children.map((child) => (typeof child === "string" ? toSentenceCase(child) : child));
+  }
+  return children;
+}
+
 export function Button({
   className,
   loading,
@@ -77,7 +89,7 @@ export function Button({
       disabled={loading || disabled}
     >
       {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-      {children}
+      {formatLabel(children)}
     </button>
   );
 }
@@ -89,5 +101,9 @@ export function ButtonLink({
   size = "md",
   ...props
 }: ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return <Link className={buttonClasses(variant, className, size)} {...props} />;
+  return (
+    <Link className={buttonClasses(variant, className, size)} {...props}>
+      {formatLabel(props.children)}
+    </Link>
+  );
 }

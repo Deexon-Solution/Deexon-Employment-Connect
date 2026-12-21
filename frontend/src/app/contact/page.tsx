@@ -16,7 +16,7 @@ export default function Contact() {
     <PublicShell>
       <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24 max-w-[42em]">
         <p className="label-caps text-accent-text">CONTACT</p>
-        <h1 className="m-0 font-display text-[56px] leading-[0.9]">Contact us</h1>
+        <h1 className="m-0 font-display text-[48px] leading-[1.02] sm:text-[56px]">Contact us</h1>
         <p className="mt-5 text-[15px] leading-[1.7] text-secondary">
           Get in touch about a job, an application, your account, or a privacy request.
         </p>

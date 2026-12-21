@@ -64,7 +64,7 @@ export default function Reviews() {
             {placements.map((placement) => (
               <article
                 key={placement.id}
-                className="flex flex-wrap items-start justify-between gap-4 border border-border bg-surface-raised p-6"
+                className="flex flex-wrap items-start justify-between gap-4 rounded-[20px] border border-border/70 bg-surface-raised p-6"
               >
                 <div>
                   <h2 className="font-display text-[24px] leading-tight">

@@ -18,7 +18,7 @@ export function ReportRow({
   onDismiss: (report: AdminReport) => void;
 }) {
   return (
-    <article className="grid gap-3 border border-border bg-white p-4">
+    <article className="grid gap-3 rounded-[20px] border border-border/70 bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{report.item.title}</span>
         <StatusBadge status={report.status} />

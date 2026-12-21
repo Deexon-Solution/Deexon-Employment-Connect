@@ -34,3 +34,24 @@ export function toTitleCase(text: string): string {
     )
     .join(" ");
 }
+
+/** Brand and short forms that keep their capitals inside sentence case. */
+const KEPT_WORDS: Record<string, string> = { dx: "DX", cv: "CV", cac: "CAC", id: "ID", csv: "CSV" };
+
+/**
+ * Turns an ALL-CAPS label such as "ACCEPT OFFER →" into "Accept offer →"; text that already has
+ * lower-case letters is returned unchanged.
+ *
+ * @example toSentenceCase("CREATE AN ACCOUNT →") // "Create an account →"
+ */
+export function toSentenceCase(text: string): string {
+  if (text !== text.toUpperCase() || !/[A-Z]/.test(text)) {
+    return text;
+  }
+  const words = text
+    .toLowerCase()
+    .split(" ")
+    .map((word) => KEPT_WORDS[word] ?? word);
+  const sentence = words.join(" ");
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}

@@ -116,7 +116,7 @@ export default function AdminDashboard() {
   return (
     <div className="grid gap-8">
       <PageHeader eyebrow="DX CONNECT STAFF" title="Dashboard" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <CountBlock
           isFeatured
           label="Employers waiting"

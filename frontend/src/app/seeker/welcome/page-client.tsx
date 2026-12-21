@@ -201,7 +201,9 @@ export default function Welcome() {
     return (
       <div className="grid gap-6">
         <SectionLabel label="PROFILE COMPLETE" />
-        <h1 className="font-display text-[56px] leading-[0.9]">YOU&apos;RE READY</h1>
+        <h1 className="font-display text-[48px] leading-[1.02] sm:text-[56px]">
+          YOU&apos;RE READY
+        </h1>
         <p className="max-w-xl text-secondary">
           Your profile is {completeness.percent}% complete. Employers see it when you apply.
         </p>
@@ -236,7 +238,7 @@ export default function Welcome() {
           </ul>
         </div>
       )}
-      <section className="grid gap-6 border border-border bg-surface-raised p-6">
+      <section className="grid gap-6 rounded-[20px] border border-border/70 bg-surface-raised p-6">
         {step === 0 && <AboutStep draft={draft} onChange={update} errors={errors} />}
         {step === 1 && <SkillsStep draft={draft} onChange={update} errors={errors} />}
         {step === 2 && (

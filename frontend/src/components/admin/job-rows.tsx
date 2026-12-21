@@ -37,7 +37,7 @@ export function JobCard({ job, onSelect }: { job: AdminJob; onSelect: (jobId: st
     <button
       type="button"
       onClick={() => onSelect(job.id)}
-      className="grid gap-2 border border-border bg-white p-4 text-left"
+      className="grid gap-2 rounded-[20px] border border-border/70 bg-white p-4 text-left"
     >
       <span className="font-semibold">{job.title}</span>
       <span className="text-sm text-secondary">

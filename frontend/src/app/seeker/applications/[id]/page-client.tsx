@@ -143,7 +143,7 @@ function ApplicationView() {
           )}
         </main>
 
-        <aside className="border border-border bg-white p-[22px]">
+        <aside className="rounded-[20px] border border-border/70 bg-white p-[22px]">
           <h2 className="font-body label-caps text-[11px] font-bold tracking-[.14em]">
             APPLICATION DETAILS
           </h2>

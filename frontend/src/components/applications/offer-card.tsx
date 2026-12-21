@@ -47,7 +47,7 @@ export function OfferCard({ application }: { application: Application }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 border border-border bg-white">
+      <div className="grid grid-cols-2 overflow-hidden rounded-[20px] border border-border/70 bg-white">
         <Term label="Role" value={offer.role} />
         <Term
           label="Salary terms"

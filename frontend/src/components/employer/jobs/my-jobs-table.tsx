@@ -118,7 +118,7 @@ function JobMobileBlock({ vacancy, onDuplicate, onCloseRequest }: JobRowProps) {
   const applicants = totalApplicants(vacancy);
   const detailHref = `${EMPLOYER_ROUTES.jobs}/${encodeURIComponent(vacancy.id)}`;
   return (
-    <article className="relative border border-border bg-white p-4 pr-16">
+    <article className="relative rounded-[20px] border border-border/70 bg-white p-4 pr-16">
       <div className="absolute right-3 top-3">
         <JobActionsMenu
           vacancy={vacancy}

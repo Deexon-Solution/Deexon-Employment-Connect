@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
 import { SectionLabel } from "@/components/ui";
+import { AuthFrame } from "@/components/layout/auth-frame";
 import { PublicShell } from "@/components/shells";
 import { roleDashboardHref } from "@/lib/auth-redirect";
 import { useAuth } from "@/services/auth";
@@ -35,7 +36,9 @@ function SignUpView() {
   return (
     <div>
       <SectionLabel label="CREATE AN ACCOUNT" />
-      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Join DX Connect</h1>
+      <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">
+        Join DX Connect
+      </h1>
       {role ? <SignUpForm role={role} /> : <SignUpRoleChoice />}
       <p className="mt-8 text-sm text-secondary">
         Already have an account?{" "}
@@ -50,11 +53,11 @@ function SignUpView() {
 export default function SignUp() {
   return (
     <PublicShell>
-      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
+      <AuthFrame>
         <Suspense fallback={<p className="text-secondary">Loading sign up...</p>}>
           <SignUpView />
         </Suspense>
-      </div>
+      </AuthFrame>
     </PublicShell>
   );
 }

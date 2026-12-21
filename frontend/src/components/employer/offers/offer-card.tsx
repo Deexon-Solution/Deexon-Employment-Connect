@@ -44,7 +44,7 @@ export function OfferCard({ offer }: OfferCardProps) {
         <StatusBadge status={application.status} />
       </div>
 
-      <dl className="grid grid-cols-2 border border-border bg-white">
+      <dl className="grid grid-cols-2 overflow-hidden rounded-[20px] border border-border/70 bg-white">
         <Term label="Role" value={terms.role} />
         <Term label="Salary terms" value={terms.salaryTerms} />
         <Term label="Start date" value={formatDate(terms.startDate)} />

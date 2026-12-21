@@ -17,7 +17,7 @@ export function WrittenReviewCard({ review, placement }: WrittenReviewCardProps)
   const job = placement?.application.vacancy;
 
   return (
-    <article className="grid gap-3 border border-border bg-surface-raised p-6">
+    <article className="grid gap-3 rounded-[20px] border border-border/70 bg-surface-raised p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-[24px] leading-tight">{workerName}</h3>

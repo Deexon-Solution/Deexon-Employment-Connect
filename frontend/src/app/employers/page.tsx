@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ButtonLink, Card, SectionLabel, SectionNumber } from "@/components/ui";
 import { PublicShell } from "@/components/shells";
 import { pageMetadata } from "@/lib/metadata";
@@ -38,37 +39,40 @@ export default function EmployersPage() {
   return (
     <PublicShell>
       <div className="container-page flex flex-col gap-[22px] py-16 sm:py-24">
-        <section className="flex flex-col gap-4">
-          <SectionLabel label="FOR EMPLOYERS" />
-          <div className="inline-block relative self-start mb-[44px]">
-            <h1 className="m-0 font-display text-[56px] leading-[0.9]">
-              Hire people
-              <br />
-              WHO CAN START
+        <section className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+          <div className="flex flex-col gap-6">
+            <SectionLabel label="For employers" />
+            <h1 className="m-0 text-[clamp(44px,6vw,80px)] leading-[1]">
+              <span className="block">Hire people who can start,</span>
+              <em className="block text-accent">and settle in.</em>
             </h1>
-            <p
-              aria-hidden="true"
-              className="absolute right-0 top-[100%] -mt-[1px] script-accent text-[44px] leading-none"
-            >
-              and settle in
+            <p className="m-0 max-w-[36em] text-[16px] leading-[1.7] text-secondary">
+              Post jobs with the accommodation you offer. We check every business first, so job
+              seekers trust what they see.
             </p>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href="/sign-up?role=employer" variant="primary">
+                Get started →
+              </ButtonLink>
+              <ButtonLink href="/sign-in" variant="outline">
+                Sign in
+              </ButtonLink>
+            </div>
           </div>
-          <p className="mt-5 text-[15px] leading-[1.7] text-secondary max-w-[36em]">
-            Post jobs with the accommodation you offer. We check every business first, so job
-            seekers trust what they see.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/sign-up?role=employer" variant="primary">
-              GET STARTED →
-            </ButtonLink>
-            <ButtonLink href="/sign-in" variant="outline">
-              SIGN IN
-            </ButtonLink>
+          <div className="relative h-[340px] overflow-hidden rounded-[36px] bg-surface-sunken sm:h-[460px]">
+            <Image
+              src="/images/work/hospitality-1.webp"
+              alt="Restaurant staff working together at the counter"
+              fill
+              priority
+              sizes="(max-width: 1023px) 100vw, 45vw"
+              className="object-cover"
+            />
           </div>
         </section>
 
         <section className="mt-[60px]">
-          <SectionLabel label="HOW IT WORKS FOR EMPLOYERS" />
+          <SectionLabel label="How it works for employers" />
           <div className="mt-8 grid gap-[22px] md:grid-cols-2">
             {steps.map((step) => (
               <article key={step.number} className="flex flex-col gap-4">
@@ -86,7 +90,7 @@ export default function EmployersPage() {
 
         <Card tone="dark" className="mt-[60px] p-[30px]">
           <p className="m-0 font-display text-[28px] leading-none text-on-dark">
-            No fees to job seekers. no payments on the platform.
+            No fees to job seekers. No payments on the platform.
           </p>
           <p className="mt-4 text-[15px] leading-[1.7] text-on-dark-muted max-w-[36em]">
             Verification protects job seekers: we check business details and documents before any

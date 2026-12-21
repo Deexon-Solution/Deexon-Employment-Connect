@@ -45,7 +45,10 @@ function EmployerReviews({
       <div className="mt-6 grid gap-4">
         {visibleReviews.length ? (
           visibleReviews.map((review) => (
-            <article key={review.id} className="border border-border bg-surface-raised p-6">
+            <article
+              key={review.id}
+              className="rounded-[20px] border border-border/70 bg-surface-raised p-6"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-baseline gap-2">

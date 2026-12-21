@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { Button, Note, SectionLabel } from "@/components/ui";
+import { AuthFrame } from "@/components/layout/auth-frame";
 import { PublicShell } from "@/components/shells";
 import { resendVerification, useAuth, verifyEmail } from "@/services/auth";
 import { USE_MOCKS } from "@/services/config";
@@ -60,7 +61,9 @@ function VerifyEmailView() {
   return (
     <div>
       <SectionLabel label="EMAIL VERIFICATION" />
-      <h1 className="mt-4 font-display text-[56px] leading-[0.9]">Check your email</h1>
+      <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">
+        Check your email
+      </h1>
       <p className="mt-6 text-secondary">
         We sent a verification link to{" "}
         <span className="font-semibold text-ink">{user?.email ?? "your email address"}</span>.
@@ -128,11 +131,11 @@ function VerifyEmailView() {
 export default function VerifyEmail() {
   return (
     <PublicShell>
-      <div className="mx-auto w-full max-w-[440px] px-4 py-12 sm:px-6">
+      <AuthFrame>
         <Suspense fallback={<p className="text-secondary">Loading verification...</p>}>
           <VerifyEmailView />
         </Suspense>
-      </div>
+      </AuthFrame>
     </PublicShell>
   );
 }

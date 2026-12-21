@@ -4,13 +4,14 @@ import Link from "next/link";
 
 import { ApplicationRow } from "@/components/applications/application-row";
 import { ButtonLink, EmptyState } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
 import type { Application, Vacancy } from "@/types";
 
 type AttentionItem = { label: string; href: string };
 
 export function NeedsAttention({ items }: { items: AttentionItem[] }) {
   return (
-    <section className="border border-border bg-white p-5">
+    <section className="rounded-[26px] border border-border/70 bg-white p-6 shadow-card">
       <h2 className="font-display text-[28px] leading-none">Needs your attention</h2>
       {items.length ? (
         <ul className="mt-4 divide-y divide-border">
@@ -35,18 +36,21 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
 
 export function MatchCard({ count }: { count: number }) {
   return (
-    <section className="relative flex min-h-48 flex-col items-start justify-between overflow-hidden bg-card p-6 text-on-dark">
+    <section className="on-dark relative flex min-h-48 flex-col items-start justify-between overflow-hidden rounded-[26px] bg-card p-6 text-on-dark">
       <div>
-        <p className="label-caps text-[11px] font-semibold text-accent">YOUR MATCHES</p>
+        <p className="label-caps text-[11px] font-semibold text-on-dark-muted">Your matches</p>
         <p className="mt-2 font-display text-[40px] leading-none text-on-dark">
-          {count} NEW {count === 1 ? "MATCH" : "MATCHES"}
+          {count} new {count === 1 ? "match" : "matches"}
         </p>
-        <p aria-hidden="true" className="mt-3 script-accent text-3xl">
+        <p aria-hidden="true" className="mt-1 script-accent text-3xl text-[#d9c3a0]">
           waiting for you
         </p>
       </div>
-      <Link href="/seeker/jobs" className="text-[12px] font-semibold tracking-[.12em] text-accent">
-        SEE MATCHES →
+      <Link
+        href="/seeker/jobs"
+        className="inline-flex min-h-11 items-center rounded-full bg-surface-raised px-5 text-sm font-semibold text-ink"
+      >
+        See matches →
       </Link>
     </section>
   );
@@ -85,14 +89,21 @@ export function DashboardStats({
   return (
     <section>
       <h2 className="mb-4 font-body label-caps text-[11px] font-bold tracking-[.14em]">
-        AT A GLANCE
+        At a glance
       </h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {stats.map((stat) => (
+        {stats.map((stat, index) => (
           <Link
             href={stat.href}
             key={stat.label}
-            className="flex flex-col justify-between gap-4 border border-border bg-white px-[22px] py-5 hover:bg-surface"
+            className={cn(
+              "flex flex-col justify-between gap-4 rounded-[24px] border px-[22px] py-5 shadow-card",
+              "transition-transform hover:-translate-y-0.5",
+              // The first tile is dark, like the dashboard reference's summary card.
+              index === 0
+                ? "on-dark border-transparent bg-ink text-on-dark"
+                : "border-border/70 bg-white",
+            )}
           >
             <span className="font-display text-[48px] leading-none">{stat.count}</span>
             <span className="label-caps text-[10px] font-semibold">{stat.label}</span>

@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+import { AuthFrame } from "@/components/layout/auth-frame";
 import { PublicShell } from "@/components/shells";
 
 import { NewPasswordForm } from "./new-password-form";
@@ -16,11 +17,11 @@ function ResetView() {
 export default function ResetPassword() {
   return (
     <PublicShell>
-      <div className="mx-auto w-full max-w-[440px] px-4 py-12 sm:px-6">
+      <AuthFrame>
         <Suspense fallback={<p className="text-secondary">Loading recovery...</p>}>
           <ResetView />
         </Suspense>
-      </div>
+      </AuthFrame>
     </PublicShell>
   );
 }

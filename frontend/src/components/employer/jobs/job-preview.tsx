@@ -38,7 +38,7 @@ export function JobPreview({ values, employerId, href, vacancyId }: JobPreviewPr
       {employerIsListed(employerId) ? (
         <VacancyCard vacancy={buildPreviewVacancy(values, employerId, vacancyId)} href={href} />
       ) : (
-        <div className="border border-border bg-surface-sunken p-4 text-sm text-secondary">
+        <div className="rounded-[20px] border border-border/70 bg-surface-sunken p-4 text-sm text-secondary">
           The live preview appears once your business profile is available.
         </div>
       )}
