@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CountUp } from "@/components/motion";
 import { cn } from "@/components/ui/cn";
 
 import { EMPLOYER_ROUTES } from "@/components/employer/employer-routes";
@@ -44,16 +45,17 @@ export function DashboardNumbers({ counts }: DashboardNumbersProps) {
             <Link
               href={href}
               prefetch={false}
+              data-reveal=""
               className={cn(
                 "grid h-full content-start gap-2 rounded-[24px] border px-[22px] py-5 shadow-card",
-                "transition-transform hover:-translate-y-0.5",
+                "hover-lift",
                 // The first tile is dark, like the dashboard reference's summary card.
                 index === 0
                   ? "on-dark border-transparent bg-ink text-on-dark"
                   : "border-border/70 bg-surface-raised",
               )}
             >
-              <span className="font-display text-5xl leading-none">{counts[count]}</span>
+              <CountUp value={counts[count]} className="font-display text-5xl leading-none" />
               <span
                 className={cn(
                   "label-caps text-[11px] leading-tight",

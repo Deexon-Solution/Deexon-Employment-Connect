@@ -16,6 +16,7 @@ export function EmptyState({
 }) {
   return (
     <div
+      data-reveal=""
       className={cn(
         "grid justify-items-start gap-3 rounded-[22px] border border-dashed border-[#cfc7ba] bg-surface px-6 py-8",
       )}

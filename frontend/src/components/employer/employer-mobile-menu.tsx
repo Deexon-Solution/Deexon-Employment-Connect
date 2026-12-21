@@ -52,7 +52,7 @@ export function EmployerMobileMenu({ onLeave }: EmployerMobileMenuProps) {
             aria-label="Employer menu"
             tabIndex={-1}
             className={
-              "absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-76px)] " +
+              "menu-in absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-76px)] " +
               "overflow-y-auto border-y border-border bg-surface"
             }
           >

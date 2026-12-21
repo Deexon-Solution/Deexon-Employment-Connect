@@ -4,6 +4,7 @@ import { Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 
 import { siteName, siteUrl } from "@/lib/site";
+import { MotionRoot } from "@/components/motion";
 import { Providers } from "./providers";
 
 /** Editorial serif for page titles and big headlines. */
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <Providers>{children}</Providers>
+        <MotionRoot />
       </body>
     </html>
   );

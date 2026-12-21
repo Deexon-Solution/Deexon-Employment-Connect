@@ -15,7 +15,10 @@ export function CtaSection() {
   return (
     <section className="pb-16 lg:pb-20">
       <div className="container-page">
-        <div className="on-dark grid overflow-hidden rounded-[36px] bg-ink text-on-dark lg:grid-cols-[1.2fr_1fr]">
+        <div
+          data-reveal="zoom"
+          className="on-dark grid overflow-hidden rounded-[36px] bg-ink text-on-dark lg:grid-cols-[1.2fr_1fr]"
+        >
           <div className="flex flex-col gap-7 p-8 sm:p-12 lg:p-16">
             <p className="m-0 label-caps text-on-dark-muted">Start today</p>
             <h2 className="m-0 text-[clamp(40px,5vw,68px)] leading-[1]">
@@ -37,6 +40,7 @@ export function CtaSection() {
             image={landingImages.story}
             sizes="(max-width: 1023px) 100vw, 45vw"
             className="m-3 min-h-[300px] rounded-[28px]"
+            imageClassName="photo-settle"
           />
         </div>
       </div>

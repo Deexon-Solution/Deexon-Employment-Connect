@@ -71,7 +71,7 @@ export function Tabs({
           onClick={() => onChange(tab.id)}
           className={cn(
             "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold",
-            "transition-colors",
+            "transition-[color,background-color,box-shadow] duration-300",
             active === tab.id
               ? "bg-surface-raised text-ink shadow-[0_1px_3px_rgb(21_20_19/0.12)]"
               : "text-muted hover:text-ink",

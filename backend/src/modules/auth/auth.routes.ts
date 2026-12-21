@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   forgotPasswordLimiter,
+  loginIpLimiter,
   loginLimiter,
   registerLimiter,
   resendLimiter,
@@ -37,7 +38,13 @@ export const authRouter = Router();
 authRouter.get("/csrf", getCsrfToken);
 authRouter.get("/session", getSession);
 
-authRouter.post(["/sign-in", "/login"], loginLimiter, validate(signInSchema), signIn);
+authRouter.post(
+  ["/sign-in", "/login"],
+  loginIpLimiter,
+  loginLimiter,
+  validate(signInSchema),
+  signIn,
+);
 authRouter.post(["/sign-out", "/logout"], signOut);
 authRouter.post("/register/seeker", registerLimiter, validate(seekerRegisterSchema), register);
 authRouter.post(

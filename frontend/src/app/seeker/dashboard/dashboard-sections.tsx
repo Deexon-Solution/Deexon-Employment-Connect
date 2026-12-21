@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { CountUp } from "@/components/motion";
 import { ApplicationRow } from "@/components/applications/application-row";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
@@ -14,7 +15,7 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
     <section className="rounded-[26px] border border-border/70 bg-white p-6 shadow-card">
       <h2 className="font-display text-[28px] leading-none">Needs your attention</h2>
       {items.length ? (
-        <ul className="mt-4 divide-y divide-border">
+        <ul data-reveal-children="" className="mt-4 divide-y divide-border">
           {items.map((item, index) => (
             <li key={`${item.href}-${index}`}>
               <Link
@@ -36,7 +37,10 @@ export function NeedsAttention({ items }: { items: AttentionItem[] }) {
 
 export function MatchCard({ count }: { count: number }) {
   return (
-    <section className="on-dark relative flex min-h-48 flex-col items-start justify-between overflow-hidden rounded-[26px] bg-card p-6 text-on-dark">
+    <section
+      data-reveal="right"
+      className="on-dark relative flex min-h-48 flex-col items-start justify-between overflow-hidden rounded-[26px] bg-card p-6 text-on-dark"
+    >
       <div>
         <p className="label-caps text-[11px] font-semibold text-on-dark-muted">Your matches</p>
         <p className="mt-2 font-display text-[40px] leading-none text-on-dark">
@@ -96,16 +100,17 @@ export function DashboardStats({
           <Link
             href={stat.href}
             key={stat.label}
+            data-reveal=""
             className={cn(
               "flex flex-col justify-between gap-4 rounded-[24px] border px-[22px] py-5 shadow-card",
-              "transition-transform hover:-translate-y-0.5",
+              "hover-lift",
               // The first tile is dark, like the dashboard reference's summary card.
               index === 0
                 ? "on-dark border-transparent bg-ink text-on-dark"
                 : "border-border/70 bg-white",
             )}
           >
-            <span className="font-display text-[48px] leading-none">{stat.count}</span>
+            <CountUp value={stat.count} className="font-display text-[48px] leading-none" />
             <span className="label-caps text-[10px] font-semibold">{stat.label}</span>
           </Link>
         ))}
@@ -131,7 +136,7 @@ export function RecentApplications({ applications }: { applications: Application
         </Link>
       </div>
       {recent.length ? (
-        <div className="border-t border-border">
+        <div data-reveal-children="" className="border-t border-border">
           {recent.map((application) => (
             <ApplicationRow application={application} key={application.id} />
           ))}

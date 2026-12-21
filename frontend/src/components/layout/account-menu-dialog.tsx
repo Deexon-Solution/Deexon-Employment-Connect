@@ -105,7 +105,7 @@ export function AccountMenuDialog({
       className={
         mode === "mobile"
           ? "flex flex-col"
-          : "absolute right-0 top-full z-50 mt-0 w-[260px] border border-border bg-white shadow-panel"
+          : "menu-in absolute right-0 top-full z-50 mt-2 w-[260px] overflow-hidden rounded-[20px] border border-border/70 bg-white shadow-panel"
       }
     >
       {accountDetails}

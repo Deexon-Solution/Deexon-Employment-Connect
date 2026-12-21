@@ -66,8 +66,8 @@ export function EmployerAccountMenu({ user, onLeave }: EmployerAccountMenuProps)
             aria-label="Employer account menu"
             tabIndex={-1}
             className={
-              "absolute top-full right-0 z-50 max-h-[calc(100dvh-76px)] w-[260px] " +
-              "overflow-y-auto border border-border bg-white shadow-panel"
+              "menu-in absolute top-full right-0 z-50 mt-2 max-h-[calc(100dvh-76px)] w-[260px] " +
+              "overflow-y-auto rounded-[20px] border border-border/70 bg-white shadow-panel"
             }
           >
             <EmployerAccountLinks onNavigate={handleClose} onLeave={onLeave} />

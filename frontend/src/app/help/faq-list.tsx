@@ -84,7 +84,7 @@ export default function FaqList() {
       {groups.map((group) => (
         <section key={group.heading}>
           <p className="m-0 label-caps text-accent-text">{group.heading}</p>
-          <div className="mt-4 space-y-0">
+          <div data-reveal-children="" className="mt-4 space-y-0">
             {group.items.map((item) => (
               <FaqItem key={item.question} question={item.question} answer={item.answer} />
             ))}

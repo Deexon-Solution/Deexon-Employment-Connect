@@ -210,6 +210,198 @@ button {
   color: var(--ink);
 }
 
+/* ---------- Motion ---------- */
+/* One shared set of movements so every page moves the same way. */
+@keyframes dx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dx-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dx-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dx-settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes dx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dx-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes dx-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+:root {
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/*
+ * Page content fades in after each navigation. Fade only: a moving wrapper
+ * would shift fixed bars (such as the phone "Apply now" bar) while it runs.
+ */
+.page-enter {
+  animation: dx-fade 0.45s ease both;
+}
+
+/* Hero pieces come in one after another on first load. */
+.enter-rise {
+  animation: dx-rise 0.8s var(--ease-out-soft) both;
+  animation-delay: calc(var(--enter-step, 0) * 110ms);
+}
+
+.enter-pop {
+  animation: dx-pop 0.7s var(--ease-out-soft) both;
+  animation-delay: calc(var(--enter-step, 0) * 110ms);
+}
+
+.enter-fade {
+  animation: dx-fade 0.9s ease both;
+  animation-delay: calc(var(--enter-step, 0) * 110ms);
+}
+
+.photo-settle {
+  animation: dx-settle 1.6s var(--ease-out-soft) both;
+}
+
+.spin-slow {
+  animation: dx-spin 24s linear infinite;
+}
+
+.float-soft {
+  animation: dx-float 5s ease-in-out infinite;
+}
+
+.slide-in {
+  animation: dx-slide-in 0.35s var(--ease-out-soft) both;
+}
+
+.backdrop-in {
+  animation: dx-fade 0.2s ease both;
+}
+
+.menu-in {
+  transform-origin: top right;
+  animation: dx-pop 0.22s var(--ease-out-soft) both;
+}
+
+.panel-in {
+  animation: dx-pop 0.3s var(--ease-out-soft) both;
+}
+
+/* Lifts a card a little on hover. */
+.hover-lift {
+  transition:
+    transform 0.3s var(--ease-out-soft),
+    box-shadow 0.3s var(--ease-out-soft);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 2px 4px rgb(21 20 19 / 0.05),
+    0 18px 40px rgb(21 20 19 / 0.1);
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-sunken) 0%,
+    var(--surface) 50%,
+    var(--surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: dx-shimmer 1.6s ease-in-out infinite;
+}
+
+/*
+ * Scroll reveal. Hidden only once the motion script has started, so pages
+ * still show everything if scripts fail.
+ */
+html.motion-ready [data-reveal] {
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s var(--ease-out-soft);
+  transition-delay: calc(var(--reveal-step, 0) * 90ms);
+}
+
+html.motion-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+html.motion-ready [data-reveal="fade"]:not([data-revealed]) {
+  transform: none;
+}
+
+html.motion-ready [data-reveal="zoom"]:not([data-revealed]) {
+  transform: scale(0.96);
+}
+
+html.motion-ready [data-reveal="left"]:not([data-revealed]) {
+  transform: translateX(-28px);
+}
+
+html.motion-ready [data-reveal="right"]:not([data-revealed]) {
+  transform: translateX(28px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -217,5 +409,15 @@ button {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  html.motion-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hover-lift:hover {
+    transform: none;
   }
 }

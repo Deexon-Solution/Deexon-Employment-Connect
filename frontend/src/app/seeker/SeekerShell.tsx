@@ -11,6 +11,7 @@ import { AccountMenu } from "@/components/layout/account-menu";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/components/ui/cn";
 import { getUnreadCount } from "@/services/seeker";
+import { PageEnter } from "@/components/motion";
 
 const links = [
   { label: "DASHBOARD", href: "/seeker/dashboard" },
@@ -151,7 +152,7 @@ export function SeekerShell({
           <nav
             id="seeker-mobile-menu"
             aria-label="Mobile seeker"
-            className="border-t border-border bg-surface min-[960px]:hidden"
+            className="menu-in border-t border-border bg-surface min-[960px]:hidden"
           >
             <Suspense fallback={<SeekerLinkList pathname="" onClick={closeMenu} mobile />}>
               <SeekerLinks onClick={closeMenu} mobile />
@@ -165,7 +166,7 @@ export function SeekerShell({
         className="container-page pt-[44px] pb-16 max-[639px]:pt-7"
         aria-busy={loading}
       >
-        {children}
+        <PageEnter>{children}</PageEnter>
       </main>
     </div>
   );

@@ -34,7 +34,7 @@ export function Toast({
       role={tone === "error" ? "alert" : "status"}
       aria-live="polite"
       className={cn(
-        "fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 px-4 py-3 text-sm",
+        "panel-in fixed bottom-4 left-4 right-4 z-50 flex items-start gap-3 px-4 py-3 text-sm",
         "sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-sm",
         tone === "status"
           ? "rounded-2xl bg-ink text-on-dark shadow-panel"

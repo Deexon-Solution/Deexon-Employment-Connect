@@ -9,6 +9,7 @@ import {
   AdminErrorState,
   AdminListSkeleton,
 } from "@/components/admin/list-states";
+import { CountUp } from "@/components/motion";
 import { Card, PageHeader } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import { formatDate } from "@/lib/format";
@@ -41,8 +42,9 @@ function CountBlock({
   return (
     <Link
       href={href}
+      data-reveal=""
       className={cn(
-        "block rounded-[24px] border p-5 shadow-card transition-transform hover:-translate-y-0.5",
+        "hover-lift block rounded-[24px] border p-5 shadow-card",
         isFeatured
           ? "on-dark border-transparent bg-ink text-on-dark"
           : "border-border/70 bg-surface-raised",
@@ -51,7 +53,7 @@ function CountBlock({
       <span className={cn("label-caps text-[11px]", isFeatured ? "text-on-dark-muted" : "text-muted")}>
         {label}
       </span>
-      <span className="mt-2 block font-display text-[44px] leading-none">{count}</span>
+      <CountUp value={count} className="mt-2 block font-display text-[44px] leading-none" />
       <span className="label-caps mt-3 block text-[11px] underline underline-offset-4">
         Review →
       </span>

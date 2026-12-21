@@ -14,6 +14,7 @@ function StepList() {
       {landingContent.steps.map((step, index) => (
         <li
           key={step.title}
+          data-reveal=""
           className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-border py-5"
         >
           <span className="font-display text-[28px] leading-tight">{step.title}</span>
@@ -30,7 +31,10 @@ function StepList() {
 /** Renders the safety promise as a large pull quote. */
 function SafetyQuote() {
   return (
-    <figure className="m-0 flex h-full flex-col justify-between gap-8 rounded-[28px] bg-surface p-8 sm:p-10">
+    <figure
+      data-reveal="right"
+      className="m-0 flex h-full flex-col justify-between gap-8 rounded-[28px] bg-surface p-8 sm:p-10"
+    >
       <span aria-hidden="true" className="font-display text-[84px] leading-[0.6] text-accent">
         “
       </span>
@@ -54,11 +58,16 @@ export function HowSection() {
     <section id="how-it-works" className="scroll-mt-24 bg-surface-raised">
       <div className="container-page grid gap-6 py-16 lg:grid-cols-3 lg:py-20">
         <div className="flex flex-col gap-6">
-          <SectionLabel label="How it works" />
-          <h2 className="m-0">Three steps to a new start.</h2>
+          <div data-reveal="">
+            <SectionLabel label="How it works" />
+          </div>
+          <h2 data-reveal="" className="m-0">
+            Three steps to a new start.
+          </h2>
           <StepList />
         </div>
         <PhotoBlock
+          reveal="zoom"
           image={landingImages.offerStep}
           sizes="(max-width: 1023px) 100vw, 33vw"
           className="min-h-[360px]"

@@ -35,7 +35,7 @@ export function ApplicantPanelShell({
       <button
         type="button"
         aria-label="Close applicant"
-        className="fixed inset-0 z-40 cursor-default bg-scrim"
+        className="fixed inset-0 z-40 cursor-default bg-scrim backdrop-in"
         onClick={onClose}
       />
       <aside
@@ -45,7 +45,7 @@ export function ApplicantPanelShell({
         aria-modal="true"
         aria-label={label}
         className={
-          "fixed inset-x-0 bottom-0 z-40 flex max-h-[90dvh] flex-col overflow-hidden " +
+          "slide-in fixed inset-x-0 bottom-0 z-40 flex max-h-[90dvh] flex-col overflow-hidden " +
           "rounded-t-panel bg-white shadow-panel outline-none sm:inset-y-5 sm:left-auto " +
           "sm:right-5 sm:max-h-none sm:w-[min(520px,calc(100%-40px))] sm:rounded-panel"
         }

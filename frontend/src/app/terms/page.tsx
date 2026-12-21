@@ -70,7 +70,7 @@ export default function Terms() {
               </Link>
             ))}
           </nav>
-          <article className="space-y-[44px] max-w-[42em]">
+          <article data-reveal-children="" className="space-y-[44px] max-w-[42em]">
             {sections.map((section) => (
               <section
                 key={section.id}

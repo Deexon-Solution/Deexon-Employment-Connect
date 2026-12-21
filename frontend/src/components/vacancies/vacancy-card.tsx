@@ -23,7 +23,7 @@ type VacancyCardProps = {
 
 const cardClassName = cn(
   "group flex h-full w-full flex-col overflow-hidden rounded-[26px] border border-border/60 p-2 text-left",
-  "shadow-card transition-transform duration-200 ease-out hover:-translate-y-[3px]",
+  "shadow-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_rgb(21_20_19/0.12)]",
   "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-ink focus-visible:outline-offset-[3px]",
   "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
 );
@@ -107,7 +107,10 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
     : `/vacancies/${vacancy.slug}`;
 
   const content = (
-    <div className={cn(cardClassName, cardToneFor(vacancy.id), isClosed && "opacity-75")}>
+    <div
+      data-reveal=""
+      className={cn(cardClassName, cardToneFor(vacancy.id), isClosed && "opacity-75")}
+    >
       <span className="relative block">
         <CardPhoto vacancy={vacancy} employer={employer} />
         <span className="absolute inset-x-3 top-3 flex flex-wrap justify-between gap-2">

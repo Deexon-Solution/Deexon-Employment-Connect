@@ -66,7 +66,7 @@ function ApplicationsView() {
         className="overflow-x-auto"
       />
       {filtered.length ? (
-        <div className="border-t border-border">
+        <div data-reveal-children="" className="border-t border-border">
           {filtered.map((application) => (
             <ApplicationRow application={application} key={application.id} />
           ))}

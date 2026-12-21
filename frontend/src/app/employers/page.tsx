@@ -59,7 +59,7 @@ export default function EmployersPage() {
               </ButtonLink>
             </div>
           </div>
-          <div className="relative h-[340px] overflow-hidden rounded-[36px] bg-surface-sunken sm:h-[460px]">
+          <div className="enter-fade relative h-[340px] overflow-hidden rounded-[36px] bg-surface-sunken sm:h-[460px]">
             <Image
               src="/images/work/hospitality-1.webp"
               alt="Restaurant staff working together at the counter"
@@ -73,7 +73,7 @@ export default function EmployersPage() {
 
         <section className="mt-[60px]">
           <SectionLabel label="How it works for employers" />
-          <div className="mt-8 grid gap-[22px] md:grid-cols-2">
+          <div data-reveal-children="" className="mt-8 grid gap-[22px] md:grid-cols-2">
             {steps.map((step) => (
               <article key={step.number} className="flex flex-col gap-4">
                 <div className="flex items-baseline gap-4">

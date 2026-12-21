@@ -28,6 +28,20 @@ export class ForbiddenError extends AppError {
   }
 }
 
+/** Thrown when an unsafe request carries no CSRF token. */
+export class CsrfMissingError extends AppError {
+  constructor() {
+    super({ status: 403, code: "CSRF_TOKEN_MISSING", message: "A valid CSRF token is required." });
+  }
+}
+
+/** Thrown when an unsafe request carries a CSRF token that does not match its cookie. */
+export class CsrfInvalidError extends AppError {
+  constructor() {
+    super({ status: 403, code: "CSRF_TOKEN_INVALID", message: "A valid CSRF token is required." });
+  }
+}
+
 /** Thrown when the signed-in user's active role may not perform an action. */
 export class RoleNotAllowedError extends AppError {
   constructor(message = "This action is not allowed for your role.") {

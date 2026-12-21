@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -71,11 +72,12 @@ export function ReviewSubmissionForm({
                     name={field.name}
                     className="peer sr-only"
                   />
-                  <span
+                  <Star
                     aria-hidden="true"
                     className={cn(
-                      "block size-10 border border-border transition-colors",
-                      value <= rating ? "bg-accent" : "bg-surface",
+                      "size-10 cursor-pointer rounded-full p-1.5 transition-transform duration-200",
+                      "hover:scale-110 peer-checked:scale-110",
+                      value <= rating ? "fill-accent text-accent" : "fill-transparent text-border",
                       "peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring",
                       "peer-focus-visible:outline-offset-2",
                     )}

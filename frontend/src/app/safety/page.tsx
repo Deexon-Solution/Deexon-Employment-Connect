@@ -47,7 +47,7 @@ export default function Safety() {
           DX Connect is free for job seekers. Real employers never ask you to pay to apply, to
           train, or for a room. Here is how to stay safe while using the platform.
         </p>
-        <div className="mt-[60px] grid gap-[22px] md:grid-cols-2">
+        <div data-reveal-children="" className="mt-[60px] grid gap-[22px] md:grid-cols-2">
           {rules.map((rule, index) => (
             <article key={rule.lead} className="flex flex-col gap-3">
               <p className="m-0 font-display text-[24px] leading-none">

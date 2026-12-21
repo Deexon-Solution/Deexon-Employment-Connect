@@ -228,7 +228,7 @@ export function Header() {
         <nav
           id="public-mobile-menu"
           aria-label="Mobile main"
-          className="border-t border-border bg-surface min-[960px]:hidden"
+          className="menu-in border-t border-border bg-surface min-[960px]:hidden"
         >
           <Suspense fallback={<HeaderLinkList pathname="" onClick={closeMenu} mobile />}>
             <ActiveHeaderLinks onClick={closeMenu} mobile />

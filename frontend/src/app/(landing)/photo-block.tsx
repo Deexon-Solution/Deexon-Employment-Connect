@@ -13,21 +13,32 @@ export function PhotoBlock({
   className,
   sizes = "(max-width: 639px) 100vw, 50vw",
   isPriority = false,
+  imageClassName,
+  reveal,
 }: {
   image: LandingImage;
   className?: string;
   sizes?: string;
   isPriority?: boolean;
+  imageClassName?: string;
+  /** Scroll-reveal style for photos below the first screen. */
+  reveal?: "zoom" | "fade";
 }) {
   return (
-    <div className={cn("relative overflow-hidden rounded-[28px] bg-surface-sunken", className)}>
+    <div
+      data-reveal={reveal}
+      className={cn("relative overflow-hidden rounded-[28px] bg-surface-sunken", className)}
+    >
       <Image
         src={image.src}
         alt={image.alt}
         fill
         sizes={sizes}
         priority={isPriority}
-        className="object-cover saturate-[.9] sepia-[.08]"
+        className={cn(
+          "object-cover saturate-[.9] sepia-[.08] transition-transform duration-700",
+          imageClassName,
+        )}
       />
     </div>
   );

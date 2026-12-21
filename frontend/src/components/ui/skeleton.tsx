@@ -13,8 +13,8 @@ export function Skeleton({
   return (
     <div
       className={cn(
-        "animate-pulse rounded-[14px]",
-        tone === "dark" ? "bg-[#2A2A2D]" : "bg-surface-sunken",
+        "rounded-[14px]",
+        tone === "dark" ? "animate-pulse bg-[#2A2A2D]" : "shimmer",
         className,
       )}
       aria-hidden="true"

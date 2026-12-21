@@ -160,7 +160,15 @@ describe("email verification and password reset", () => {
       .set("Cookie", cookie)
       .send({ email: "nobody@example.com", password: PASSWORD })
       .expect(403);
-    expect(blocked.body.code).toBe("FORBIDDEN");
+    expect(blocked.body.code).toBe("CSRF_TOKEN_MISSING");
+
+    const mismatched = await request(app)
+      .post("/v1/auth/sign-in")
+      .set("Cookie", cookie)
+      .set("X-CSRF-Token", "not-the-token")
+      .send({ email: "nobody@example.com", password: PASSWORD })
+      .expect(403);
+    expect(mismatched.body.code).toBe("CSRF_TOKEN_INVALID");
 
     await request(app)
       .post("/v1/auth/sign-in")

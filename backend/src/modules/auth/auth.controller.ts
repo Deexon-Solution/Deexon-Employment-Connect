@@ -27,9 +27,22 @@ async function startSession(
   });
 }
 
+/** Revokes the session this browser already holds, if any, before a new one starts. */
+async function retireCurrentSession(req: Request) {
+  const token = readSessionToken(req);
+  if (!token) {
+    return;
+  }
+  await prisma.session.updateMany({
+    where: { tokenHash: hashToken(token), revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}
+
 /** Registers a user, starts a session and returns the serialized user. */
 export const register: RequestHandler = async (req, res) => {
   const user = await registerUser(req.body);
+  await retireCurrentSession(req);
   const activeRole = user.activeRole.toUpperCase() as "SEEKER" | "EMPLOYER" | "ADMIN";
   const token = await startSession(req, user.id, activeRole);
   res.cookie(SESSION_COOKIE, token, sessionCookieOptions());
@@ -39,6 +52,7 @@ export const register: RequestHandler = async (req, res) => {
 /** Signs a user in and starts a new session. */
 export const signIn: RequestHandler = async (req, res) => {
   const user = await signInUser(req.body);
+  await retireCurrentSession(req);
   const token = await startSession(req, user.id, user.activeRole);
   res.cookie(SESSION_COOKIE, token, sessionCookieOptions());
   res.status(200).json({ user: serializeUser(user) });
@@ -52,13 +66,7 @@ export const signOut: RequestHandler = async (req, res) => {
       data: { revokedAt: new Date() },
     });
   } else {
-    const token = readSessionToken(req);
-    if (token) {
-      await prisma.session.updateMany({
-        where: { tokenHash: hashToken(token), revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
-    }
+    await retireCurrentSession(req);
   }
   res.clearCookie(SESSION_COOKIE, { path: "/" });
   res.status(200).json({ ok: true });

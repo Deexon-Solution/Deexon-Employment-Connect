@@ -1,5 +1,6 @@
 import { Header } from "@/components/layout/public-header";
 import { Footer } from "@/components/layout/public-footer";
+import { PageEnter } from "@/components/motion";
 
 export { Footer } from "@/components/layout/public-footer";
 
@@ -14,7 +15,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       </a>
       <Header />
       <main id="main" className="flex-1">
-        {children}
+        <PageEnter>{children}</PageEnter>
       </main>
       <Footer />
     </div>

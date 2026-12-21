@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { EmployerHeader } from "./employer-header";
 import { EmployerLoading } from "./employer-loading";
 import { useEmployerAccess } from "./use-employer-access";
+import { PageEnter } from "@/components/motion";
 
 type EmployerShellProps = {
   /** Workspace content to show only when the employer role is active. */
@@ -33,7 +34,11 @@ export function EmployerShell({ children }: EmployerShellProps) {
         className="container-page max-w-[1344px] pt-[44px] pb-16 max-sm:pt-7"
         aria-busy={!employerUser}
       >
-        {employerUser ? children : <EmployerLoading label="Restoring your employer account" />}
+        {employerUser ? (
+          <PageEnter>{children}</PageEnter>
+        ) : (
+          <EmployerLoading label="Restoring your employer account" />
+        )}
       </main>
     </div>
   );

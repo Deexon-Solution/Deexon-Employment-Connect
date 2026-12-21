@@ -88,7 +88,7 @@ export function JobDetailPanel({
       <button
         type="button"
         aria-label="Close job details"
-        className="fixed inset-0 z-40 cursor-default bg-scrim"
+        className="fixed inset-0 z-40 cursor-default bg-scrim backdrop-in"
         onClick={onClose}
       />
       <aside

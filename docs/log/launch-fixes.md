@@ -80,3 +80,29 @@ from the live API parse with the admin screens' schemas (signed in as the demo a
   you want the demo data refreshed.
 - Test helpers for the hiring pipeline moved to `backend/tests/pipeline-helpers.ts`.
 - Rules broken on purpose: none. Untouched older lines in edited files were left as they were.
+
+## Motion and session hardening (21 Dec 2026)
+
+### Animations (website)
+- Shared motion styles in `globals.css`: page fade on navigation, hero entrance, scroll
+  reveals, count-up numbers, hover lift, menu/modal/panel/toast entrances, shimmer loaders.
+- `components/motion/`: `MotionRoot` (mounted once in the root layout) reveals any element
+  with `data-reveal` (or every child of `data-reveal-children`) when it scrolls into view;
+  `PageEnter` fades page content in all four shells; `CountUp` counts numbers up.
+- Content stays visible when scripts fail, and all movement stops for visitors whose device
+  asks for reduced motion.
+- Checked on all 49 pages at 1366px and 390px: nothing stays hidden, no page errors.
+- Rating pickers and rating displays now use stars instead of squares.
+
+### Sign-in and session hardening (API)
+- Every API response sends `Cache-Control: no-store`.
+- Signed-in requests that change data must carry the CSRF token. CSRF refusals now use
+  `CSRF_TOKEN_MISSING` / `CSRF_TOKEN_INVALID`, so the website's automatic retry works.
+- Sign-in checks a decoy password hash for unknown emails, so timing does not reveal
+  which emails have accounts.
+- Signing in or registering retires the session the browser already held.
+- New per-address limit on failed sign-ins (30 a minute). Successful sign-ins no longer
+  count towards either sign-in limit.
+- New `TRUST_PROXY` setting (set `1` on Render) so visitor addresses are read correctly.
+- Tests: `tests/csrf-agent.ts` makes test clients send the CSRF token like the website;
+  new `tests/session-hardening.test.ts`. Backend: 150/150.

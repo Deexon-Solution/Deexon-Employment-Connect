@@ -102,7 +102,7 @@ export default function Notifications() {
             return (
               <section key={group} className="grid gap-3">
                 <h2 className="label-caps text-[11px] font-bold tracking-[.14em]">{group}</h2>
-                <div className="border-t border-border">
+                <div data-reveal-children="" className="border-t border-border">
                   {groupItems.map((item) => {
                     const body = (
                       <div className="flex items-start gap-3 px-1 py-4">

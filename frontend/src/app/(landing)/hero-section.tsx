@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 
+import { enterStep } from "@/components/motion";
 import { ButtonLink, SectionLabel } from "@/components/ui";
 
 import { HeroSearch } from "./hero-search";
@@ -20,7 +21,7 @@ function HeroSeal() {
     <svg
       viewBox="0 0 120 120"
       aria-hidden="true"
-      className="size-[112px] animate-[spin_28s_linear_infinite] rounded-full bg-surface/95 p-1 text-ink shadow-card motion-reduce:animate-none"
+      className="spin-slow size-[112px] rounded-full bg-surface/95 p-1 text-ink shadow-card"
     >
       <defs>
         <path id="hero-seal-ring" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" />
@@ -38,7 +39,7 @@ function HeroSeal() {
 /** Renders the small floating card that shows a room comes with the job. */
 function RoomCard() {
   return (
-    <div className="flex max-w-[280px] items-center gap-3 rounded-[22px] bg-surface-raised p-2.5 pr-4 shadow-panel">
+    <div className="float-soft flex max-w-[280px] items-center gap-3 rounded-[22px] bg-surface-raised p-2.5 pr-4 shadow-panel">
       <span className="relative size-16 shrink-0 overflow-hidden rounded-[16px]">
         <Image src={landingImages.heroRoom.src} alt="" fill sizes="64px" className="object-cover" />
       </span>
@@ -56,32 +57,48 @@ export function HeroSection() {
     <section className="overflow-hidden">
       <div className="container-page grid items-center gap-12 pb-16 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-16">
         <div className="flex min-w-0 flex-col gap-7">
-          <SectionLabel label="Jobs across Nigeria" />
+          <div className="enter-rise" style={enterStep(0)}>
+            <SectionLabel label="Jobs across Nigeria" />
+          </div>
           <h1 className="m-0 text-[clamp(46px,6.4vw,92px)] leading-[0.98]">
-            <span className="block">Find work.</span>
-            <span className="block">Settle in,</span>
-            <em className="block text-accent">with a place to stay.</em>
+            <span className="enter-rise block" style={enterStep(1)}>
+              Find work.
+            </span>
+            <span className="enter-rise block" style={enterStep(2)}>
+              Settle in,
+            </span>
+            <em className="enter-rise block text-accent" style={enterStep(3)}>
+              with a place to stay.
+            </em>
           </h1>
-          <p className="m-0 max-w-[460px] text-[17px] leading-relaxed text-secondary">
+          <p
+            className="enter-rise m-0 max-w-[460px] text-[17px] leading-relaxed text-secondary"
+            style={enterStep(4)}
+          >
             {landingContent.hero}
           </p>
-          <HeroSearch />
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="enter-rise" style={enterStep(5)}>
+            <HeroSearch />
+          </div>
+          <div className="enter-rise flex flex-wrap items-center gap-5" style={enterStep(6)}>
             <ButtonLink href="/vacancies">
               Browse all jobs
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </ButtonLink>
             <Link
               href="/employers"
-              className="inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-ink"
+              className="group inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-ink"
             >
               I am hiring
-              <span className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised">
+              <span className="grid size-9 place-items-center rounded-full border border-border bg-surface-raised transition-transform duration-300 group-hover:translate-x-1">
                 →
               </span>
             </Link>
           </div>
-          <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
+          <ul
+            className="enter-rise m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0"
+            style={enterStep(7)}
+          >
             {PROMISES.map((promise) => (
               <li
                 key={promise}
@@ -93,17 +110,21 @@ export function HeroSection() {
             ))}
           </ul>
         </div>
-        <div className="relative h-[440px] sm:h-[600px]">
+        <div className="enter-fade relative h-[440px] sm:h-[600px]" style={enterStep(1)}>
           <PhotoBlock
             image={landingImages.heroMain}
             isPriority
             sizes="(max-width: 1023px) 100vw, 50vw"
             className="h-full rounded-[36px]"
+            imageClassName="photo-settle"
           />
-          <div className="absolute -left-2 top-8 sm:-left-8">
+          <div className="enter-pop absolute -left-2 top-8 sm:-left-8" style={enterStep(5)}>
             <HeroSeal />
           </div>
-          <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-auto sm:right-8">
+          <div
+            className="enter-pop absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-auto sm:right-8"
+            style={enterStep(7)}
+          >
             <RoomCard />
           </div>
         </div>

@@ -42,11 +42,12 @@ const GUIDES: Guide[] = [
 /** Renders one guide as a photo with its topic and title. */
 function GuideCard({ guide }: { guide: Guide }) {
   return (
-    <Link href={guide.href} className="group flex flex-col gap-4">
+    <Link href={guide.href} data-reveal="" className="group flex flex-col gap-4">
       <PhotoBlock
         image={guide.image}
         sizes="(max-width: 767px) 100vw, 33vw"
         className="aspect-[4/3]"
+        imageClassName="group-hover:scale-[1.05]"
       />
       <span className="label-caps text-muted">{guide.topic}</span>
       <span className="text-[18px] font-bold leading-snug group-hover:underline">
@@ -61,7 +62,7 @@ export function GuidesSection() {
   return (
     <section>
       <div className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_3fr] lg:py-20">
-        <div className="flex flex-col justify-between gap-6">
+        <div data-reveal="" className="flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-4">
             <SectionLabel label="Before you move" />
             <h2 className="m-0">Good to know.</h2>

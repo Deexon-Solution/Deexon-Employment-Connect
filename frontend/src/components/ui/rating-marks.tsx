@@ -1,18 +1,20 @@
 "use client";
 
+import { Star } from "lucide-react";
+
 import { cn } from "./cn";
 
-/** Use to show a rating as filled square marks, as on the reviews page. */
+/** Use to show a rating as five stars, filled up to the rating. */
 export function RatingMarks({ rating }: { rating: number }) {
   return (
-    <div className="flex gap-1" role="img" aria-label={`${rating} out of 5`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((value) => (
-        <span
+        <Star
           key={value}
           aria-hidden="true"
           className={cn(
-            "size-4 border border-border",
-            value <= rating ? "bg-accent" : "bg-surface",
+            "size-4",
+            value <= rating ? "fill-accent text-accent" : "fill-transparent text-border",
           )}
         />
       ))}

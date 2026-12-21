@@ -1,6 +1,6 @@
 import type { ActiveRole, Role } from "../../generated/prisma/enums.js";
 import { InvalidCredentialsError, RoleNotAllowedError } from "../../lib/errors.js";
-import { verifyPassword } from "../../lib/password.js";
+import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { uniqueSlug } from "../../lib/slug.js";
 import { prisma } from "../../lib/prisma.js";
 import { userInclude } from "./serialization.js";
@@ -10,16 +10,27 @@ export async function getUserById(id: string) {
   return prisma.user.findUnique({ where: { id }, include: userInclude });
 }
 
-/** Signs the user in after verifying email and password. */
+/** A real hash checked when no account matches, so both cases take the same time. */
+let decoyHash: Promise<string> | undefined;
+
+/** Returns the decoy hash, creating it on first use. */
+function getDecoyHash(): Promise<string> {
+  decoyHash ??= hashPassword("decoy-password-never-used");
+  return decoyHash;
+}
+
+/**
+ * Signs the user in after verifying email and password. Unknown emails still run a
+ * password check, so response time does not reveal which emails have accounts.
+ */
 export async function signInUser(input: { email: string; password: string }) {
   const user = await prisma.user.findUnique({
     where: { email: input.email.trim().toLowerCase() },
     include: userInclude,
   });
-  if (!user || user.disabledAt !== null) {
-    throw new InvalidCredentialsError();
-  }
-  if (!(await verifyPassword(user.passwordHash, input.password))) {
+  const hashToCheck = user?.passwordHash ?? (await getDecoyHash());
+  const isMatch = await verifyPassword(hashToCheck, input.password);
+  if (!user || user.disabledAt !== null || !isMatch) {
     throw new InvalidCredentialsError();
   }
   return user;

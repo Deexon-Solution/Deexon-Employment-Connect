@@ -23,7 +23,7 @@ export function DashboardAttention({ attention }: DashboardAttentionProps) {
           Nothing needs you right now.
         </p>
       ) : (
-        <ul>
+        <ul data-reveal-children="">
           {attention.map(({ kind, label, href }) => (
             <li
               key={`${kind}:${href}`}

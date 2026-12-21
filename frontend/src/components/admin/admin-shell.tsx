@@ -11,6 +11,7 @@ import { AdminAccountMenu } from "@/components/admin/admin-account-menu";
 import { ADMIN_LINKS, isCurrentAdminLink } from "@/components/admin/admin-nav-links";
 import { Badge } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { PageEnter } from "@/components/motion";
 
 /** Renders one admin top-bar link, underlined when it is the current page. */
 function AdminNavLink({
@@ -109,7 +110,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <nav
             id="admin-mobile-menu"
             aria-label="Mobile admin"
-            className="border-t border-border bg-surface min-[960px]:hidden"
+            className="menu-in border-t border-border bg-surface min-[960px]:hidden"
           >
             {ADMIN_LINKS.map((link) => (
               <AdminNavLink
@@ -127,7 +128,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
       <main id="main" className="container-page pb-16 pt-[44px] max-[639px]:pt-7">
-        {children}
+        <PageEnter>{children}</PageEnter>
       </main>
     </div>
   );

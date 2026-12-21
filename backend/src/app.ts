@@ -8,6 +8,7 @@ import { loadSession } from "./middleware/auth.js";
 import { csrfProtection } from "./middleware/csrf.js";
 import { idempotency } from "./middleware/idempotency.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { noStore } from "./middleware/no-store.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { requestId } from "./middleware/request-id.js";
 import { requestLogger } from "./middleware/request-logger.js";
@@ -23,8 +24,10 @@ export function createApp(options: { nodeEnv?: string } = {}) {
   const nodeEnv = options.nodeEnv ?? env.NODE_ENV;
 
   app.disable("x-powered-by");
+  app.set("trust proxy", env.TRUST_PROXY);
   app.use(helmet());
   app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
+  app.use(noStore);
   app.use(requestId);
   app.use(requestLogger);
   app.use(express.json({ limit: "1mb" }));

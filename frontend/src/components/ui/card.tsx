@@ -15,6 +15,7 @@ export function Card({
 }) {
   return (
     <section
+      data-reveal=""
       className={cn(
         "rounded-[24px] border p-6",
         tone === "dark"

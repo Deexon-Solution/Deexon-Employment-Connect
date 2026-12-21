@@ -23,7 +23,8 @@ function buttonClasses(variant: ButtonVariant, className?: string, size: ButtonS
         : "min-h-12 px-6 text-sm font-semibold tracking-[0.01em]";
 
   return cn(
-    "inline-flex items-center justify-center gap-2 transition-colors disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center gap-2 transition-[color,background-color,border-color,transform] duration-200",
+    "active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100",
     shape,
     dimensions,
     variant === "primary" && "bg-ink text-white hover:bg-[#33302c]",

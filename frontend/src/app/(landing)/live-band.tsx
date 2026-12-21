@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { CountUp } from "@/components/motion";
 import { Skeleton } from "@/components/ui";
 import { VacancyCard } from "@/components/vacancies";
 import type { Vacancy } from "@/types";
@@ -34,11 +35,17 @@ function countFigures(vacancies: Vacancy[], total?: number): LiveFigure[] {
 /** Renders one live figure; a skeleton stands in while the jobs load. */
 function Figure({ figure, isLoading }: { figure: LiveFigure; isLoading: boolean }) {
   return (
-    <div className="flex flex-col gap-2 border-r border-line-dark py-2 pr-3 last:border-r-0 sm:pr-8">
+    <div
+      data-reveal=""
+      className="flex flex-col gap-2 border-r border-line-dark py-2 pr-3 last:border-r-0 sm:pr-8"
+    >
       {isLoading ? (
         <Skeleton tone="dark" className="h-12 w-16" />
       ) : (
-        <span className="font-display text-[44px] leading-none sm:text-[56px]">{figure.value}</span>
+        <CountUp
+          value={figure.value}
+          className="font-display text-[44px] leading-none sm:text-[56px]"
+        />
       )}
       <span className="text-[15px] font-semibold">{figure.label}</span>
       <span className="text-[13px] leading-relaxed text-on-dark-muted max-sm:hidden">
@@ -88,7 +95,7 @@ export function LiveBand() {
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <div className="flex flex-col gap-3">
+        <div data-reveal="right" className="flex flex-col gap-3">
           <p className="m-0 label-caps text-on-dark-muted">Newest job</p>
           <FeaturedJob vacancy={featured} isLoading={query.isLoading} />
         </div>

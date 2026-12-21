@@ -24,10 +24,14 @@ function clientIp(req: { ip?: string | undefined }): string {
   return ipKeyGenerator(req.ip ?? "");
 }
 
-/** Rate limiter for sign-in attempts, keyed by IP address and email. */
+/**
+ * Rate limiter for failed sign-in attempts, keyed by IP address and email. Successful
+ * sign-ins do not count, so switching between accounts never locks anyone out.
+ */
 export const loginLimiter = rateLimit({
   windowMs: WINDOW_MS,
   limit: LIMIT,
+  skipSuccessfulRequests: true,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   skip: () => env.NODE_ENV === "test",
@@ -35,6 +39,23 @@ export const loginLimiter = rateLimit({
     const email = String((req.body as { email?: unknown } | undefined)?.email ?? "").toLowerCase();
     return `${clientIp(req)}:${email}`;
   },
+  handler: (_req, _res, next) => {
+    next(new RateLimitedError());
+  },
+});
+
+/** How many failed sign-ins one address may make a minute, across all emails. */
+const LOGIN_PER_IP_LIMIT = 30;
+
+/** Rate limiter for failed sign-ins from one address, so many emails cannot be tried at once. */
+export const loginIpLimiter = rateLimit({
+  windowMs: WINDOW_MS,
+  limit: LOGIN_PER_IP_LIMIT,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  skip: () => env.NODE_ENV === "test",
+  keyGenerator: (req) => clientIp(req),
   handler: (_req, _res, next) => {
     next(new RateLimitedError());
   },

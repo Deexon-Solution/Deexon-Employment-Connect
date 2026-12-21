@@ -48,7 +48,7 @@ export function RecentVacancies({ vacancies }: RecentVacanciesProps) {
           />
         </div>
       ) : (
-        <ul>
+        <ul data-reveal-children="">
           {recent.map((vacancy) => (
             <VacancyRow key={vacancy.id} vacancy={vacancy} />
           ))}

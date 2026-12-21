@@ -13,8 +13,10 @@ export function Table({
 }: ComponentPropsWithoutRef<"table"> & { wrapperClassName?: string }) {
   return (
     <div
+      data-reveal=""
       className={cn(
         "overflow-x-auto rounded-[22px] border border-border/70 bg-white shadow-card",
+        "[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-surface/70",
         wrapperClassName,
       )}
     >

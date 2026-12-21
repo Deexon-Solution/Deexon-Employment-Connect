@@ -82,7 +82,7 @@ export function LatestJobsSection() {
   return (
     <section>
       <div className="container-page flex flex-col gap-8 py-16 lg:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div data-reveal="" className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-4">
             <SectionLabel label="Latest jobs" />
             <h2 className="m-0">Fresh from verified employers.</h2>

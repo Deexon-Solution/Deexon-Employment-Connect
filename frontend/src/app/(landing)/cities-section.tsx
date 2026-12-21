@@ -53,12 +53,14 @@ function CityCard({
   return (
     <Link
       href={jobsHref("/vacancies", jobFiltersToParams(filters))}
-      className="group relative block"
+      data-reveal=""
+      className="group relative block rounded-[28px] hover-lift"
     >
       <PhotoBlock
         image={city.image}
         sizes="(max-width: 639px) 50vw, 25vw"
         className="aspect-[3/4] w-full"
+        imageClassName="group-hover:scale-[1.06]"
       />
       <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-[18px] bg-surface-raised/95 px-4 py-3 backdrop-blur">
         <span className="min-w-0 truncate text-[15px] font-bold">{city.name}</span>
@@ -86,7 +88,7 @@ export function CitiesSection() {
     <section className="bg-surface-raised">
       <div className="container-page flex flex-col gap-8 py-16 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div className="flex flex-col gap-4">
+          <div data-reveal="" className="flex flex-col gap-4">
             <SectionLabel label="By city" />
             <h2 className="m-0">Where the work is.</h2>
           </div>

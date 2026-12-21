@@ -3,8 +3,8 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { RequestHandler, Response } from "express";
 
 import { env } from "../config/env.js";
-import { ForbiddenError } from "../lib/errors.js";
-import { CSRF_COOKIE, csrfCookieOptions } from "../modules/auth/session.js";
+import { CsrfInvalidError, CsrfMissingError, ForbiddenError } from "../lib/errors.js";
+import { CSRF_COOKIE, csrfCookieOptions, readSessionToken } from "../modules/auth/session.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -22,7 +22,19 @@ export function issueCsrfToken(res: Response): string {
   return token;
 }
 
-/** Rejects unsafe requests with a foreign origin or a mismatched CSRF token. */
+/** Picks the CSRF error for a request, or returns undefined when the token checks out. */
+function csrfProblem(cookieValue: unknown, headerValue: string | undefined, hasSession: boolean) {
+  if (cookieValue === undefined && headerValue === undefined) {
+    // Guests may sign in or register without a token; signed-in requests must carry one.
+    return hasSession ? new CsrfMissingError() : undefined;
+  }
+  if (typeof cookieValue !== "string" || !headerValue) {
+    return new CsrfMissingError();
+  }
+  return tokensMatch(cookieValue, headerValue) ? undefined : new CsrfInvalidError();
+}
+
+/** Rejects unsafe requests with a foreign origin or a missing or mismatched CSRF token. */
 export const csrfProtection: RequestHandler = (req, _res, next) => {
   if (SAFE_METHODS.has(req.method)) {
     next();
@@ -35,14 +47,6 @@ export const csrfProtection: RequestHandler = (req, _res, next) => {
     return;
   }
 
-  const cookieValue: unknown = req.cookies?.[CSRF_COOKIE];
-  const headerValue = req.get("x-csrf-token");
-  if (cookieValue !== undefined || headerValue !== undefined) {
-    if (typeof cookieValue !== "string" || !headerValue || !tokensMatch(cookieValue, headerValue)) {
-      next(new ForbiddenError("A valid CSRF token is required."));
-      return;
-    }
-  }
-
-  next();
+  const hasSession = readSessionToken(req) !== undefined;
+  next(csrfProblem(req.cookies?.[CSRF_COOKIE], req.get("x-csrf-token"), hasSession));
 };

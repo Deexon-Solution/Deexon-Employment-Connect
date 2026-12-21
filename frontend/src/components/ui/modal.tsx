@@ -33,7 +33,7 @@ export function Modal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-scrim p-4">
+    <div className="backdrop-in fixed inset-0 z-50 grid place-items-center bg-scrim p-4">
       <button
         type="button"
         tabIndex={-1}
@@ -47,7 +47,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[460px] rounded-[28px] bg-white p-7 shadow-panel"
+        className="panel-in relative w-full max-w-[460px] rounded-[28px] bg-white p-7 shadow-panel"
       >
         <div className="flex items-center justify-between">
           <h2 id={titleId} className="font-display text-[30px] leading-tight">
