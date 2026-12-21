@@ -19,10 +19,29 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters."),
   FILE_SIGNING_SECRET: z.string().min(32).optional(),
   SMTP_URL: z.string().min(1).optional(),
+  /** "outbox" writes emails to backend/.mail for local testing; "brevo" really sends them. */
+  MAIL_PROVIDER: z.enum(["outbox", "brevo"]).default("outbox"),
+  BREVO_API_KEY: z.string().min(1).optional(),
+  /** Sender address. With Brevo it must be a sender you verified there. */
   MAIL_FROM: z.string().min(1).optional(),
+  MAIL_FROM_NAME: z.string().min(1).default("DX Connect"),
+  /** Where contact-form messages go. Falls back to MAIL_FROM. */
+  SUPPORT_EMAIL: z.email().optional(),
+  /** "disk" keeps uploads in backend/uploads; "database" keeps them in PostgreSQL. */
+  FILE_STORAGE: z.enum(["disk", "database"]).default("disk"),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const checkedSchema = envSchema.superRefine((data, context) => {
+  if (data.MAIL_PROVIDER === "brevo" && (!data.BREVO_API_KEY || !data.MAIL_FROM)) {
+    context.addIssue({
+      code: "custom",
+      path: ["MAIL_PROVIDER"],
+      message: "MAIL_PROVIDER=brevo needs BREVO_API_KEY and MAIL_FROM.",
+    });
+  }
+});
+
+const parsed = checkedSchema.safeParse(process.env);
 
 if (!parsed.success) {
   const details = parsed.error.issues

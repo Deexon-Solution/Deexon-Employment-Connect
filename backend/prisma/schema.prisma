@@ -629,3 +629,12 @@ model IdempotencyKey {
   @@index([userId])
   @@index([expiresAt])
 }
+
+/// Uploaded file contents, used when FILE_STORAGE=database (hosts without a lasting disk).
+model StoredFile {
+  key       String   @id
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+}

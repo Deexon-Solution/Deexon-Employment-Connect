@@ -16,7 +16,9 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "start:deploy": "prisma migrate deploy && node dist/server.js"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

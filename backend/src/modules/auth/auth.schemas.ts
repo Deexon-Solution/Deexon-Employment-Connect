@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const email = z.email("Enter a valid email address.");
 
-const password = z
+export const password = z
   .string()
   .min(8, "Use at least 8 characters.")
   .regex(/[A-Z]/, "Include an uppercase letter.")

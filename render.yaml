@@ -1,0 +1,44 @@
+# Render setup for the DX Connect API. The website runs on Vercel and the database on Neon.
+# In Render: New > Blueprint, pick this repository, then fill in the values marked sync: false.
+services:
+  - type: web
+    name: dx-connect-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    branch: main
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    # Applies any new database changes, then starts the API.
+    startCommand: npm run start:deploy
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Requests pass through Vercel and then Render's own proxy.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: FILE_STORAGE
+        value: database
+      - key: MAIL_PROVIDER
+        value: brevo
+      - key: MAIL_FROM_NAME
+        value: DX Connect
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FILE_SIGNING_SECRET
+        generateValue: true
+      # Filled in by hand in Render:
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

@@ -17,7 +17,7 @@ export async function sendContactMessage(input: ContactMessage): Promise<Contact
   const message = contactSchema.parse(input);
   const subject = SUPPORT_TOPIC_SUBJECTS[message.topic];
   await sendEmail({
-    to: env.MAIL_FROM ?? "support@example.com",
+    to: env.SUPPORT_EMAIL ?? env.MAIL_FROM ?? "support@example.com",
     subject: `DX Connect contact: ${subject}`,
     text: `From: ${message.name} <${message.email}>\nTopic: ${message.topic}\n\n${message.message}`,
   });
