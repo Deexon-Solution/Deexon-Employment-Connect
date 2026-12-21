@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+
 import { pageMetadata } from "@/lib/metadata";
 import PageClient from "./page-client";
 
@@ -8,5 +10,9 @@ export const metadata = pageMetadata(
 );
 
 export default function ThemePage() {
+  // The design reference is for the team only; the live site answers "not found".
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
   return <PageClient />;
 }
