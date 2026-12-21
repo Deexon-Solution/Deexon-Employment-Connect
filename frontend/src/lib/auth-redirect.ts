@@ -6,7 +6,7 @@ export function safeNextPath(value: string | null) {
 
 export function roleDashboardHref(role: ActiveRole | null | undefined) {
   if (role === "admin") {
-    return "/admin/approvals";
+    return "/admin";
   }
   if (role === "employer") {
     return "/employer";
