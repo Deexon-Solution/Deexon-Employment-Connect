@@ -1,0 +1,133 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
+
+import { Menu } from "lucide-react";
+
+import { BrandLogo } from "@/components/layout/brand-logo";
+import { AdminAccountMenu } from "@/components/admin/admin-account-menu";
+import { ADMIN_LINKS, isCurrentAdminLink } from "@/components/admin/admin-nav-links";
+import { Badge } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+
+/** Renders one admin top-bar link, underlined when it is the current page. */
+function AdminNavLink({
+  href,
+  label,
+  pathname,
+  mobile = false,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+  mobile?: boolean;
+  onNavigate?: () => void;
+}) {
+  const isCurrent = isCurrentAdminLink(pathname, href);
+  return (
+    <Link
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      onClick={onNavigate}
+      className={cn(
+        "flex min-h-11 items-center label-caps text-secondary hover:text-ink",
+        mobile
+          ? "border-b border-border px-5 py-4 text-[13px]"
+          : "border-l border-border px-[18px]",
+        isCurrent && "text-ink underline underline-offset-[6px]",
+      )}
+    >
+      {label}
+    </Link>
+  );
+}
+
+/** Renders the admin top bar and page container shared by every admin screen. */
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? "/admin";
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  /** Closes the mobile menu and returns focus to its button. */
+  function handleCloseMenu() {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }
+
+  return (
+    <div
+      className="min-h-screen bg-background text-foreground"
+      onKeyDown={(event) => {
+        if (isMenuOpen && event.key === "Escape") {
+          event.preventDefault();
+          handleCloseMenu();
+        }
+      }}
+    >
+      <a
+        href="#main"
+        className={
+          "sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:not-sr-only " +
+          "focus:bg-ink focus:px-4 focus:py-3 focus:text-white"
+        }
+      >
+        Skip to content
+      </a>
+      <header className="border-b border-border bg-background">
+        <div className="container-page flex items-center gap-3 py-4">
+          <BrandLogo href="/admin" />
+          <Badge className="shrink-0">ADMIN</Badge>
+          <nav aria-label="Admin" className="hidden items-center min-[960px]:flex">
+            {ADMIN_LINKS.map((link) => (
+              <AdminNavLink key={link.href} {...link} pathname={pathname} />
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden min-[960px]:block">
+              <AdminAccountMenu />
+            </div>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={
+                "grid size-11 shrink-0 place-items-center border border-ink " + "min-[960px]:hidden"
+              }
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
+              aria-controls="admin-mobile-menu"
+              onClick={() => setIsMenuOpen((value) => !value)}
+            >
+              <Menu className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        {isMenuOpen && (
+          <nav
+            id="admin-mobile-menu"
+            aria-label="Mobile admin"
+            className="border-t border-border bg-surface min-[960px]:hidden"
+          >
+            {ADMIN_LINKS.map((link) => (
+              <AdminNavLink
+                key={link.href}
+                {...link}
+                pathname={pathname}
+                mobile
+                onNavigate={handleCloseMenu}
+              />
+            ))}
+            <div className="px-5 py-4">
+              <AdminAccountMenu onNavigate={handleCloseMenu} />
+            </div>
+          </nav>
+        )}
+      </header>
+      <main id="main" className="container-page pb-16 pt-[44px] max-[639px]:pt-7">
+        {children}
+      </main>
+    </div>
+  );
+}
