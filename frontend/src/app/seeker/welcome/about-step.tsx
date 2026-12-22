@@ -5,6 +5,12 @@ import type { SeekerProfile } from "@/types";
 
 import type { StepErrors } from "./types";
 
+/** Turns what was typed (with or without the leading 0 or +234) into +234XXXXXXXXXX. */
+function toInternational(typed: string) {
+  const digits = typed.replace(/\D/g, "").replace(/^234/, "").replace(/^0/, "").slice(0, 10);
+  return digits ? `+234${digits}` : "";
+}
+
 function localPhone(phone: string) {
   return phone.replace(/^\+234/, "").replace(/^0/, "");
 }
@@ -37,7 +43,7 @@ export function AboutStep({
           aria-invalid={Boolean(errors.phone)}
           onChange={(event) =>
             onChange({
-              phone: event.target.value ? `+234${event.target.value.replace(/\D/g, "")}` : "",
+              phone: toInternational(event.target.value),
             })
           }
         />

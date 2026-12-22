@@ -164,6 +164,14 @@ export default function Welcome() {
     }
   }
 
+  /** Goes to the previous step; what was typed stays in the draft and saves on Continue. */
+  function back() {
+    setErrors({});
+    setSummary([]);
+    setStep((current) => Math.max(0, current - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function finishLater() {
     if (!draft) {
       return;
@@ -294,6 +302,11 @@ export default function Welcome() {
             SAVE AND FINISH LATER
           </Button>
           <div className="flex flex-wrap items-center gap-3">
+            {step > 0 && (
+              <Button variant="outline" disabled={saving} onClick={back}>
+                BACK
+              </Button>
+            )}
             {SKIPPABLE.includes(step) && (
               <Button variant="ghost" disabled={saving} onClick={() => setStep(step + 1)}>
                 I&apos;LL ADD IT LATER
