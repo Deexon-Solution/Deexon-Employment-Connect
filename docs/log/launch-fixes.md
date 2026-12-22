@@ -127,3 +127,14 @@ from the live API parse with the admin screens' schemas (signed in as the demo a
 - Completing a password reset from the email link also verifies the address.
 - Admins made with `npm run admin:create` are verified on creation.
 - Tests: `tests/sign-up.ts` signs up, marks the email verified and signs in.
+
+## First live tester fixes (21 Dec 2026)
+- Seeker profile saves used PUT; the API only has PATCH /v1/me/seeker-profile. Fixed.
+  A check of all 46 website API calls against the API's 119 routes found no other mismatch
+  (two dev-only demo calls never appear on the live site).
+- Welcome "Your CV" step never uploaded the file; it now uploads through /v1/me/documents.
+- Upload boxes said "PDF or Word"; the API accepts PDF, JPG and PNG only. Text, file picker
+  and checks now match.
+- Profile page labelled a file as the CV only if its name contained "cv"; now a file named
+  like a CV or the first document when no CV exists is the CV.
+- Shared helpers in `services/seeker/documents`.

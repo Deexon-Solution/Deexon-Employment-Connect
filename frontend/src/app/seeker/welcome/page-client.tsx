@@ -12,8 +12,13 @@ import {
   Skeleton,
   Stepper,
 } from "@/components/ui";
+import {
+  deleteSeekerDocument,
+  documentProblem,
+  uploadSeekerDocument,
+} from "@/services/seeker/documents";
 import { getProfile, getProfileCompleteness, updateProfile } from "@/services/seeker";
-import type { Document, SeekerProfile } from "@/types";
+import type { SeekerProfile } from "@/types";
 
 import { AboutStep } from "./about-step";
 import { CvStep } from "./cv-step";
@@ -166,22 +171,21 @@ export default function Welcome() {
     if (!draft) {
       return;
     }
-    if (file.size > 5 * 1024 * 1024 || !/\.(pdf|doc|docx)$/i.test(file.name)) {
-      setErrors((current) => ({ ...current, cv: "Upload a PDF, DOC, or DOCX file under 5 MB." }));
+    const problem = documentProblem(file);
+    if (problem) {
+      setErrors((current) => ({ ...current, cv: problem }));
       return;
     }
     setErrors((current) => ({ ...current, cv: "" }));
     setUploading(true);
     try {
-      const document: Document = {
-        id: `doc-${Date.now()}`,
-        name: file.name,
-        type: "CV",
-        size: file.size,
-        status: "READY",
-      };
+      // Really uploads the file; the profile itself has no place for documents.
+      const document = await uploadSeekerDocument(file, "CV");
+      const replaced = draft.documents.filter((item) => item.type === "CV");
+      await Promise.all(replaced.map((item) => deleteSeekerDocument(item.id)));
       const documents = [...draft.documents.filter((item) => item.type !== "CV"), document];
-      await persist({ documents });
+      setDraft((current) => (current ? { ...current, documents } : current));
+      setProfile((current) => (current ? { ...current, documents } : current));
     } catch (caught) {
       setSummary([caught instanceof Error ? caught.message : "Unable to upload your CV."]);
     } finally {

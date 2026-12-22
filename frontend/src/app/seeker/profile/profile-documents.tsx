@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { DOCUMENT_ACCEPT } from "@/services/seeker/documents";
 import { Button, FileDrop, UploadedFile } from "@/components/ui";
 import type { Document, SeekerProfile } from "@/types";
 
@@ -39,7 +40,7 @@ export function ProfileDocuments({
       <FileDrop
         label={uploading ? "Uploading..." : "Upload a document"}
         hint="PDF, DOC, or DOCX under 5 MB"
-        accept=".pdf,.doc,.docx"
+        accept={DOCUMENT_ACCEPT}
         disabled={uploading}
         onFile={onUpload}
       />

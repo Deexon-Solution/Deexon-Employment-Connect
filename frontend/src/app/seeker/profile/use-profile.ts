@@ -2,10 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  deleteSeekerDocument,
+  documentKindFor,
+  documentProblem,
+  uploadSeekerDocument,
+} from "@/services/seeker/documents";
 import { useAuth } from "@/services/auth";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { getProfile, getProfileCompleteness, updateProfile } from "@/services/seeker";
-import type { Document, SeekerProfile } from "@/types";
+import type { SeekerProfile } from "@/types";
 
 /** Delay before a profile change is persisted to the API. */
 const AUTO_SAVE_DELAY_MS = 800;
@@ -101,8 +107,9 @@ export function useProfile() {
    */
   async function uploadDocument(file: File, retryOf?: string) {
     setUploadError("");
-    if (file.size > 5 * 1024 * 1024 || !/\.(pdf|doc|docx)$/i.test(file.name)) {
-      setUploadError("Upload a PDF, DOC, or DOCX file under 5 MB.");
+    const problem = documentProblem(file);
+    if (problem) {
+      setUploadError(problem);
       return;
     }
     if (!profile) {
@@ -111,17 +118,10 @@ export function useProfile() {
 
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("name", file.name);
-      const kind = file.name.toLowerCase().includes("cv") ? "CV" : "CERTIFICATE";
-      formData.append("kind", kind);
-      const document = await apiRequest<Document>("/v1/me/documents", {
-        method: "POST",
-        body: formData,
-      });
+      const others = profile.documents.filter((item) => item.id !== retryOf);
+      const document = await uploadSeekerDocument(file, documentKindFor(file, others));
       if (retryOf) {
-        await apiRequest(`/v1/me/documents/${encodeURIComponent(retryOf)}`, { method: "DELETE" });
+        await deleteSeekerDocument(retryOf);
       }
       const documents = retryOf
         ? profile.documents.filter((item) => item.id !== retryOf).concat(document)
@@ -153,7 +153,7 @@ export function useProfile() {
     if (!profile) {
       return;
     }
-    await apiRequest(`/v1/me/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await deleteSeekerDocument(id);
     await saveDraft({
       documents: profile.documents.filter((item) => item.id !== id),
     });

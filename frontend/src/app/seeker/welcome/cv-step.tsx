@@ -1,5 +1,6 @@
 "use client";
 
+import { DOCUMENT_ACCEPT } from "@/services/seeker/documents";
 import { Field, FileDrop, UploadedFile } from "@/components/ui";
 import type { SeekerProfile } from "@/types";
 
@@ -21,7 +22,7 @@ export function CvStep({
   const cv = draft.documents.find((document) => document.type === "CV");
 
   return (
-    <Field label="Your CV" hint="PDF or Word, up to 5 MB" error={errors.cv}>
+    <Field label="Your CV" hint="PDF, JPG or PNG, up to 5 MB" error={errors.cv}>
       {cv ? (
         <UploadedFile
           name={cv.name}
@@ -33,8 +34,8 @@ export function CvStep({
       ) : (
         <FileDrop
           label="Upload your CV"
-          hint="PDF or Word, up to 5 MB"
-          accept=".pdf,.doc,.docx"
+          hint="PDF, JPG or PNG, up to 5 MB"
+          accept={DOCUMENT_ACCEPT}
           disabled={uploading}
           onFile={onUpload}
         />
