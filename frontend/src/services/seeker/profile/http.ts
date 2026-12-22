@@ -9,15 +9,17 @@ export const getProfileCompleteness: ProfileService["getProfileCompleteness"] = 
     return { percent: 0, missing: [] };
   }
   const missing: { key: string; label: string; href: string }[] = [];
-  if (!profile.experience.trim())
-    missing.push({ key: "experience", label: "About your experience", href: "/seeker/profile" });
+  const hasExperience =
+    (profile.experienceHistory?.length ?? 0) > 0 || profile.experience.trim() !== "";
+  if (!hasExperience)
+    missing.push({ key: "experience", label: "Work experience", href: "/seeker/profile" });
   if (profile.skills.length === 0)
     missing.push({ key: "skills", label: "At least one skill", href: "/seeker/profile" });
   if (profile.preferredCategories.length === 0)
     missing.push({ key: "categories", label: "Preferred categories", href: "/seeker/profile" });
   const hasEducation =
     (profile.educationHistory?.length ?? 0) > 0 || profile.education.trim() !== "";
-  if (!hasEducation && !profile.experience.trim())
+  if (!hasEducation && !hasExperience)
     missing.push({ key: "education", label: "Education or experience", href: "/seeker/profile" });
   if (!profile.needsAccommodation && profile.accommodationSharing === "either")
     missing.push({

@@ -24,14 +24,18 @@ import { AboutStep } from "./about-step";
 import { CvStep } from "./cv-step";
 import { SkillsStep } from "./skills-step";
 import { EducationStep } from "./education-step";
+import { ExperienceStep } from "./experience-step";
 import { StayStep } from "./stay-step";
 import type { StepErrors } from "./types";
 
-const STEPS = ["ABOUT YOU", "SKILLS AND WORK", "EDUCATION", "YOUR CV", "A PLACE TO STAY"];
+const STEPS = ["ABOUT YOU", "SKILLS", "EXPERIENCE", "EDUCATION", "YOUR CV", "A PLACE TO STAY"];
 /** Step numbers, in the order above. */
-const EDUCATION_STEP = 2;
-const CV_STEP = 3;
-const STAY_STEP = 4;
+const EXPERIENCE_STEP = 2;
+const EDUCATION_STEP = 3;
+const CV_STEP = 4;
+const STAY_STEP = 5;
+/** Steps the seeker may skip and fill in later. */
+const SKIPPABLE = [EXPERIENCE_STEP, EDUCATION_STEP, CV_STEP];
 const PHONE_PATTERN = /^(\+234|0)[789]\d{9}$/;
 
 function validate(step: number, draft: SeekerProfile): StepErrors {
@@ -82,10 +86,9 @@ function fieldsForStep(step: number, draft: SeekerProfile): Partial<SeekerProfil
     return {
       skills: draft.skills,
       preferredCategories: draft.preferredCategories,
-      experience: draft.experience,
     };
   }
-  if (step === EDUCATION_STEP) {
+  if (step === EXPERIENCE_STEP || step === EDUCATION_STEP) {
     // Each entry is saved the moment it is added, so there is nothing more to send.
     return {};
   }
@@ -253,6 +256,15 @@ export default function Welcome() {
       <section className="grid gap-6 rounded-[20px] border border-border/70 bg-surface-raised p-6">
         {step === 0 && <AboutStep draft={draft} onChange={update} errors={errors} />}
         {step === 1 && <SkillsStep draft={draft} onChange={update} errors={errors} />}
+        {step === EXPERIENCE_STEP && (
+          <ExperienceStep
+            entries={draft.experienceHistory}
+            onChange={(experienceHistory) => {
+              setDraft((current) => (current ? { ...current, experienceHistory } : current));
+              setProfile((current) => (current ? { ...current, experienceHistory } : current));
+            }}
+          />
+        )}
         {step === EDUCATION_STEP && (
           <EducationStep
             entries={draft.educationHistory}
@@ -282,7 +294,7 @@ export default function Welcome() {
             SAVE AND FINISH LATER
           </Button>
           <div className="flex flex-wrap items-center gap-3">
-            {(step === EDUCATION_STEP || step === CV_STEP) && (
+            {SKIPPABLE.includes(step) && (
               <Button variant="ghost" disabled={saving} onClick={() => setStep(step + 1)}>
                 I&apos;LL ADD IT LATER
               </Button>

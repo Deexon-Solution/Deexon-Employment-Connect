@@ -17,6 +17,8 @@ function initials(name: string) {
 const links = [
   { href: "#about", label: "About you" },
   { href: "#skills", label: "Skills and work" },
+  { href: "#experience", label: "Experience" },
+  { href: "#education", label: "Education" },
   { href: "#documents", label: "Documents" },
   { href: "#stay", label: "A place to stay" },
   { href: "#availability", label: "Availability" },

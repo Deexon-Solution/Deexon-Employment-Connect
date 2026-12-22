@@ -4,6 +4,11 @@ import {
   type EducationEntryOutput,
   type EducationRecord,
 } from "../education/education.serializer.js";
+import {
+  serializeExperienceEntry,
+  type ExperienceEntryOutput,
+  type ExperienceRecord,
+} from "../experience/experience.serializer.js";
 
 /** A seeker document as returned by profile and document endpoints. */
 export type SeekerDocumentOutput = {
@@ -35,6 +40,8 @@ export type SeekerProfileOutput = {
   documents: SeekerDocumentOutput[];
   /** Schools and courses, most recent first, each with its supporting documents. */
   educationHistory: EducationEntryOutput<SeekerDocumentOutput>[];
+  /** Work and skills, most recent first, each with its supporting documents. */
+  experienceHistory: ExperienceEntryOutput<SeekerDocumentOutput>[];
 };
 
 /** A completeness gap with the label and page the client should show. */
@@ -68,6 +75,7 @@ export type ProfileUser = {
     | (ProfileRecord & {
         skills: { skill: { name: string } }[];
         educationHistory: EducationRecord[];
+        experienceHistory: ExperienceRecord[];
       })
     | null;
   documents: SeekerDocumentOutput[];
@@ -103,6 +111,9 @@ export function serializeSeekerProfile(user: ProfileUser): SeekerProfileOutput {
     educationHistory: profile.educationHistory.map((entry) =>
       serializeEducationEntry(entry, (document) => document),
     ),
+    experienceHistory: profile.experienceHistory.map((entry) =>
+      serializeExperienceEntry(entry, (document) => document),
+    ),
   };
 }
 
@@ -110,11 +121,12 @@ export function serializeSeekerProfile(user: ProfileUser): SeekerProfileOutput {
 export function buildCompleteness(profile: SeekerProfileOutput): ProfileCompleteness {
   const missing: CompletenessGap[] = [];
   const add = (key: string, label: string) => missing.push({ key, label, href: "/seeker/profile" });
-  if (!profile.experience.trim()) add("experience", "About your experience");
+  const hasExperience = profile.experienceHistory.length > 0 || profile.experience.trim() !== "";
+  if (!hasExperience) add("experience", "About your experience");
   if (profile.skills.length === 0) add("skills", "At least one skill");
   if (profile.preferredCategories.length === 0) add("categories", "Preferred categories");
   const hasEducation = profile.educationHistory.length > 0 || profile.education.trim() !== "";
-  if (!hasEducation && !profile.experience.trim()) {
+  if (!hasEducation && !hasExperience) {
     add("education", "Education or experience");
   }
   if (!profile.needsAccommodation && profile.accommodationSharing === "either") {

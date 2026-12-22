@@ -138,7 +138,9 @@ describe("education history", () => {
       .send({ vacancyId: vacancy.id })
       .expect(201);
 
-    const applicant = await employer.get(`/v1/employer/applications/${applied.body.id}`).expect(200);
+    const applicant = await employer
+      .get(`/v1/employer/applications/${applied.body.id}`)
+      .expect(200);
     const history = applicant.body.seeker.educationHistory;
     expect(history[0]).toMatchObject({
       institution: university.institution,

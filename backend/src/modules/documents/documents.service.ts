@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { fileStorage } from "../../lib/storage.js";
 import { requireOwnEducation } from "../education/education.service.js";
+import { requireOwnExperience } from "../experience/experience.service.js";
 import { SEEKER_DOCUMENT_KINDS } from "../employer/employer-documents.service.js";
 import { EMPLOYER_DOCUMENT_KINDS } from "../employer/employer.serializers.js";
 
@@ -19,24 +20,34 @@ export type UploadedFile = {
 export async function addSeekerDocument(
   userId: string,
   file: UploadedFile,
-  meta: { name: string; kind: DocumentType; educationEntryId?: string },
+  meta: { name: string; kind: DocumentType; educationEntryId?: string; experienceEntryId?: string },
 ) {
   if (EMPLOYER_DOCUMENT_KINDS.includes(meta.kind)) {
     throw new ValidationError("Seeker documents cannot use an employer document kind.", {
       kind: [`Use one of: ${SEEKER_DOCUMENT_KINDS.join(", ")}.`],
     });
   }
+  if (meta.educationEntryId && meta.experienceEntryId) {
+    throw new ValidationError("Attach the file to one entry only.", {
+      file: ["Choose either an education or an experience entry."],
+    });
+  }
+  // Each check throws 404 unless the entry belongs to this seeker.
   if (meta.educationEntryId) {
-    // Throws 404 unless the entry belongs to this seeker.
     await requireOwnEducation(userId, meta.educationEntryId);
   }
+  if (meta.experienceEntryId) {
+    await requireOwnExperience(userId, meta.experienceEntryId);
+  }
+  const isSupporting = Boolean(meta.educationEntryId || meta.experienceEntryId);
   const { storageKey } = await fileStorage.saveFile(file);
   return prisma.document.create({
     data: {
       ownerUserId: userId,
       name: meta.name,
-      type: meta.educationEntryId ? "CERTIFICATE" : meta.kind,
+      type: isSupporting ? "CERTIFICATE" : meta.kind,
       educationEntryId: meta.educationEntryId ?? null,
+      experienceEntryId: meta.experienceEntryId ?? null,
       size: file.size,
       mimeType: file.mimeType,
       storageKey,
@@ -67,7 +78,12 @@ export async function removeSeekerDocument(userId: string, documentId: string): 
 export async function listSeekerDocuments(userId: string) {
   const documents = await prisma.document.findMany({
     // Files attached to an education entry are listed with that entry instead.
-    where: { ownerUserId: userId, type: { in: SEEKER_DOCUMENT_KINDS }, educationEntryId: null },
+    where: {
+      ownerUserId: userId,
+      type: { in: SEEKER_DOCUMENT_KINDS },
+      educationEntryId: null,
+      experienceEntryId: null,
+    },
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, type: true, size: true, status: true },
   });

@@ -110,9 +110,10 @@ export function ProfileSkills({
           ))}
         </div>
       </Field>
-      <Field label="Experience">
+      <Field label="Short summary about you" optional>
         <Textarea
           value={form.experience}
+          placeholder="A line or two employers read first. Add each job in Experience below."
           onChange={(event) => setForm({ ...form, experience: event.target.value })}
         />
       </Field>

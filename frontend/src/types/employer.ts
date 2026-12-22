@@ -80,6 +80,7 @@ export type Applicant = {
     | "accommodationSharing"
     | "documents"
     | "educationHistory"
+    | "experienceHistory"
   > & { profileId: string };
 };
 

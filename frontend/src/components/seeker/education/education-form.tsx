@@ -2,10 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 
+import { EntryFiles } from "@/components/seeker/history/entry-files";
+import type { EntryFormProps, FieldErrors } from "@/components/seeker/history/history-editor";
 import { Button, Checkbox, Field, Input, Textarea } from "@/components/ui";
 import type { EducationInput } from "@/services/seeker/education";
+import type { EducationEntry } from "@/types";
 
-import { checkEducation, type EducationErrors } from "./education-rules";
+import { checkEducation } from "./education-rules";
 
 const EMPTY: EducationInput = {
   institution: "",
@@ -17,23 +20,39 @@ const EMPTY: EducationInput = {
   details: "",
 };
 
-type EducationFormProps = {
-  /** Values to edit; leave out to add a new entry. */
-  initial?: EducationInput;
-  /** Saves the entry; return field errors from the API to show them. */
-  onSave: (input: EducationInput) => Promise<EducationErrors | void>;
-  onCancel: () => void;
-};
+/** Takes the editable fields out of a saved entry. */
+function inputFrom(entry?: EducationEntry): EducationInput {
+  if (!entry) {
+    return EMPTY;
+  }
+  const input: Partial<typeof entry> = { ...entry };
+  delete input.id;
+  delete input.documents;
+  return input as Omit<typeof entry, "id" | "documents">;
+}
 
-/** Form for one school, university or training centre. */
-export function EducationForm({ initial, onSave, onCancel }: EducationFormProps) {
-  const [values, setValues] = useState<EducationInput>(initial ?? EMPTY);
-  const [errors, setErrors] = useState<EducationErrors>({});
+/** Form for one school, university or training centre, with its documents. */
+export function EducationForm({
+  initial,
+  onSave,
+  onRemoveExisting,
+  onCancel,
+}: EntryFormProps<EducationEntry>) {
+  const [values, setValues] = useState<EducationInput>(inputFrom(initial));
+  const [files, setFiles] = useState<File[]>([]);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const set = (patch: Partial<EducationInput>) =>
+  /** Updates fields and clears their old error messages. */
+  const set = (patch: Partial<EducationInput>) => {
     setValues((current) => ({ ...current, ...patch }));
+    setErrors((current) => {
+      const next = { ...current };
+      Object.keys(patch).forEach((key) => delete next[key]);
+      return next;
+    });
+  };
 
-  /** Checks the entry here first, then saves it and shows any problems the API finds. */
+  /** Checks the entry here first, then saves it with its files. */
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const found = checkEducation(values);
@@ -42,7 +61,7 @@ export function EducationForm({ initial, onSave, onCancel }: EducationFormProps)
       return;
     }
     setIsSaving(true);
-    const apiErrors = await onSave(values);
+    const apiErrors = await onSave(values, files);
     setIsSaving(false);
     if (apiErrors) {
       setErrors(apiErrors);
@@ -54,7 +73,7 @@ export function EducationForm({ initial, onSave, onCancel }: EducationFormProps)
       className="grid gap-4 rounded-[20px] border border-border/70 bg-surface p-4"
       onSubmit={handleSubmit}
     >
-      <div className="grid gap-4 min-[720px]:grid-cols-2">
+      <div className="grid items-start gap-4 min-[720px]:grid-cols-2">
         <Field label="School or institution" error={errors.institution}>
           <Input
             value={values.institution}
@@ -76,7 +95,7 @@ export function EducationForm({ initial, onSave, onCancel }: EducationFormProps)
             placeholder="City and state"
           />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-start gap-3">
           <Field label="Started" error={errors.startMonth}>
             <Input
               type="month"
@@ -108,12 +127,20 @@ export function EducationForm({ initial, onSave, onCancel }: EducationFormProps)
           placeholder="Grade, subjects, awards or anything else worth knowing"
         />
       </Field>
+      <EntryFiles
+        existing={initial?.documents ?? []}
+        onRemoveExisting={onRemoveExisting}
+        pending={files}
+        onPendingChange={setFiles}
+        label="Certificates or transcripts"
+        hint="Your certificate, result slip or transcript."
+      />
       <div className="flex flex-wrap justify-end gap-3">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={isSaving}>
           Cancel
         </Button>
         <Button type="submit" loading={isSaving}>
-          Save education
+          {files.length ? "Save education and files" : "Save education"}
         </Button>
       </div>
     </form>

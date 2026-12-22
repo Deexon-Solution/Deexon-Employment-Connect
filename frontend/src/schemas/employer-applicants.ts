@@ -42,6 +42,7 @@ export const applicantSchema = z.object({
       accommodationSharing: true,
       documents: true,
       educationHistory: true,
+      experienceHistory: true,
     })
     .extend({ profileId: seekerProfileSchema.shape.id }),
 }) satisfies z.ZodType<Applicant>;

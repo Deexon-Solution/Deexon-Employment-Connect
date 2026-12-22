@@ -230,11 +230,36 @@ model SeekerProfile {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  skills           SeekerSkill[]
-  educationHistory EducationEntry[]
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills            SeekerSkill[]
+  educationHistory  EducationEntry[]
+  experienceHistory ExperienceEntry[]
 
   @@index([location])
+}
+
+/// One job, role or skill the seeker has done, with optional dates and supporting files.
+model ExperienceEntry {
+  id              String    @id @default(cuid())
+  seekerProfileId String
+  /// The role or skill, such as "Bookkeeper" or "Hair styling".
+  title           String
+  /// Where it was done: an employer, business or place.
+  organisation    String
+  /// The job field it relates to, from the same list as job categories.
+  field           String?
+  /// First day of the month started; optional for informal work.
+  startDate       DateTime?
+  endDate         DateTime?
+  isCurrent       Boolean   @default(false)
+  description     String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
+  documents     Document[]
+
+  @@index([seekerProfileId])
 }
 
 /// One school, university or training centre in a seeker's education history.
@@ -296,27 +321,31 @@ model Employer {
 }
 
 model Document {
-  id               String         @id @default(cuid())
-  ownerUserId      String
-  name             String
-  type             DocumentType
-  size             Int
-  status           DocumentStatus @default(READY)
-  mimeType         String?
-  storageKey       String?
-  rejectionReason  String?
+  id                String         @id @default(cuid())
+  ownerUserId       String
+  name              String
+  type              DocumentType
+  size              Int
+  status            DocumentStatus @default(READY)
+  mimeType          String?
+  storageKey        String?
+  rejectionReason   String?
   /// Set when the document supports one education entry (a certificate or transcript).
-  educationEntryId String?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  educationEntryId  String?
+  /// Set when the document supports one experience entry (a reference letter or work sample).
+  experienceEntryId String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
-  owner          User            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
-  applications   Application[]   @relation("ApplicationCv")
-  educationEntry EducationEntry? @relation(fields: [educationEntryId], references: [id], onDelete: SetNull)
+  owner           User             @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  applications    Application[]    @relation("ApplicationCv")
+  educationEntry  EducationEntry?  @relation(fields: [educationEntryId], references: [id], onDelete: SetNull)
+  experienceEntry ExperienceEntry? @relation(fields: [experienceEntryId], references: [id], onDelete: SetNull)
 
   @@index([ownerUserId])
   @@index([type])
   @@index([educationEntryId])
+  @@index([experienceEntryId])
 }
 
 model Category {

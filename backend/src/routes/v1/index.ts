@@ -11,6 +11,7 @@ import { applicationRouter } from "../../modules/application/application.routes.
 import { seekerApplicationRouter } from "../../modules/application/application.routes.js";
 import { seekerProfileRouter } from "../../modules/seeker/seeker.routes.js";
 import { educationRouter } from "../../modules/education/education.routes.js";
+import { experienceRouter } from "../../modules/experience/experience.routes.js";
 import { seekerReviewRouter } from "../../modules/reviews/reviews.routes.js";
 import { employerReviewRouter } from "../../modules/reviews/employer-reviews.routes.js";
 import { reportsRouter } from "../../modules/reports/reports.routes.js";
@@ -37,6 +38,7 @@ v1Router.use("/applications", applicationRouter);
 v1Router.use("/me/documents", documentsRouter);
 v1Router.use("/me/seeker-profile", seekerProfileRouter);
 v1Router.use("/me/education", educationRouter);
+v1Router.use("/me/experience", experienceRouter);
 v1Router.use("/me/reviews", seekerReviewRouter);
 v1Router.use("/me/saved-vacancies", savedVacanciesRouter);
 v1Router.use("/me/saved-vacancy-ids", savedVacancyIdsRouter);

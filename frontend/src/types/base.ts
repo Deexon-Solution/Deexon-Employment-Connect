@@ -55,6 +55,23 @@ export type EducationEntry = {
   documents: Document[];
 };
 
+/** One job, role or skill the seeker has done. Dates are optional for informal work. */
+export type ExperienceEntry = {
+  id: string;
+  /** The role or skill, such as "Bookkeeper". */
+  title: string;
+  /** Where it was done: an employer, business or place. */
+  organisation: string;
+  /** The job field it relates to; may be empty. */
+  field: string;
+  startMonth: string;
+  endMonth: string;
+  isCurrent: boolean;
+  description: string;
+  /** Reference letters, work samples and similar files. */
+  documents: Document[];
+};
+
 export type SeekerProfile = {
   id: string;
   userId: string;
@@ -73,6 +90,7 @@ export type SeekerProfile = {
   preferredCategories: string[];
   documents: Document[];
   educationHistory: EducationEntry[];
+  experienceHistory: ExperienceEntry[];
   version?: number;
 };
 

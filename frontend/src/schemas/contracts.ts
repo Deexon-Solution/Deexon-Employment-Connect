@@ -34,6 +34,18 @@ export const educationEntrySchema = z.object({
   documents: z.array(documentSchema),
 });
 
+export const experienceEntrySchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  organisation: z.string(),
+  field: z.string(),
+  startMonth: z.string(),
+  endMonth: z.string(),
+  isCurrent: z.boolean(),
+  description: z.string(),
+  documents: z.array(documentSchema),
+});
+
 export const seekerProfileSchema = z.object({
   id: z.string().min(1),
   userId: z.string().min(1),
@@ -52,6 +64,7 @@ export const seekerProfileSchema = z.object({
   preferredCategories: z.array(z.string()),
   documents: z.array(documentSchema),
   educationHistory: z.array(educationEntrySchema).default([]),
+  experienceHistory: z.array(experienceEntrySchema).default([]),
   version: z.number().int().nonnegative().optional(),
 });
 

@@ -39,7 +39,7 @@ export function ProfileDocuments({
     <ProfileSection id="documents" title="Documents" saving={saving} onSave={() => void save()}>
       <FileDrop
         label={uploading ? "Uploading..." : "Upload a document"}
-        hint="PDF, DOC, or DOCX under 5 MB"
+        hint="PDF, JPG or PNG, up to 5 MB"
         accept={DOCUMENT_ACCEPT}
         disabled={uploading}
         onFile={onUpload}

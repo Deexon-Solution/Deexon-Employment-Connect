@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Checkbox, Chip, EmptyState, Field, Input, Textarea } from "@/components/ui";
+import { Checkbox, Chip, EmptyState, Field, Input } from "@/components/ui";
 import { JOB_CATEGORIES } from "@/lib/job-filters";
 import { searchSkills } from "@/services/seeker";
 import type { SeekerProfile } from "@/types";
@@ -103,13 +103,6 @@ export function SkillsStep({
             />
           ))}
         </div>
-      </Field>
-      <Field label="Experience" error={errors.experience}>
-        <Textarea
-          value={draft.experience}
-          placeholder="What have you done before?"
-          onChange={(event) => onChange({ experience: event.target.value })}
-        />
       </Field>
     </div>
   );

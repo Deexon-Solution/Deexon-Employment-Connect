@@ -4,6 +4,10 @@ import {
   serializeEducationEntry,
   type EducationRecord,
 } from "../education/education.serializer.js";
+import {
+  serializeExperienceEntry,
+  type ExperienceRecord,
+} from "../experience/experience.serializer.js";
 import type { ApplicantOutput, SeekerDocumentOutput } from "./application-serializer.types.js";
 import type { ApplicationWithRelations } from "./application-summary.js";
 import { serializeApplicationForEmployer } from "./application-view.serializer.js";
@@ -20,6 +24,7 @@ type ApplicantApplication = ApplicationWithRelations & {
       accommodationSharing: string | null;
       skills: { skill: { name: string } }[];
       educationHistory: EducationRecord[];
+      experienceHistory: ExperienceRecord[];
     } | null;
     documents: {
       id: string;
@@ -28,6 +33,7 @@ type ApplicantApplication = ApplicationWithRelations & {
       size: number;
       status: string;
       educationEntryId: string | null;
+      experienceEntryId: string | null;
     }[];
   };
 };
@@ -68,10 +74,18 @@ export function serializeApplicant(application: ApplicantApplication): Applicant
         .filter((document) => document.type === "CV" || document.type === "CERTIFICATE")
         // Files attached to an education entry are shown with that entry.
         .filter((document) => document.educationEntryId === null)
+        .filter((document) => document.experienceEntryId === null)
         .map((document) => serializeSeekerDocument(document, application.seekerId)),
       educationHistory: profile
         ? profile.educationHistory.map((entry) =>
             serializeEducationEntry(entry, (document) =>
+              serializeSeekerDocument(document, application.seekerId),
+            ),
+          )
+        : [],
+      experienceHistory: profile
+        ? profile.experienceHistory.map((entry) =>
+            serializeExperienceEntry(entry, (document) =>
               serializeSeekerDocument(document, application.seekerId),
             ),
           )

@@ -3,6 +3,7 @@ import type { Applicant } from "@/types";
 
 import { ApplicantDocumentLink } from "./applicant-document-link";
 import { ApplicantEducation } from "./applicant-education";
+import { ApplicantExperience } from "./applicant-experience";
 import { getRoomNeedDetail } from "./applicant-labels";
 import { ApplicantPanelSection } from "./applicant-panel-section";
 
@@ -41,6 +42,10 @@ export function ApplicantSummarySections({ applicant }: ApplicantSummarySections
 
       <ApplicantPanelSection title="Accommodation needs">
         <p className="text-sm">{getRoomNeedDetail(seeker)}</p>
+      </ApplicantPanelSection>
+
+      <ApplicantPanelSection title="Experience">
+        <ApplicantExperience entries={seeker.experienceHistory} />
       </ApplicantPanelSection>
 
       <ApplicantPanelSection title="Education">
