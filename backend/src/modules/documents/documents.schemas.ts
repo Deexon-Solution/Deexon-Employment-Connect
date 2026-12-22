@@ -4,6 +4,8 @@ import { z } from "zod";
 export const seekerDocumentMetaSchema = z.object({
   name: z.string().trim().min(1, "Choose a document."),
   kind: z.enum(["CV", "CERTIFICATE"]),
+  /** Attaches the file to one education entry; such files are stored as certificates. */
+  educationEntryId: z.string().trim().min(1).optional(),
 });
 
 /** Route param for a single seeker document. */

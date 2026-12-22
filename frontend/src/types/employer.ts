@@ -79,6 +79,7 @@ export type Applicant = {
     | "needsAccommodation"
     | "accommodationSharing"
     | "documents"
+    | "educationHistory"
   > & { profileId: string };
 };
 

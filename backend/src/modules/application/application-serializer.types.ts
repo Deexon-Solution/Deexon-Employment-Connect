@@ -1,5 +1,6 @@
 import type { serializePublicVacancy } from "../vacancy/public-vacancy.serializers.js";
 import type { ApplicationStatus, DocumentType } from "../../generated/prisma/client.js";
+import type { EducationEntryOutput } from "../education/education.serializer.js";
 
 /** A seeker-facing status history entry; employer private notes are never included. */
 export type SeekerStatusHistory = {
@@ -78,6 +79,7 @@ export type ApplicantOutput = {
     needsAccommodation: boolean;
     accommodationSharing: string;
     documents: SeekerDocumentOutput[];
+    educationHistory: EducationEntryOutput<SeekerDocumentOutput>[];
   };
 };
 

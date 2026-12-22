@@ -108,6 +108,7 @@ export const MockAuthProvider: AuthProviderComponent = ({ children }) => {
             skills: [],
             preferredCategories: [],
             documents: [],
+            educationHistory: [],
           },
         };
         storedUsers.set(id, { ...next, password: input.password });

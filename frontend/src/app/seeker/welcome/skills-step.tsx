@@ -111,13 +111,6 @@ export function SkillsStep({
           onChange={(event) => onChange({ experience: event.target.value })}
         />
       </Field>
-      <Field label="Education" error={errors.education}>
-        <Textarea
-          value={draft.education}
-          placeholder="School, training or certificates"
-          onChange={(event) => onChange({ education: event.target.value })}
-        />
-      </Field>
     </div>
   );
 }

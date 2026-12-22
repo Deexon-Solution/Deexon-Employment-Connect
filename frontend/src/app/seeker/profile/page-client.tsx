@@ -5,6 +5,7 @@ import { ErrorState, PageHeader, Skeleton, Toast } from "@/components/ui";
 import { ProfileAbout } from "./profile-about";
 import { ProfileAvailability, ProfileStay } from "./profile-preferences";
 import { ProfileDocuments } from "./profile-documents";
+import { ProfileEducation } from "./profile-education";
 import { ProfileSkills } from "./profile-skills";
 import { ProfileSummary } from "./profile-summary";
 import { useProfile } from "./use-profile";
@@ -27,6 +28,7 @@ export default function Profile() {
     setUploadError,
     setMessage,
     setSaveError,
+    replaceEducation,
   } = useProfile();
 
   if (loadError) {
@@ -44,6 +46,7 @@ export default function Profile() {
         <div className="grid gap-5">
           <ProfileAbout profile={profile} saveDraft={saveDraft} />
           <ProfileSkills profile={profile} saveDraft={saveDraft} />
+          <ProfileEducation entries={profile.educationHistory} onChange={replaceEducation} />
           <ProfileDocuments
             documents={profile.documents}
             uploading={uploading}

@@ -8,6 +8,7 @@ import { serializeApplicant } from "../application/application.serializers.js";
 import { stageToStatuses } from "./pipeline.js";
 import { type EmployerApplicantQuery, type MoveApplicationInput } from "./applicants.schemas.js";
 import { applicationJobInclude } from "../application/application-vacancy.js";
+import { educationInclude, educationOrder } from "../education/education.serializer.js";
 
 const allowedMoves = ["UNDER_REVIEW", "SHORTLISTED", "REJECTED"] as const;
 
@@ -21,7 +22,10 @@ export function applicantInclude() {
     seeker: {
       include: {
         seekerProfile: {
-          include: { skills: { include: { skill: true } } },
+          include: {
+            skills: { include: { skill: true } },
+            educationHistory: { include: educationInclude, orderBy: educationOrder },
+          },
         },
         documents: true,
       },

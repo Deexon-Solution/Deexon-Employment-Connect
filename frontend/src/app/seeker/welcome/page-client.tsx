@@ -23,10 +23,15 @@ import type { SeekerProfile } from "@/types";
 import { AboutStep } from "./about-step";
 import { CvStep } from "./cv-step";
 import { SkillsStep } from "./skills-step";
+import { EducationStep } from "./education-step";
 import { StayStep } from "./stay-step";
 import type { StepErrors } from "./types";
 
-const STEPS = ["ABOUT YOU", "SKILLS AND WORK", "YOUR CV", "A PLACE TO STAY"];
+const STEPS = ["ABOUT YOU", "SKILLS AND WORK", "EDUCATION", "YOUR CV", "A PLACE TO STAY"];
+/** Step numbers, in the order above. */
+const EDUCATION_STEP = 2;
+const CV_STEP = 3;
+const STAY_STEP = 4;
 const PHONE_PATTERN = /^(\+234|0)[789]\d{9}$/;
 
 function validate(step: number, draft: SeekerProfile): StepErrors {
@@ -54,7 +59,7 @@ function validate(step: number, draft: SeekerProfile): StepErrors {
     }
   }
   if (
-    step === 3 &&
+    step === STAY_STEP &&
     draft.needsAccommodation &&
     draft.maxDistanceKind === "km" &&
     draft.maxDistanceKm <= 0
@@ -78,10 +83,13 @@ function fieldsForStep(step: number, draft: SeekerProfile): Partial<SeekerProfil
       skills: draft.skills,
       preferredCategories: draft.preferredCategories,
       experience: draft.experience,
-      education: draft.education,
     };
   }
-  if (step === 2) {
+  if (step === EDUCATION_STEP) {
+    // Each entry is saved the moment it is added, so there is nothing more to send.
+    return {};
+  }
+  if (step === CV_STEP) {
     return { documents: draft.documents };
   }
   return {
@@ -245,7 +253,16 @@ export default function Welcome() {
       <section className="grid gap-6 rounded-[20px] border border-border/70 bg-surface-raised p-6">
         {step === 0 && <AboutStep draft={draft} onChange={update} errors={errors} />}
         {step === 1 && <SkillsStep draft={draft} onChange={update} errors={errors} />}
-        {step === 2 && (
+        {step === EDUCATION_STEP && (
+          <EducationStep
+            entries={draft.educationHistory}
+            onChange={(educationHistory) => {
+              setDraft((current) => (current ? { ...current, educationHistory } : current));
+              setProfile((current) => (current ? { ...current, educationHistory } : current));
+            }}
+          />
+        )}
+        {step === CV_STEP && (
           <CvStep
             draft={draft}
             onChange={update}
@@ -254,8 +271,8 @@ export default function Welcome() {
             errors={errors}
           />
         )}
-        {step === 3 && <StayStep draft={draft} onChange={update} errors={errors} />}
-        {step === 2 && (
+        {step === STAY_STEP && <StayStep draft={draft} onChange={update} errors={errors} />}
+        {step === CV_STEP && (
           <p className="text-sm text-secondary">
             Employers expect a CV. You can add it later from your profile.
           </p>
@@ -265,8 +282,8 @@ export default function Welcome() {
             SAVE AND FINISH LATER
           </Button>
           <div className="flex flex-wrap items-center gap-3">
-            {step === 2 && (
-              <Button variant="ghost" disabled={saving} onClick={() => setStep(3)}>
+            {(step === EDUCATION_STEP || step === CV_STEP) && (
+              <Button variant="ghost" disabled={saving} onClick={() => setStep(step + 1)}>
                 I&apos;LL ADD IT LATER
               </Button>
             )}

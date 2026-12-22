@@ -28,12 +28,22 @@ export function documentKindFor(file: File, existing: Document[]): Document["typ
   return looksLikeCv || !hasCv ? "CV" : "CERTIFICATE";
 }
 
-/** Uploads one file to the signed-in seeker's documents and returns the stored record. */
-export async function uploadSeekerDocument(file: File, kind: Document["type"]): Promise<Document> {
+/**
+ * Uploads one file to the signed-in seeker's documents and returns the stored record.
+ * Pass an education entry id to attach the file to that entry as a certificate.
+ */
+export async function uploadSeekerDocument(
+  file: File,
+  kind: Document["type"],
+  educationEntryId?: string,
+): Promise<Document> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("name", file.name);
   formData.append("kind", kind);
+  if (educationEntryId) {
+    formData.append("educationEntryId", educationEntryId);
+  }
   return apiRequest<Document>("/v1/me/documents", { method: "POST", body: formData });
 }
 

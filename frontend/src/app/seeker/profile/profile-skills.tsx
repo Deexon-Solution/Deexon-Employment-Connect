@@ -20,7 +20,6 @@ export function ProfileSkills({
     skills: profile.skills,
     preferredCategories: profile.preferredCategories,
     experience: profile.experience,
-    education: profile.education,
   });
   const [skill, setSkill] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -115,12 +114,6 @@ export function ProfileSkills({
         <Textarea
           value={form.experience}
           onChange={(event) => setForm({ ...form, experience: event.target.value })}
-        />
-      </Field>
-      <Field label="Education">
-        <Textarea
-          value={form.education}
-          onChange={(event) => setForm({ ...form, education: event.target.value })}
         />
       </Field>
     </ProfileSection>

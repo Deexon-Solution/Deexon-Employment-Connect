@@ -15,7 +15,9 @@ export const getProfileCompleteness: ProfileService["getProfileCompleteness"] = 
     missing.push({ key: "skills", label: "At least one skill", href: "/seeker/profile" });
   if (profile.preferredCategories.length === 0)
     missing.push({ key: "categories", label: "Preferred categories", href: "/seeker/profile" });
-  if (!profile.education.trim() && !profile.experience.trim())
+  const hasEducation =
+    (profile.educationHistory?.length ?? 0) > 0 || profile.education.trim() !== "";
+  if (!hasEducation && !profile.experience.trim())
     missing.push({ key: "education", label: "Education or experience", href: "/seeker/profile" });
   if (!profile.needsAccommodation && profile.accommodationSharing === "either")
     missing.push({

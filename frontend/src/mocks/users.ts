@@ -31,6 +31,7 @@ export const mockUsers: Array<User & { password: string }> = [
       documents: [
         { id: "doc-cv", name: "amara-okafor-cv.pdf", type: "CV", size: 420000, status: "READY" },
       ],
+      educationHistory: [],
     },
   },
   {
@@ -60,6 +61,7 @@ export const mockUsers: Array<User & { password: string }> = [
       documents: [
         { id: "doc-cv-both", name: "tunde-cv.pdf", type: "CV", size: 300000, status: "READY" },
       ],
+      educationHistory: [],
     },
   },
   {

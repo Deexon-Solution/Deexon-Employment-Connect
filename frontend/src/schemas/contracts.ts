@@ -19,6 +19,19 @@ export const documentSchema = z.object({
   type: z.enum(["CV", "CERTIFICATE"]),
   size: z.number().nonnegative(),
   status: z.enum(["READY", "UPLOADING", "FAILED"]),
+  url: z.string().optional(),
+});
+
+export const educationEntrySchema = z.object({
+  id: z.string().min(1),
+  institution: z.string(),
+  qualification: z.string(),
+  location: z.string(),
+  startMonth: z.string(),
+  endMonth: z.string(),
+  isCurrent: z.boolean(),
+  details: z.string(),
+  documents: z.array(documentSchema),
 });
 
 export const seekerProfileSchema = z.object({
@@ -38,6 +51,7 @@ export const seekerProfileSchema = z.object({
   skills: z.array(z.string()),
   preferredCategories: z.array(z.string()),
   documents: z.array(documentSchema),
+  educationHistory: z.array(educationEntrySchema).default([]),
   version: z.number().int().nonnegative().optional(),
 });
 

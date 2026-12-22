@@ -93,6 +93,7 @@ export function applicantSnapshot<T extends Application>(
       needsAccommodation: profile.needsAccommodation,
       accommodationSharing: profile.accommodationSharing,
       documents: profile.documents,
+      educationHistory: profile.educationHistory ?? [],
     },
   });
 }

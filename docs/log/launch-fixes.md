@@ -138,3 +138,16 @@ from the live API parse with the admin screens' schemas (signed in as the demo a
 - Profile page labelled a file as the CV only if its name contained "cv"; now a file named
   like a CV or the first document when no CV exists is the CV.
 - Shared helpers in `services/seeker/documents`.
+
+## Education history (22 Dec 2026)
+- New `EducationEntry` table (institution, qualification, location, start and end month or
+  "still studying", details) and `Document.educationEntryId` for certificates that support
+  an entry. Migration `education_history` only adds; nothing existing changes.
+- API: `GET/POST /v1/me/education`, `PATCH/DELETE /v1/me/education/:id` (deleting an entry
+  deletes its documents). Uploads accept `educationEntryId`. Profile and applicant responses
+  include `educationHistory`, most recent first; employers get signed links per document.
+- Website: new "Education" welcome step and Profile section with add/edit/remove and
+  per-entry uploads; employer applicant panel shows education and makes every document
+  (CV included) open in a new tab, which it could not do before.
+- The old single education text stays readable and still counts for completeness.
+- Tests: `tests/education.test.ts` (5). Backend 159/159.

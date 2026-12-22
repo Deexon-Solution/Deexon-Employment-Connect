@@ -35,6 +35,24 @@ export type Document = {
   type: "CV" | "CERTIFICATE";
   size: number;
   status: "READY" | "UPLOADING" | "FAILED";
+  /** Short-lived link to open the file; sent with applicants for the employer. */
+  url?: string;
+};
+
+/** One school, university or training centre in a seeker's education history. */
+export type EducationEntry = {
+  id: string;
+  institution: string;
+  qualification: string;
+  location: string;
+  /** Month started, as YYYY-MM. */
+  startMonth: string;
+  /** Month finished, as YYYY-MM; empty while still studying. */
+  endMonth: string;
+  isCurrent: boolean;
+  details: string;
+  /** Certificates or transcripts that support this entry. */
+  documents: Document[];
 };
 
 export type SeekerProfile = {
@@ -54,6 +72,7 @@ export type SeekerProfile = {
   skills: string[];
   preferredCategories: string[];
   documents: Document[];
+  educationHistory: EducationEntry[];
   version?: number;
 };
 

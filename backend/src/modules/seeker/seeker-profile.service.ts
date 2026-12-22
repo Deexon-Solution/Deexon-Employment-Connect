@@ -1,6 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import { ConflictError, NotFoundError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
+import { educationInclude, educationOrder } from "../education/education.serializer.js";
 import { resolveSkillIds } from "../vacancy/vacancy.repository.js";
 import type { SeekerProfilePatch } from "./seeker.schemas.js";
 import {
@@ -11,8 +12,15 @@ import {
 } from "./seeker.serializers.js";
 
 const profileInclude = {
-  seekerProfile: { include: { skills: { include: { skill: true } } } },
+  seekerProfile: {
+    include: {
+      skills: { include: { skill: true } },
+      educationHistory: { include: educationInclude, orderBy: educationOrder },
+    },
+  },
   documents: {
+    // Files attached to an education entry come back inside that entry.
+    where: { educationEntryId: null },
     orderBy: { createdAt: "desc" as const },
     select: { id: true, name: true, type: true, size: true, status: true },
   },

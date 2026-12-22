@@ -230,10 +230,33 @@ model SeekerProfile {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  skills SeekerSkill[]
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills           SeekerSkill[]
+  educationHistory EducationEntry[]
 
   @@index([location])
+}
+
+/// One school, university or training centre in a seeker's education history.
+model EducationEntry {
+  id              String    @id @default(cuid())
+  seekerProfileId String
+  institution     String
+  qualification   String
+  location        String
+  /// First day of the month the person started.
+  startDate       DateTime
+  /// First day of the month they finished; null while still studying.
+  endDate         DateTime?
+  isCurrent       Boolean   @default(false)
+  details         String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
+  documents     Document[]
+
+  @@index([seekerProfileId])
 }
 
 model Employer {
@@ -273,23 +296,27 @@ model Employer {
 }
 
 model Document {
-  id          String         @id @default(cuid())
-  ownerUserId String
-  name        String
-  type        DocumentType
-  size        Int
-  status      DocumentStatus @default(READY)
-  mimeType    String?
-  storageKey  String?
-  rejectionReason String?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id               String         @id @default(cuid())
+  ownerUserId      String
+  name             String
+  type             DocumentType
+  size             Int
+  status           DocumentStatus @default(READY)
+  mimeType         String?
+  storageKey       String?
+  rejectionReason  String?
+  /// Set when the document supports one education entry (a certificate or transcript).
+  educationEntryId String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
-  owner        User          @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
-  applications Application[] @relation("ApplicationCv")
+  owner          User            @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  applications   Application[]   @relation("ApplicationCv")
+  educationEntry EducationEntry? @relation(fields: [educationEntryId], references: [id], onDelete: SetNull)
 
   @@index([ownerUserId])
   @@index([type])
+  @@index([educationEntryId])
 }
 
 model Category {
@@ -479,18 +506,18 @@ model Placement {
 }
 
 model Review {
-  id           String           @id @default(cuid())
-  placementId  String
-  reviewerId   String
-  employerId   String
-  authorSide   ReviewAuthorSide
-  role         String?
-  rating       Int
-  comment      String
-  performance  String?
-  status       ReviewStatus     @default(VISIBLE)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id          String           @id @default(cuid())
+  placementId String
+  reviewerId  String
+  employerId  String
+  authorSide  ReviewAuthorSide
+  role        String?
+  rating      Int
+  comment     String
+  performance String?
+  status      ReviewStatus     @default(VISIBLE)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   placement Placement      @relation(fields: [placementId], references: [id], onDelete: Cascade)
   reviewer  User           @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)

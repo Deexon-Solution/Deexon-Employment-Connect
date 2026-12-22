@@ -1,4 +1,9 @@
 import type { DocumentStatus, DocumentType } from "../../generated/prisma/enums.js";
+import {
+  serializeEducationEntry,
+  type EducationEntryOutput,
+  type EducationRecord,
+} from "../education/education.serializer.js";
 
 /** A seeker document as returned by profile and document endpoints. */
 export type SeekerDocumentOutput = {
@@ -28,6 +33,8 @@ export type SeekerProfileOutput = {
   skills: string[];
   preferredCategories: string[];
   documents: SeekerDocumentOutput[];
+  /** Schools and courses, most recent first, each with its supporting documents. */
+  educationHistory: EducationEntryOutput<SeekerDocumentOutput>[];
 };
 
 /** A completeness gap with the label and page the client should show. */
@@ -57,7 +64,12 @@ export type ProfileRecord = {
 /** A user loaded with the relations needed to build a seeker profile. */
 export type ProfileUser = {
   email: string;
-  seekerProfile: (ProfileRecord & { skills: { skill: { name: string } }[] }) | null;
+  seekerProfile:
+    | (ProfileRecord & {
+        skills: { skill: { name: string } }[];
+        educationHistory: EducationRecord[];
+      })
+    | null;
   documents: SeekerDocumentOutput[];
 };
 
@@ -88,6 +100,9 @@ export function serializeSeekerProfile(user: ProfileUser): SeekerProfileOutput {
     skills: profile.skills.map((entry) => entry.skill.name),
     preferredCategories: profile.preferredCategories,
     documents: user.documents.filter((document) => seekerKinds.has(document.type)),
+    educationHistory: profile.educationHistory.map((entry) =>
+      serializeEducationEntry(entry, (document) => document),
+    ),
   };
 }
 
@@ -98,7 +113,8 @@ export function buildCompleteness(profile: SeekerProfileOutput): ProfileComplete
   if (!profile.experience.trim()) add("experience", "About your experience");
   if (profile.skills.length === 0) add("skills", "At least one skill");
   if (profile.preferredCategories.length === 0) add("categories", "Preferred categories");
-  if (!profile.education.trim() && !profile.experience.trim()) {
+  const hasEducation = profile.educationHistory.length > 0 || profile.education.trim() !== "";
+  if (!hasEducation && !profile.experience.trim()) {
     add("education", "Education or experience");
   }
   if (!profile.needsAccommodation && profile.accommodationSharing === "either") {

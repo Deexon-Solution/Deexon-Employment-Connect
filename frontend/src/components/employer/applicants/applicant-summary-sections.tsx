@@ -1,7 +1,8 @@
 import { Chip } from "@/components/ui";
-import { cn } from "@/components/ui/cn";
 import type { Applicant } from "@/types";
 
+import { ApplicantDocumentLink } from "./applicant-document-link";
+import { ApplicantEducation } from "./applicant-education";
 import { getRoomNeedDetail } from "./applicant-labels";
 import { ApplicantPanelSection } from "./applicant-panel-section";
 
@@ -42,21 +43,16 @@ export function ApplicantSummarySections({ applicant }: ApplicantSummarySections
         <p className="text-sm">{getRoomNeedDetail(seeker)}</p>
       </ApplicantPanelSection>
 
+      <ApplicantPanelSection title="Education">
+        <ApplicantEducation entries={seeker.educationHistory} />
+      </ApplicantPanelSection>
+
       <ApplicantPanelSection title="Documents">
         {documents.length > 0 ? (
           <ul className="grid gap-2">
             {documents.map((document) => (
-              <li
-                key={document.id}
-                className={cn(
-                  "flex min-h-11 flex-wrap items-center justify-between gap-2",
-                  "border border-border px-3 py-2 text-[13px]",
-                )}
-              >
-                <span className="min-w-0 break-words">{document.name}</span>
-                <span className="text-secondary">
-                  {document.type} · {formatFileSize(document.size)}
-                </span>
+              <li key={document.id}>
+                <ApplicantDocumentLink document={document} />
               </li>
             ))}
           </ul>
@@ -66,9 +62,4 @@ export function ApplicantSummarySections({ applicant }: ApplicantSummarySections
       </ApplicantPanelSection>
     </div>
   );
-}
-
-/** Rounds the mock file size to whole kilobytes for this compact row. */
-function formatFileSize(size: number) {
-  return `${Math.round(size / 1000)} KB`;
 }

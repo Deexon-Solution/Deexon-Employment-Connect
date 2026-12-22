@@ -3,6 +3,7 @@ import { createFileToken } from "../../lib/file-token.js";
 import { NotFoundError, ValidationError } from "../../lib/errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { fileStorage } from "../../lib/storage.js";
+import { requireOwnEducation } from "../education/education.service.js";
 import { SEEKER_DOCUMENT_KINDS } from "../employer/employer-documents.service.js";
 import { EMPLOYER_DOCUMENT_KINDS } from "../employer/employer.serializers.js";
 
@@ -18,19 +19,24 @@ export type UploadedFile = {
 export async function addSeekerDocument(
   userId: string,
   file: UploadedFile,
-  meta: { name: string; kind: DocumentType },
+  meta: { name: string; kind: DocumentType; educationEntryId?: string },
 ) {
   if (EMPLOYER_DOCUMENT_KINDS.includes(meta.kind)) {
     throw new ValidationError("Seeker documents cannot use an employer document kind.", {
       kind: [`Use one of: ${SEEKER_DOCUMENT_KINDS.join(", ")}.`],
     });
   }
+  if (meta.educationEntryId) {
+    // Throws 404 unless the entry belongs to this seeker.
+    await requireOwnEducation(userId, meta.educationEntryId);
+  }
   const { storageKey } = await fileStorage.saveFile(file);
   return prisma.document.create({
     data: {
       ownerUserId: userId,
       name: meta.name,
-      type: meta.kind,
+      type: meta.educationEntryId ? "CERTIFICATE" : meta.kind,
+      educationEntryId: meta.educationEntryId ?? null,
       size: file.size,
       mimeType: file.mimeType,
       storageKey,
@@ -60,7 +66,8 @@ export async function removeSeekerDocument(userId: string, documentId: string): 
 /** Lists the user's seeker documents, newest first. */
 export async function listSeekerDocuments(userId: string) {
   const documents = await prisma.document.findMany({
-    where: { ownerUserId: userId, type: { in: SEEKER_DOCUMENT_KINDS } },
+    // Files attached to an education entry are listed with that entry instead.
+    where: { ownerUserId: userId, type: { in: SEEKER_DOCUMENT_KINDS }, educationEntryId: null },
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, type: true, size: true, status: true },
   });

@@ -11,7 +11,7 @@ import {
 import { useAuth } from "@/services/auth";
 import { ApiError } from "@/lib/api";
 import { getProfile, getProfileCompleteness, updateProfile } from "@/services/seeker";
-import type { SeekerProfile } from "@/types";
+import type { EducationEntry, SeekerProfile } from "@/types";
 
 /** Delay before a profile change is persisted to the API. */
 const AUTO_SAVE_DELAY_MS = 800;
@@ -159,7 +159,13 @@ export function useProfile() {
     });
   }
 
+  /** Puts an updated education list into the profile so the score refreshes straight away. */
+  function replaceEducation(educationHistory: EducationEntry[]) {
+    setProfile((current) => (current ? { ...current, educationHistory } : current));
+  }
+
   return {
+    replaceEducation,
     user,
     profile,
     setProfile,

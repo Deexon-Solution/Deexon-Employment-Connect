@@ -1,5 +1,9 @@
 import type { DocumentType, User } from "../../generated/prisma/client.js";
 import { createFileToken } from "../../lib/file-token.js";
+import {
+  serializeEducationEntry,
+  type EducationRecord,
+} from "../education/education.serializer.js";
 import type { ApplicantOutput, SeekerDocumentOutput } from "./application-serializer.types.js";
 import type { ApplicationWithRelations } from "./application-summary.js";
 import { serializeApplicationForEmployer } from "./application-view.serializer.js";
@@ -15,6 +19,7 @@ type ApplicantApplication = ApplicationWithRelations & {
       needsAccommodation: boolean;
       accommodationSharing: string | null;
       skills: { skill: { name: string } }[];
+      educationHistory: EducationRecord[];
     } | null;
     documents: {
       id: string;
@@ -22,6 +27,7 @@ type ApplicantApplication = ApplicationWithRelations & {
       type: DocumentType;
       size: number;
       status: string;
+      educationEntryId: string | null;
     }[];
   };
 };
@@ -60,7 +66,16 @@ export function serializeApplicant(application: ApplicantApplication): Applicant
       accommodationSharing: profile ? (profile.accommodationSharing ?? "either") : "either",
       documents: application.seeker.documents
         .filter((document) => document.type === "CV" || document.type === "CERTIFICATE")
+        // Files attached to an education entry are shown with that entry.
+        .filter((document) => document.educationEntryId === null)
         .map((document) => serializeSeekerDocument(document, application.seekerId)),
+      educationHistory: profile
+        ? profile.educationHistory.map((entry) =>
+            serializeEducationEntry(entry, (document) =>
+              serializeSeekerDocument(document, application.seekerId),
+            ),
+          )
+        : [],
     },
   };
 }

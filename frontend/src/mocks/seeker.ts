@@ -184,6 +184,7 @@ export const demoSeeker: SeekerProfile = {
   documents: [
     { id: "doc-cv", name: "amara-okafor-cv.pdf", type: "CV", size: 420000, status: "READY" },
   ],
+  educationHistory: [],
 };
 function applicationHistory(index: number, status: Application["status"]) {
   const appliedOffset = -(1 + index * 2);
