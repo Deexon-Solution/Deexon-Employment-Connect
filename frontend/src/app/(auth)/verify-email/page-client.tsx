@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
 import { Button, Note, SectionLabel } from "@/components/ui";
@@ -20,6 +20,7 @@ function VerifyEmailView() {
   const next = safeNextPath(params.get("next"));
   const router = useRouter();
   const { user, markEmailVerified } = useAuth();
+  const email = params.get("email") ?? user?.email ?? "";
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
@@ -30,11 +31,18 @@ function VerifyEmailView() {
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const destination = next || (user ? roleDashboardHref(user.activeRole) : "/sign-in");
-
+  /** Signed-in people continue to their page; everyone else signs in with the verified email. */
   function finish() {
     markEmailVerified();
-    router.push(destination);
+    if (user) {
+      router.push(next || roleDashboardHref(user.activeRole));
+      return;
+    }
+    const query = new URLSearchParams({ verified: "1" });
+    if (next) {
+      query.set("next", next);
+    }
+    router.push(`/sign-in?${query.toString()}`);
   }
 
   const verifyMutation = useMutation({
@@ -45,8 +53,16 @@ function VerifyEmailView() {
       }
     },
   });
+  const hasStartedRef = useRef(false);
+  // Opening the emailed link verifies straight away, without an extra click.
+  useEffect(() => {
+    if (token && !hasStartedRef.current) {
+      hasStartedRef.current = true;
+      verifyMutation.mutate(token);
+    }
+  }, [token, verifyMutation]);
   const resendMutation = useMutation({
-    mutationFn: resendVerification,
+    mutationFn: () => resendVerification(email || undefined),
     onSuccess: () => setCooldown(RESEND_SECONDS),
   });
   const demoMutation = useMutation({
@@ -60,27 +76,29 @@ function VerifyEmailView() {
 
   return (
     <div>
-      <SectionLabel label="EMAIL VERIFICATION" />
+      <SectionLabel label="Email verification" />
       <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">
         Check your email
       </h1>
       <p className="mt-6 text-secondary">
         We sent a verification link to{" "}
-        <span className="font-semibold text-ink">{user?.email ?? "your email address"}</span>.
+        <span className="font-semibold text-ink">{email || "your email address"}</span>. Click it to
+        finish setting up your account, then sign in. Check your spam folder if it is not in your
+        inbox.
       </p>
       <div className="mt-6 grid gap-3">
         {token && (
           <Button onClick={() => verifyMutation.mutate(token)} loading={verifyMutation.isPending}>
-            VERIFY EMAIL
+            Verify email
           </Button>
         )}
         <Button
           variant="outline"
-          disabled={cooldown > 0}
+          disabled={cooldown > 0 || (!email && !user)}
           loading={resendMutation.isPending}
           onClick={() => resendMutation.mutate()}
         >
-          {cooldown > 0 ? `RESEND EMAIL IN ${cooldown}S` : "RESEND EMAIL"}
+          {cooldown > 0 ? `Resend email in ${cooldown}s` : "Resend email"}
         </Button>
         {USE_MOCKS && (
           <Button

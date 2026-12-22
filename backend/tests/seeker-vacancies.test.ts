@@ -4,13 +4,15 @@ import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { PASSWORD, createLiveVacancy, createVerifiedEmployer } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 async function registerSeeker(email = "saver@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Save Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Save Seeker",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

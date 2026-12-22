@@ -10,6 +10,7 @@ import {
   tokenResponseSchema,
 } from "@/schemas/contracts";
 import { AuthContext } from "./context";
+import { EmailNotVerifiedError } from "./errors";
 import type { ActiveRole, User } from "@/types";
 import type { AuthContextValue, AuthOperations, AuthProviderComponent } from "./types";
 import { DUPLICATE_EMAIL_MESSAGE } from "./types";
@@ -93,6 +94,9 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
             if (error.code === "INVALID_CREDENTIALS") {
               throw new Error("Email or password is wrong.");
             }
+            if (error.code === "EMAIL_NOT_VERIFIED") {
+              throw new EmailNotVerifiedError();
+            }
             if (error.code === "EMAIL_TAKEN") {
               throw new Error("This email already has an account.");
             }
@@ -137,8 +141,8 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
             },
             signInResponseSchema,
           );
-          setSessionUser(data.user);
-          setToastMessage(`Signed in as ${data.user.email}`);
+          // Sign-up never signs in: the account must verify its email first.
+          setToastMessage(`Check ${data.user.email} for your verification link`);
           return true;
         } catch (error) {
           if (error instanceof ApiError && error.code === "EMAIL_TAKEN") {
@@ -160,8 +164,8 @@ export const HttpAuthProvider: AuthProviderComponent = ({ children }) => {
             },
             signInResponseSchema,
           );
-          setSessionUser(data.user);
-          setToastMessage(`Signed in as ${data.user.email}`);
+          // Sign-up never signs in: the account must verify its email first.
+          setToastMessage(`Check ${data.user.email} for your verification link`);
           return true;
         } catch (error) {
           if (error instanceof ApiError && error.code === "EMAIL_TAKEN") {
@@ -238,12 +242,12 @@ export const verifyEmail: AuthOperations["verifyEmail"] = async (token) => {
   }
 };
 
-export const resendVerification: AuthOperations["resendVerification"] = async () => {
+export const resendVerification: AuthOperations["resendVerification"] = async (email) => {
   await apiRequest(
     "/v1/auth/email-verification/resend",
     {
       method: "POST",
-      body: JSON.stringify({}),
+      body: JSON.stringify(email ? { email } : {}),
     },
     okResponseSchema,
   );

@@ -2,6 +2,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.js";
+import { signUp } from "./sign-up.js";
 
 const PASSWORD = "Password123!";
 
@@ -31,14 +32,19 @@ describe("session hardening", () => {
   });
 
   it("refuses a signed-in change that carries no CSRF token", async () => {
-    const registered = await request(app)
-      .post("/v1/auth/register/seeker")
-      .send(seekerBody("no-token@example.com"))
-      .expect(201);
+    await signUp(
+      request.agent(app),
+      "/v1/auth/register/seeker",
+      seekerBody("no-token@example.com"),
+    );
+    const signedIn = await request(app)
+      .post("/v1/auth/sign-in")
+      .send({ email: "no-token@example.com", password: PASSWORD })
+      .expect(200);
 
     const refused = await request(app)
       .patch("/v1/me/active-role")
-      .set("Cookie", sessionCookie(registered))
+      .set("Cookie", sessionCookie(signedIn))
       .send({ role: "seeker" })
       .expect(403);
     expect(refused.body.code).toBe("CSRF_TOKEN_MISSING");
@@ -46,10 +52,11 @@ describe("session hardening", () => {
 
   it("retires the earlier session when the same browser signs in again", async () => {
     const agent = request.agent(app);
+    await signUp(agent, "/v1/auth/register/seeker", seekerBody("again@example.com"));
     const first = await agent
-      .post("/v1/auth/register/seeker")
-      .send(seekerBody("again@example.com"))
-      .expect(201);
+      .post("/v1/auth/sign-in")
+      .send({ email: "again@example.com", password: PASSWORD })
+      .expect(200);
     const firstCookie = sessionCookie(first);
 
     await agent

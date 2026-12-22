@@ -1,6 +1,7 @@
 import request from "supertest";
 
 import { app } from "../src/app.js";
+import { signUp } from "./sign-up.js";
 
 export const PASSWORD = "Password123!";
 
@@ -52,10 +53,12 @@ export async function registerEmployer(
   businessName = businessProfile.businessName,
 ): Promise<Agent> {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register")
-    .send({ role: "employer", businessName, email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register", {
+    role: "employer",
+    businessName,
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

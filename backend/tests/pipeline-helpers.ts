@@ -4,6 +4,7 @@ import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { hashToken } from "../src/lib/tokens.js";
 import { randomUUID } from "node:crypto";
+import { signUp } from "./sign-up.js";
 
 /** Shared steps for tests that walk an application through the hiring pipeline. */
 export const PASSWORD = "Password123!";
@@ -15,20 +16,23 @@ export type Agent = ReturnType<typeof request.agent>;
 /** Registers a seeker and returns their signed-in agent. */
 export async function registerSeeker(email = "seeker@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Test Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Test Seeker",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 
 /** Registers an employer and returns their signed-in agent. */
 export async function registerEmployer(email = "employer@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register")
-    .send({ role: "employer", businessName: "Acme Care", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register", {
+    role: "employer",
+    businessName: "Acme Care",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

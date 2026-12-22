@@ -5,13 +5,15 @@ import { ActiveRole } from "../src/generated/prisma/enums.js";
 import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { PASSWORD } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 async function registerSeeker(email = "notes@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Note Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Note Seeker",
+    email,
+    password: PASSWORD,
+  });
   const session = await agent.get("/v1/me").expect(200);
   return { agent, userId: session.body.user.id as string };
 }

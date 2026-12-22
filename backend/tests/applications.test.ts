@@ -38,12 +38,16 @@ describe("applications pipeline", () => {
     await request(app).post("/v1/applications").send({ vacancyId: "any" }).expect(401);
   });
 
-  it("rejects an application from an unverified seeker", async () => {
+  it("rejects an application once the seeker is no longer verified", async () => {
     const employer = await registerEmployer("unverified-emp@example.com");
     await completeEmployer(employer);
     const vacancy = await createLiveVacancy(employer);
     const seeker = await registerSeeker("unverified-seeker@example.com");
-    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(403);
+    await prisma.user.update({
+      where: { email: "unverified-seeker@example.com" },
+      data: { emailVerifiedAt: null },
+    });
+    await seeker.post("/v1/applications").send({ vacancyId: vacancy.id }).expect(401);
   });
 
   it("rejects an application with an incomplete profile", async () => {

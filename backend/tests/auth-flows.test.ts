@@ -4,15 +4,17 @@ import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { hashToken } from "../src/lib/tokens.js";
+import { signUp } from "./sign-up.js";
 
 const PASSWORD = "Password123!";
 
 async function createAccount(email: string) {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Token Tester", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Token Tester",
+    email,
+    password: PASSWORD,
+  });
   const user = await prisma.user.findUniqueOrThrow({ where: { email } });
   return { agent, user };
 }

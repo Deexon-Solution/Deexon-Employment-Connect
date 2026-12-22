@@ -11,15 +11,17 @@ import {
   registerEmployer,
   verifyEmployer,
 } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 const pdf = Buffer.from("%PDF-1.4\n% test document\n");
 
 async function registerSeeker(email = "seeker@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Test Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Test Seeker",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

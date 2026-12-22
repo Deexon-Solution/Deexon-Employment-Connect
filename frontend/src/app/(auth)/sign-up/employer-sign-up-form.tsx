@@ -70,7 +70,7 @@ export function EmployerSignUpForm() {
         setMessage("Could not create your account. Try again.");
         return;
       }
-      router.push("/verify-email?next=/employer/setup");
+      router.push(`/verify-email?email=${encodeURIComponent(fields.email)}&next=/employer/setup`);
     } catch (error) {
       if (error instanceof Error && error.message === DUPLICATE_EMAIL_MESSAGE) {
         setHasDuplicateEmail(true);

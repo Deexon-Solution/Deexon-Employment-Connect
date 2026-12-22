@@ -1,5 +1,9 @@
 import type { ActiveRole, Role } from "../../generated/prisma/enums.js";
-import { InvalidCredentialsError, RoleNotAllowedError } from "../../lib/errors.js";
+import {
+  EmailNotVerifiedError,
+  InvalidCredentialsError,
+  RoleNotAllowedError,
+} from "../../lib/errors.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { uniqueSlug } from "../../lib/slug.js";
 import { prisma } from "../../lib/prisma.js";
@@ -32,6 +36,11 @@ export async function signInUser(input: { email: string; password: string }) {
   const isMatch = await verifyPassword(hashToCheck, input.password);
   if (!user || user.disabledAt !== null || !isMatch) {
     throw new InvalidCredentialsError();
+  }
+  if (user.emailVerifiedAt === null) {
+    throw new EmailNotVerifiedError(
+      "Verify your email address before signing in. Check your inbox for the link.",
+    );
   }
   return user;
 }

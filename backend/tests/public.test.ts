@@ -9,13 +9,15 @@ import {
   createVerifiedEmployer,
   registerEmployer,
 } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 async function registerSeeker(email = "viewer@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Test Viewer", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Test Viewer",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

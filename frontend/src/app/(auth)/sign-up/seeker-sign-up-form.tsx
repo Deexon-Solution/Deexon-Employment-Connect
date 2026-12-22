@@ -62,7 +62,7 @@ export function SeekerSignUpForm() {
         setMessage("Could not create your account. Try again.");
         return;
       }
-      router.push("/verify-email?next=/seeker/welcome");
+      router.push(`/verify-email?email=${encodeURIComponent(values.email)}&next=/seeker/welcome`);
     } catch (error) {
       if (error instanceof Error && error.message === DUPLICATE_EMAIL_MESSAGE) {
         setDuplicate(true);

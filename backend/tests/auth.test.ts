@@ -2,6 +2,9 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.js";
+import { prisma } from "../src/lib/prisma.js";
+import { hashToken } from "../src/lib/tokens.js";
+import { signUp } from "./sign-up.js";
 
 const PASSWORD = "Password123!";
 
@@ -10,7 +13,7 @@ function seekerBody(email: string) {
 }
 
 describe("accounts and sessions", () => {
-  it("registers a seeker, signs in and exposes the session", async () => {
+  it("registers a seeker without signing them in until the email is verified", async () => {
     const agent = request.agent(app);
     const response = await agent
       .post("/v1/auth/register/seeker")
@@ -23,12 +26,65 @@ describe("accounts and sessions", () => {
       activeRole: "seeker",
       emailVerified: false,
     });
+    expect(response.body.verificationRequired).toBe(true);
     expect(response.body.user.seekerProfile.fullName).toBe("Test Seeker");
-    expect(response.headers["set-cookie"]?.[0]).toContain("dx_session=");
-    expect(response.headers["set-cookie"]?.[0]).toContain("HttpOnly");
+    const cookies = (response.headers["set-cookie"] as unknown as string[] | undefined) ?? [];
+    expect(cookies.some((cookie) => /^dx_session=[^;]+/.test(cookie))).toBe(false);
 
     const session = await agent.get("/v1/auth/session").expect(200);
-    expect(session.body.user.email).toBe("seeker-one@example.com");
+    expect(session.body.user).toBeNull();
+  });
+
+  it("refuses sign-in until the email is verified, then allows it", async () => {
+    await request(app)
+      .post("/v1/auth/register/seeker")
+      .send(seekerBody("unverified@example.com"))
+      .expect(201);
+
+    const wrong = await request(app)
+      .post("/v1/auth/sign-in")
+      .send({ email: "unverified@example.com", password: "WrongPass1" })
+      .expect(401);
+    expect(wrong.body.code).toBe("INVALID_CREDENTIALS");
+
+    const blocked = await request(app)
+      .post("/v1/auth/sign-in")
+      .send({ email: "unverified@example.com", password: PASSWORD })
+      .expect(403);
+    expect(blocked.body.code).toBe("EMAIL_NOT_VERIFIED");
+
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: "unverified@example.com" },
+    });
+    const raw = "verify-token-for-sign-in-test";
+    await prisma.emailToken.create({
+      data: {
+        userId: user.id,
+        type: "VERIFY_EMAIL",
+        tokenHash: hashToken(raw),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    await request(app).post("/v1/auth/email-verification/confirm").send({ token: raw }).expect(200);
+
+    const allowed = await request(app)
+      .post("/v1/auth/sign-in")
+      .send({ email: "unverified@example.com", password: PASSWORD })
+      .expect(200);
+    expect(allowed.body.user.emailVerified).toBe(true);
+  });
+
+  it("drops an existing session once the account is no longer verified", async () => {
+    const agent = request.agent(app);
+    await signUp(agent, "/v1/auth/register/seeker", seekerBody("drop@example.com"));
+    await agent.get("/v1/me").expect(200);
+
+    await prisma.user.update({
+      where: { email: "drop@example.com" },
+      data: { emailVerifiedAt: null },
+    });
+    const after = await agent.get("/v1/auth/session").expect(200);
+    expect(after.body.user).toBeNull();
   });
 
   it("registers an employer with a draft profile and rejects duplicate email", async () => {
@@ -68,7 +124,7 @@ describe("accounts and sessions", () => {
 
   it("signs in with correct credentials and rejects bad ones", async () => {
     const agent = request.agent(app);
-    await agent.post("/v1/auth/register/seeker").send(seekerBody("login@example.com")).expect(201);
+    await signUp(agent, "/v1/auth/register/seeker", seekerBody("login@example.com"));
     await agent.post("/v1/auth/sign-out").expect(200);
 
     const bad = await request(app)
@@ -89,10 +145,7 @@ describe("accounts and sessions", () => {
     expect(anonymous.body.code).toBe("AUTH_REQUIRED");
 
     const agent = request.agent(app);
-    await agent
-      .post("/v1/auth/register/seeker")
-      .send(seekerBody("signed-out@example.com"))
-      .expect(201);
+    await signUp(agent, "/v1/auth/register/seeker", seekerBody("signed-out@example.com"));
     await agent
       .get("/v1/me")
       .expect(200)
@@ -111,7 +164,7 @@ describe("accounts and sessions", () => {
 
   it("only switches to roles the account owns", async () => {
     const agent = request.agent(app);
-    await agent.post("/v1/auth/register/seeker").send(seekerBody("switch@example.com")).expect(201);
+    await signUp(agent, "/v1/auth/register/seeker", seekerBody("switch@example.com"));
 
     const denied = await agent.patch("/v1/me/active-role").send({ role: "employer" }).expect(403);
     expect(denied.body.code).toBe("ROLE_NOT_ALLOWED");

@@ -4,22 +4,26 @@ import { describe, expect, it } from "vitest";
 import { app } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { PASSWORD, type Agent } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 async function registerSeeker(email = "review-seeker@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Review Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Review Seeker",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 
 async function registerEmployer(email = "review-employer@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register")
-    .send({ role: "employer", businessName: "Care Co", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register", {
+    role: "employer",
+    businessName: "Care Co",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

@@ -30,6 +30,11 @@ export async function confirmPasswordReset(input: { token: string; newPassword: 
       throw new InvalidTokenError();
     }
     await tx.user.update({ where: { id: record.userId }, data: { passwordHash } });
+    // The reset link proved the person owns this address, so it also verifies it.
+    await tx.user.updateMany({
+      where: { id: record.userId, emailVerifiedAt: null },
+      data: { emailVerifiedAt: new Date() },
+    });
     await tx.session.updateMany({
       where: { userId: record.userId, revokedAt: null },
       data: { revokedAt: new Date() },

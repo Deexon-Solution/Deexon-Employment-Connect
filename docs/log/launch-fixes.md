@@ -116,3 +116,14 @@ from the live API parse with the admin screens' schemas (signed in as the demo a
   menus open inside the bar with rounded rows and a full-width sign-out button.
 - Sticky side panels moved to `top-28`, and `scroll-padding-top` added, so nothing hides
   under the bar.
+
+## Email must be verified before sign-in (21 Dec 2026)
+- Sign-up no longer starts a session; it returns `verificationRequired: true` and the website
+  shows "Check your email" for that address, with a resend button.
+- Sign-in checks the password first, then refuses unverified accounts with
+  `EMAIL_NOT_VERIFIED` (403); the sign-in page offers "Send a new verification link".
+- Existing sessions of unverified accounts are dropped.
+- Opening the emailed link verifies straight away and goes to sign-in.
+- Completing a password reset from the email link also verifies the address.
+- Admins made with `npm run admin:create` are verified on creation.
+- Tests: `tests/sign-up.ts` signs up, marks the email verified and signs in.

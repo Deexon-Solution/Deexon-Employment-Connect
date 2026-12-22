@@ -50,7 +50,9 @@ export const loadSession: RequestHandler = async (req, res, next) => {
       !session ||
       session.revokedAt !== null ||
       session.expiresAt <= now ||
-      session.user.disabledAt !== null
+      session.user.disabledAt !== null ||
+      // Accounts must verify their email before they can use a session.
+      session.user.emailVerifiedAt === null
     ) {
       req.sessionExpired = true;
       res.clearCookie(SESSION_COOKIE, { path: "/" });

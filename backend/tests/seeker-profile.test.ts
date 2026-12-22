@@ -3,15 +3,17 @@ import { describe, expect, it } from "vitest";
 
 import { app } from "../src/app.js";
 import { PASSWORD } from "./helpers.js";
+import { signUp } from "./sign-up.js";
 
 const pdf = Buffer.from("%PDF-1.4\n% test cv\n");
 
 async function registerSeeker(email = "profile@example.com") {
   const agent = request.agent(app);
-  await agent
-    .post("/v1/auth/register/seeker")
-    .send({ fullName: "Profile Seeker", email, password: PASSWORD })
-    .expect(201);
+  await signUp(agent, "/v1/auth/register/seeker", {
+    fullName: "Profile Seeker",
+    email,
+    password: PASSWORD,
+  });
   return agent;
 }
 

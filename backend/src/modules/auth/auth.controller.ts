@@ -39,14 +39,15 @@ async function retireCurrentSession(req: Request) {
   });
 }
 
-/** Registers a user, starts a session and returns the serialized user. */
+/**
+ * Registers a user and sends the verification email. No session starts: the person signs
+ * in only after clicking the link, so every account proves it owns its email address.
+ */
 export const register: RequestHandler = async (req, res) => {
   const user = await registerUser(req.body);
   await retireCurrentSession(req);
-  const activeRole = user.activeRole.toUpperCase() as "SEEKER" | "EMPLOYER" | "ADMIN";
-  const token = await startSession(req, user.id, activeRole);
-  res.cookie(SESSION_COOKIE, token, sessionCookieOptions());
-  res.status(201).json({ user });
+  res.clearCookie(SESSION_COOKIE, { path: "/" });
+  res.status(201).json({ user, verificationRequired: true });
 };
 
 /** Signs a user in and starts a new session. */

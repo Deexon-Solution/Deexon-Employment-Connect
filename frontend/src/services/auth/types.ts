@@ -36,7 +36,8 @@ export type AuthOperations = {
   requestPasswordReset: (email: string) => Promise<{ ok: true }>;
   resetPassword: (token: string, newPassword: string) => Promise<TokenResult>;
   verifyEmail: (token: string) => Promise<TokenResult>;
-  resendVerification: () => Promise<{ ok: true }>;
+  /** Sends a fresh link; pass the email when nobody is signed in. */
+  resendVerification: (email?: string) => Promise<{ ok: true }>;
 };
 
 export type AuthProviderComponent = ComponentType<{ children: ReactNode }>;

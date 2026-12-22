@@ -11,15 +11,18 @@ import { AlertCircle } from "lucide-react";
 
 import { Button, Field, Input, Note, PasswordInput, SectionLabel } from "@/components/ui";
 import { signInSchema } from "@/schemas/auth";
-import { DEMO_PASSWORD, useAuth } from "@/services/auth";
+import { DEMO_PASSWORD, EmailNotVerifiedError, resendVerification, useAuth } from "@/services/auth";
 import { USE_MOCKS } from "@/services/config";
 import { roleDashboardHref, safeNextPath } from "@/lib/auth-redirect";
 
 export function SignInForm() {
   const router = useRouter();
-  const next = safeNextPath(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNextPath(params.get("next"));
+  const isJustVerified = params.get("verified") === "1";
   const { signIn, user, isLoading } = useAuth();
   const [message, setMessage] = useState("");
+  const [unverifiedEmail, setUnverifiedEmail] = useState("");
   const {
     register,
     handleSubmit,
@@ -37,20 +40,29 @@ export function SignInForm() {
   }
 
   async function submit(values: z.infer<typeof signInSchema>) {
+    setUnverifiedEmail("");
     try {
       const ok = await signIn(values.email, values.password);
       if (!ok) {
         setMessage("That email and password do not match.");
       }
     } catch (error) {
+      if (error instanceof EmailNotVerifiedError) {
+        setUnverifiedEmail(values.email);
+      }
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     }
   }
 
   return (
     <div>
-      <SectionLabel label="WELCOME BACK" />
+      <SectionLabel label="Welcome back" />
       <h1 className="mt-4 font-display text-[48px] leading-[1.02] sm:text-[56px]">Sign in</h1>
+      {isJustVerified && (
+        <p className="mt-4 text-sm text-success" role="status">
+          Your email is verified. Sign in to continue.
+        </p>
+      )}
       <form className="mt-8 grid gap-5" onSubmit={handleSubmit(submit)}>
         <Field label="Email" error={errors.email?.message}>
           <Input type="email" autoComplete="email" {...register("email")} />
@@ -64,8 +76,9 @@ export function SignInForm() {
             <span>{message}</span>
           </p>
         )}
+        {unverifiedEmail && <ResendLink email={unverifiedEmail} />}
         <Button type="submit" className="w-full" loading={isSubmitting}>
-          SIGN IN
+          Sign in
         </Button>
       </form>
       <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-secondary">
@@ -83,6 +96,47 @@ export function SignInForm() {
             the password {DEMO_PASSWORD}.
           </Note>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Lets someone who has not verified yet ask for a fresh link without leaving sign-in. */
+function ResendLink({ email }: { email: string }) {
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  /** Sends a new verification link to the email that tried to sign in. */
+  async function handleResend() {
+    setState("sending");
+    try {
+      await resendVerification(email);
+      setState("sent");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <p className="text-sm text-success" role="status">
+        A new link is on its way to {email}. Check your spam folder too.
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        loading={state === "sending"}
+        onClick={() => void handleResend()}
+      >
+        Send a new verification link
+      </Button>
+      {state === "failed" && (
+        <p className="text-sm text-danger" role="alert">
+          We could not send a new link. Try again in a minute.
+        </p>
       )}
     </div>
   );
