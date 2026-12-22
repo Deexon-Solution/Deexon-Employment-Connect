@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 
-import { Button, Note, SectionLabel } from "@/components/ui";
+import { Button, Field, Input, Note, SectionLabel } from "@/components/ui";
 import { AuthFrame } from "@/components/layout/auth-frame";
 import { PublicShell } from "@/components/shells";
 import { resendVerification, useAuth, verifyEmail } from "@/services/auth";
@@ -20,7 +20,10 @@ function VerifyEmailView() {
   const next = safeNextPath(params.get("next"));
   const router = useRouter();
   const { user, markEmailVerified } = useAuth();
-  const email = params.get("email") ?? user?.email ?? "";
+  const knownEmail = params.get("email") ?? user?.email ?? "";
+  const [typedEmail, setTypedEmail] = useState("");
+  const email = knownEmail || typedEmail.trim();
+  const hasValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
@@ -82,10 +85,23 @@ function VerifyEmailView() {
       </h1>
       <p className="mt-6 text-secondary">
         We sent a verification link to{" "}
-        <span className="font-semibold text-ink">{email || "your email address"}</span>. Click it to
-        finish setting up your account, then sign in. Check your spam folder if it is not in your
-        inbox.
+        <span className="font-semibold text-ink">{knownEmail || "your email address"}</span>. Click
+        it to finish setting up your account, then sign in. Check your spam folder if it is not in
+        your inbox.
       </p>
+      {!knownEmail && (
+        <div className="mt-6">
+          <Field label="Your email address">
+            <Input
+              type="email"
+              autoComplete="email"
+              value={typedEmail}
+              onChange={(event) => setTypedEmail(event.target.value)}
+              placeholder="you@example.com"
+            />
+          </Field>
+        </div>
+      )}
       <div className="mt-6 grid gap-3">
         {token && (
           <Button onClick={() => verifyMutation.mutate(token)} loading={verifyMutation.isPending}>
@@ -94,7 +110,7 @@ function VerifyEmailView() {
         )}
         <Button
           variant="outline"
-          disabled={cooldown > 0 || (!email && !user)}
+          disabled={cooldown > 0 || (!hasValidEmail && !user)}
           loading={resendMutation.isPending}
           onClick={() => resendMutation.mutate()}
         >
@@ -112,7 +128,7 @@ function VerifyEmailView() {
       </div>
       {resendMutation.isSuccess && (
         <p className="mt-4 text-sm text-success" role="status">
-          A fresh verification link has been sent.
+          A fresh link is on its way{email ? ` to ${email}` : ""}. Check your spam folder too.
         </p>
       )}
       {resendMutation.isError && (
