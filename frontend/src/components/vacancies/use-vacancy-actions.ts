@@ -65,6 +65,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
         ...applications.filter((item) => item.id !== application.id),
       ]);
       queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["seeker-dashboard-matches"] });
       queryClient.invalidateQueries({ queryKey: ["applications"] });
       setToast("Application submitted.");
     } catch (error) {
@@ -83,6 +84,7 @@ export function useVacancyActions(vacancy: Vacancy, nextPath: string) {
     try {
       await saveVacancy(vacancy.id);
       queryClient.invalidateQueries({ queryKey: ["seeker-jobs"] });
+      queryClient.invalidateQueries({ queryKey: ["seeker-dashboard-matches"] });
       queryClient.invalidateQueries({ queryKey: ["saved-vacancies"] });
       setToast("Saved vacancies updated.");
     } catch (error) {

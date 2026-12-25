@@ -38,14 +38,7 @@ export function JobsResults({
     return <ErrorState onRetry={onRetry} />;
   }
 
-  const emptyTitle =
-    tab === "saved"
-      ? activeFilters
-        ? "No saved vacancies match your filters"
-        : "No saved vacancies yet"
-      : tab === "matches"
-        ? "No matches yet"
-        : "No vacancies match your filters";
+  const { emptyTitle, emptyMessage } = emptyText(tab, activeFilters > 0);
 
   return (
     <>
@@ -54,6 +47,7 @@ export function JobsResults({
         reasons={reasons}
         onClear={onClear}
         emptyTitle={emptyTitle}
+        emptyMessage={emptyMessage}
       />
       <LoadMore
         hasMore={hasMore}
@@ -65,4 +59,32 @@ export function JobsResults({
       />
     </>
   );
+}
+
+/** What to say when a tab has no jobs, depending on whether filters are narrowing it. */
+function emptyText(tab: string, filtered: boolean) {
+  if (filtered) {
+    return {
+      emptyTitle:
+        tab === "saved" ? "No saved jobs match your filters" : "No jobs match your filters",
+      emptyMessage: "Try fewer filters, or clear them to see everything.",
+    };
+  }
+  if (tab === "saved") {
+    return {
+      emptyTitle: "No saved jobs yet",
+      emptyMessage: "Save a job from Matches or All jobs and it will wait for you here.",
+    };
+  }
+  if (tab === "matches") {
+    return {
+      emptyTitle: "No matches yet",
+      emptyMessage:
+        "Jobs that fit your skills and needs show here. Tick Show all vacancies, or check back soon.",
+    };
+  }
+  return {
+    emptyTitle: "No jobs available yet",
+    emptyMessage: "New jobs appear here as soon as verified employers post them. Check back soon.",
+  };
 }

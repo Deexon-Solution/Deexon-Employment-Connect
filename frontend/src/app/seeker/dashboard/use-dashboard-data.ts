@@ -15,22 +15,24 @@ export function useDashboardData(userId?: string) {
     queryFn: listApplications,
   });
   const savedVacancies = useQuery({
+    // Same name and shape as the Saved jobs page, so the two share one copy.
     queryKey: ["saved-vacancies"],
-    queryFn: () => listSavedVacancies().then((page) => page.items),
+    queryFn: () => listSavedVacancies(),
   });
   const unreadCount = useQuery({
     queryKey: ["unread-count"],
     queryFn: getUnreadCount,
   });
   const matches = useQuery({
-    queryKey: ["seeker-jobs", "matches", {}, false, userId],
+    // Not "seeker-jobs": the Find jobs page keeps paged data under that name.
+    queryKey: ["seeker-dashboard-matches", userId],
     queryFn: () => getMatches(false).then((page) => page.items),
   });
 
   const queries = [applications, savedVacancies, unreadCount, matches];
   return {
     applications: applications.data,
-    savedVacancies: savedVacancies.data,
+    savedVacancies: savedVacancies.data?.items,
     unreadCount: unreadCount.data,
     matchCount: matches.data?.length,
     isPending: queries.some((query) => query.isPending),
