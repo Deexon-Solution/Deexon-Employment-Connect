@@ -21,6 +21,9 @@ import {
   NAV_PILL_ACTIVE,
   NAV_TRACK,
 } from "./nav-styles";
+import { AdminHeader } from "@/components/admin/admin-header";
+import { EmployerHeader } from "@/components/employer/employer-header";
+import { SeekerHeader } from "@/components/seeker/seeker-header";
 import { useAuth } from "@/services/auth";
 
 const links = [
@@ -119,7 +122,26 @@ function RestoreFocusOnNavigation() {
   return null;
 }
 
+/**
+ * The top bar on shared pages (home, safety, help, public jobs and so on).
+ * Signed-in people see their own menu; everyone else sees the public one.
+ */
 export function Header() {
+  const { user } = useAuth();
+  if (user?.activeRole === "admin" && user.roles.includes("admin")) {
+    return <AdminHeader />;
+  }
+  if (user?.activeRole === "employer" && user.roles.includes("employer")) {
+    return <EmployerHeader user={user} onLeave={() => undefined} />;
+  }
+  if (user?.roles.includes("seeker")) {
+    return <SeekerHeader />;
+  }
+  return <PublicMenuHeader />;
+}
+
+/** The signed-out menu: public pages, sign in and sign up. */
+function PublicMenuHeader() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { user, isLoading } = useAuth();

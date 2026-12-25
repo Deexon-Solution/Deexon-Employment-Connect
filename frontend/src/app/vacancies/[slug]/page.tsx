@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isNotFoundError } from "@/lib/errors";
 import { pageMetadata } from "@/lib/metadata";
 import { getVacancy } from "@/services/seeker";
+import { SignedInRedirect } from "@/components/layout/signed-in-redirect";
 import PageClient from "./page-client";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,5 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function PublicVacancyDetail() {
-  return <PageClient />;
+  return (
+    <>
+      <SignedInRedirect mode="seeker-jobs" />
+      <PageClient />
+    </>
+  );
 }

@@ -2,6 +2,17 @@ import type { ZodType } from "zod";
 import { NotFoundError } from "@/lib/errors";
 
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+
+/**
+ * Where a request goes. In the browser an empty base means "this site", which forwards /v1 to
+ * the API. On the website's own server there is no "this site", so it calls the API directly.
+ */
+function requestBase() {
+  if (API_BASE_URL || typeof window !== "undefined") {
+    return API_BASE_URL;
+  }
+  return (process.env.API_PROXY_URL ?? "").replace(/\/$/, "");
+}
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 type ApiErrorDetails = Record<string, string[]>;
@@ -142,7 +153,7 @@ export async function apiRequest<T>(
   const timeoutId = globalThis.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const response = await fetch(`${requestBase()}${path}`, {
       ...options,
       headers,
       cache: "no-store",

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/metadata";
+import { SignedInRedirect } from "@/components/layout/signed-in-redirect";
 import PageClient from "./page-client";
 
 export const metadata = pageMetadata(
@@ -8,5 +9,10 @@ export const metadata = pageMetadata(
 );
 
 export default function PublicVacancies() {
-  return <PageClient />;
+  return (
+    <>
+      <SignedInRedirect mode="seeker-jobs" />
+      <PageClient />
+    </>
+  );
 }

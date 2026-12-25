@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { SignedInRedirect } from "@/components/layout/signed-in-redirect";
 import { PublicShell } from "@/components/shells";
 
 import { CitiesSection } from "./cities-section";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <PublicShell>
+      <SignedInRedirect mode="dashboard" />
       <HeroSection />
       <LiveBand />
       <HowSection />
