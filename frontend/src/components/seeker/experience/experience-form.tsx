@@ -92,7 +92,7 @@ export function ExperienceForm({
 
   return (
     <form
-      className="grid gap-4 rounded-[20px] border border-border/70 bg-surface p-4"
+      className="grid gap-4 rounded-[20px] border border-border/70 bg-surface p-4 max-[639px]:p-3"
       onSubmit={handleSubmit}
     >
       <div className="grid items-start gap-4 min-[720px]:grid-cols-2">
@@ -100,14 +100,14 @@ export function ExperienceForm({
           <Input
             value={values.title}
             onChange={(e) => set({ title: e.target.value })}
-            placeholder="e.g. Cashier, Tailoring, Data entry"
+            placeholder="e.g. Cashier or Tailoring"
           />
         </Field>
         <Field label="Where" error={errors.organisation}>
           <Input
             value={values.organisation}
             onChange={(e) => set({ organisation: e.target.value })}
-            placeholder="Business, employer or place, e.g. Mama Ngozi Stores, Onitsha"
+            placeholder="e.g. Mama Ngozi Stores"
           />
         </Field>
         <Field label="Related job field" optional error={errors.field}>
@@ -120,7 +120,7 @@ export function ExperienceForm({
             ))}
           </Select>
         </Field>
-        <div className="grid grid-cols-2 items-start gap-3">
+        <div className="grid items-start gap-3 min-[420px]:grid-cols-2 [&_input]:min-w-0">
           <Field label="Started" optional error={errors.startMonth}>
             <Input
               type="month"
@@ -160,11 +160,11 @@ export function ExperienceForm({
         label="Supporting files"
         hint="A reference letter, work samples or photos of your work."
       />
-      <div className="flex flex-wrap justify-end gap-3">
+      <div className="flex flex-wrap justify-end gap-3 max-[639px]:grid max-[639px]:grid-cols-[auto_1fr]">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={isSaving}>
           Cancel
         </Button>
-        <Button type="submit" loading={isSaving}>
+        <Button type="submit" loading={isSaving} className="whitespace-nowrap max-[639px]:px-4">
           {files.length ? "Save experience and files" : "Save experience"}
         </Button>
       </div>

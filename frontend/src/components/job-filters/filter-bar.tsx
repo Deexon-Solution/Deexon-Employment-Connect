@@ -174,7 +174,7 @@ export function FilterBar({
         </span>
         <div
           ref={filterRowRef}
-          className="flex min-w-0 items-center max-[639px]:w-full max-[639px]:overflow-x-auto max-[639px]:border-t max-[639px]:border-border"
+          className="flex min-w-0 items-center max-[639px]:grid max-[639px]:w-full max-[639px]:grid-cols-2 max-[639px]:border-t max-[639px]:border-border"
         >
           {groups.map((group) => {
             const count = countForGroup(group.id, values);
@@ -183,7 +183,7 @@ export function FilterBar({
             return (
               <div
                 key={group.id}
-                className="shrink-0 border-l border-border max-[639px]:first:border-l-0"
+                className="shrink-0 border-l border-border max-[639px]:min-w-0 max-[639px]:border-l-0 max-[639px]:border-t max-[639px]:[&:nth-child(-n+2)]:border-t-0 max-[639px]:odd:border-r max-[639px]:last:odd:col-span-2 max-[639px]:last:odd:border-r-0"
               >
                 <FilterButton
                   id={triggerId(group.id)}
@@ -193,6 +193,7 @@ export function FilterBar({
                   expanded={openGroup === group.id}
                   bordered={false}
                   onClick={() => openFilter(group.id)}
+                  className="max-[639px]:w-full max-[639px]:justify-between max-[639px]:rounded-none"
                 />
               </div>
             );
@@ -201,6 +202,7 @@ export function FilterBar({
         <div
           className={cn(
             "flex min-w-0 flex-1 flex-wrap items-center gap-2 px-[18px] py-2",
+            entries.length === 0 && "max-[639px]:hidden",
             "max-[639px]:basis-full max-[639px]:border-t max-[639px]:border-border",
           )}
         >

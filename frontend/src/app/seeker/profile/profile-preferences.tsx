@@ -77,8 +77,10 @@ export function ProfileStay({
             <Field label="Maximum distance (km)">
               <Input
                 type="number"
-                min="0"
-                value={form.maxDistanceKm}
+                min="1"
+                inputMode="numeric"
+                placeholder="e.g. 10"
+                value={form.maxDistanceKm || ""}
                 onChange={(event) =>
                   setForm({ ...form, maxDistanceKm: Number(event.target.value) })
                 }

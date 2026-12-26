@@ -37,7 +37,11 @@ export function Chip({
           onClick={onRemove}
           className={cn(
             "grid shrink-0 place-items-center",
-            compact ? "size-6 text-[14px] leading-none" : "size-11",
+            // Small to look at, with an invisible larger area so it is still easy to tap.
+            "relative after:absolute after:-inset-2 after:content-['']",
+            compact
+              ? "size-6 text-[14px] leading-none"
+              : "-my-1 -mr-1.5 size-7 text-[15px] leading-none",
           )}
         >
           <span aria-hidden="true">×</span>

@@ -52,6 +52,8 @@ export function Tabs({
         "flex w-full max-w-full gap-1 overflow-x-auto rounded-full bg-surface-sunken/70 p-1 sm:w-fit",
         "[scrollbar-width:none]",
         "[&::-webkit-scrollbar]:hidden",
+        // On phones, four or more tabs sit in a 2 x 2 block instead of running off the screen.
+        tabs.length > 3 && "max-[639px]:grid max-[639px]:grid-cols-2 max-[639px]:rounded-[22px]",
         className,
       )}
     >
@@ -70,7 +72,7 @@ export function Tabs({
           onKeyDown={onKeyDown}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold",
+            "min-h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold max-[639px]:flex-1 max-[639px]:px-3",
             "transition-[color,background-color,box-shadow] duration-300",
             active === tab.id
               ? "bg-surface-raised text-ink shadow-[0_1px_3px_rgb(21_20_19/0.12)]"

@@ -17,7 +17,7 @@ export function Card({
     <section
       data-reveal=""
       className={cn(
-        "rounded-[24px] border p-6",
+        "rounded-[24px] border p-6 max-[639px]:p-4",
         tone === "dark"
           ? "border-transparent bg-card text-on-dark on-dark"
           : "border-border/70 bg-surface-raised shadow-card",

@@ -29,12 +29,22 @@ const cardClassName = cn(
 );
 
 /** Small white label over the card photo. */
-function PhotoTag({ children, isAlert = false }: { children: string; isAlert?: boolean }) {
+function PhotoTag({
+  children,
+  isAlert = false,
+  className,
+}: {
+  children: string;
+  isAlert?: boolean;
+  className?: string;
+}) {
   return (
     <span
+      title={children}
       className={cn(
         "rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[.08em] backdrop-blur",
         isAlert ? "text-danger" : "text-ink",
+        className,
       )}
     >
       {children}
@@ -113,9 +123,11 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
     >
       <span className="relative block">
         <CardPhoto vacancy={vacancy} employer={employer} />
-        <span className="absolute inset-x-3 top-3 flex flex-wrap justify-between gap-2">
-          <PhotoTag>{`${vacancy.location} · ${vacancy.jobType}`}</PhotoTag>
-          <PhotoTag isAlert={closing?.tone === "soon" || isClosed}>{topRightLabel}</PhotoTag>
+        <span className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <PhotoTag className="min-w-0 truncate">{`${vacancy.location} · ${vacancy.jobType}`}</PhotoTag>
+          <PhotoTag isAlert={closing?.tone === "soon" || isClosed} className="shrink-0">
+            {topRightLabel}
+          </PhotoTag>
         </span>
       </span>
       <span className="flex flex-1 flex-col gap-3 px-3 pb-3 pt-4">
@@ -123,8 +135,8 @@ export function VacancyCard({ vacancy, onOpen, href }: VacancyCardProps) {
         <span className="text-[19px] font-bold leading-snug tracking-[-0.01em] text-ink">
           {vacancy.title}
         </span>
-        <span className="mt-auto flex min-w-0 items-center justify-between gap-3 border-t border-ink/10 pt-3">
-          <span className="min-w-0 truncate text-[15px] font-bold text-ink" title={payTitle}>
+        <span className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-ink/10 pt-3">
+          <span className="whitespace-nowrap text-[15px] font-bold text-ink" title={payTitle}>
             {pay.amount}
             <span className="font-medium text-muted"> / {pay.period}</span>
           </span>

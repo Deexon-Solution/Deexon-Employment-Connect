@@ -25,7 +25,7 @@ export function ApplicationRow({ application }: { application: Application }) {
       <span className="flex items-center justify-between gap-4 min-[640px]:justify-end">
         <time
           dateTime={application.appliedAt}
-          className="text-[13px] text-secondary min-[640px]:order-1"
+          className="shrink-0 whitespace-nowrap text-[13px] text-secondary min-[640px]:order-1"
         >
           {formatDate(application.appliedAt)}
         </time>

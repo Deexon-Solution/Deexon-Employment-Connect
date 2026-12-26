@@ -250,7 +250,7 @@ export default function Welcome() {
           It takes about three minutes. Employers see this when you apply.
         </p>
       </div>
-      <Stepper steps={STEPS.map((label) => ({ label }))} current={step + 1} />
+      <Stepper steps={STEPS.map((label) => ({ label }))} current={step + 1} compactOnPhone />
       {summary.length > 0 && (
         <div role="alert" className="border border-danger bg-white p-4 text-sm text-danger">
           <p className="font-semibold">Please fix the following:</p>
@@ -261,7 +261,7 @@ export default function Welcome() {
           </ul>
         </div>
       )}
-      <section className="grid gap-6 rounded-[20px] border border-border/70 bg-surface-raised p-6">
+      <section className="grid gap-6 rounded-[20px] border border-border/70 bg-surface-raised p-6 max-[639px]:p-4">
         {step === 0 && <AboutStep draft={draft} onChange={update} errors={errors} />}
         {step === 1 && <SkillsStep draft={draft} onChange={update} errors={errors} />}
         {step === EXPERIENCE_STEP && (
@@ -297,22 +297,38 @@ export default function Welcome() {
             Employers expect a CV. You can add it later from your profile.
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <Button variant="ghost" disabled={saving} onClick={() => void finishLater()}>
+        {/* On phones: Back and Continue side by side on top, the lighter options under them. */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 max-[639px]:flex-col-reverse max-[639px]:items-stretch">
+          <Button
+            variant="ghost"
+            disabled={saving}
+            onClick={() => void finishLater()}
+            className="max-[639px]:self-center"
+          >
             SAVE AND FINISH LATER
           </Button>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 max-[639px]:grid max-[639px]:grid-cols-2">
             {step > 0 && (
               <Button variant="outline" disabled={saving} onClick={back}>
                 BACK
               </Button>
             )}
             {SKIPPABLE.includes(step) && (
-              <Button variant="ghost" disabled={saving} onClick={() => setStep(step + 1)}>
+              <Button
+                variant="ghost"
+                disabled={saving}
+                onClick={() => setStep(step + 1)}
+                className="max-[639px]:order-last max-[639px]:col-span-2"
+              >
                 I&apos;LL ADD IT LATER
               </Button>
             )}
-            <Button variant="primary" loading={saving} onClick={() => void next()}>
+            <Button
+              variant="primary"
+              loading={saving}
+              onClick={() => void next()}
+              className={step === 0 ? "max-[639px]:col-span-2" : undefined}
+            >
               {step === STEPS.length - 1 ? "FINISH" : "CONTINUE"}
             </Button>
           </div>

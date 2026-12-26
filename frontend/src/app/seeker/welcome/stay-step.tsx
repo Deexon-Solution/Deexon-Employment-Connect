@@ -61,8 +61,11 @@ export function StayStep({
             <Field label="Maximum distance (km)" error={errors.maxDistanceKm}>
               <Input
                 type="number"
-                min="0"
-                value={draft.maxDistanceKm}
+                min="1"
+                inputMode="numeric"
+                placeholder="e.g. 10"
+                // 0 means "not chosen yet": show an empty box instead of a 0 that looks filled in.
+                value={draft.maxDistanceKm || ""}
                 aria-invalid={Boolean(errors.maxDistanceKm)}
                 onChange={(event) => onChange({ maxDistanceKm: Number(event.target.value) })}
               />
